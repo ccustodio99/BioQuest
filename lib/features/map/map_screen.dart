@@ -16,6 +16,7 @@ import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 import 'package:bioquest/shared/widgets/candy_chip.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
+import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
 class MapScreen extends ConsumerWidget {
   const MapScreen({super.key});
@@ -57,19 +58,19 @@ class MapScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            icon: _actionIcon(Icons.public),
+            icon: _actionIcon(Icons.eco),
             tooltip: 'Select world',
             onPressed: () =>
                 Navigator.of(context).pushNamed(WorldSelectScreen.routeName),
           ),
           IconButton(
-            icon: _actionIcon(Icons.calendar_today),
+            icon: _actionIcon(Icons.science),
             tooltip: 'Daily challenge',
             onPressed: () =>
                 Navigator.of(context).pushNamed(DailyChallengeScreen.routeName),
           ),
           IconButton(
-            icon: _actionIcon(Icons.settings),
+            icon: _actionIcon(Icons.bug_report),
             tooltip: 'Settings',
             onPressed: () =>
                 Navigator.of(context).pushNamed(SettingsScreen.routeName),
@@ -181,15 +182,16 @@ class _MapPath extends StatelessWidget {
   final World world;
   final ProgressState progress;
 
+  static const double _startTop = 80;
+  static const double _bottomPadding = 260;
+
   @override
   Widget build(BuildContext context) {
-    const double spacing = 190;
-    const double startTop = 36;
-    final double height = max(
-      420,
-      startTop + (world.stations.length - 1) * spacing + 200,
-    );
     final currentIndex = _currentStationIndex();
+    final spacing = _responsiveSpacing(
+      MediaQuery.of(context).size.height,
+      world.stations.length,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 32),
@@ -203,49 +205,48 @@ class _MapPath extends StatelessWidget {
           const SizedBox(height: 28),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: SizedBox(
-              height: height,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    top: startTop - 10,
-                    left: 56,
-                    bottom: 24,
-                    child: Container(
-                      width: 6,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.white54,
-                            Theme.of(
-                              context,
-                            ).colorScheme.secondary.withOpacity(0.8),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withOpacity(0.2),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final placements = _buildNodePlacements(
+                  count: world.stations.length,
+                  width: width,
+                  startTop: _startTop,
+                  spacing: spacing,
+                );
+                final stackHeight = max(
+                  420,
+                  _startTop +
+                      max(0, world.stations.length - 1) * spacing +
+                      _bottomPadding,
+                ).toDouble();
+                final pathPoints = _buildPathPoints(placements, spacing);
+
+                return SizedBox(
+                  height: stackHeight,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: MapPathPainter(
+                            points: pathPoints,
+                            gradient: AppTheme.candyPulseGradient,
+                            thickness: 28,
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      for (final placement in placements)
+                        ..._buildStationLayers(
+                          context,
+                          placement,
+                          width,
+                          highlighted: placement.index == currentIndex,
+                        ),
+                    ],
                   ),
-                  for (var index = 0; index < world.stations.length; index++)
-                    _buildStationNode(
-                      context,
-                      index,
-                      spacing,
-                      startTop,
-                      highlighted: index == currentIndex,
-                    ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -314,21 +315,38 @@ class _MapPath extends StatelessWidget {
     );
   }
 
-  Widget _buildStationNode(
+  Iterable<Widget> _buildStationLayers(
     BuildContext context,
-    int index,
-    double spacing,
-    double startTop, {
+    _NodePlacement placement,
+    double width, {
     required bool highlighted,
-  }) {
-    final station = world.stations[index];
+  }) sync* {
+    final station = world.stations[placement.index];
     final unlocked = progress.isStationUnlocked(world, station);
     final progressRecord = progress.progressFor(world.worldId, station.id);
     final bestStars = progressRecord?.bestStars ?? 0;
     final bestPercent = progressRecord?.bestPercent ?? 0;
     final nodeState = _resolveNodeState(unlocked, bestStars);
-    final double top = startTop + index * spacing;
     final message = _lockedMessage(world, station);
+
+    final double iconSize = width < 420
+        ? 52
+        : width < 600
+        ? 60
+        : 68;
+    final double iconTop = placement.center.dy - iconSize / 2;
+    final double iconLeft = placement.center.dx - iconSize / 2;
+    final double cardTop = placement.center.dy + iconSize / 2 + 12;
+    final double cardWidth = min(320, width * 0.6);
+    const double cardSpacing = 12;
+    double cardLeft;
+    if (placement.alignLeft) {
+      cardLeft = iconLeft + iconSize + cardSpacing;
+      cardLeft = min(cardLeft, width - cardWidth - 16);
+    } else {
+      cardLeft = iconLeft - cardWidth - cardSpacing;
+      cardLeft = max(cardLeft, 16);
+    }
 
     void handleTap() {
       if (!unlocked) {
@@ -342,22 +360,25 @@ class _MapPath extends StatelessWidget {
       ).pushNamed(StationPreviewScreen.routeName, arguments: station.id);
     }
 
-    return Positioned(
-      top: top,
-      left: 64,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StationNodeIcon(state: nodeState, highlighted: highlighted),
-          const SizedBox(height: 12),
-          StationNode(
-            station: station,
-            unlocked: unlocked,
-            onTap: handleTap,
-            bestPercent: bestPercent,
-            highlighted: highlighted,
-          ),
-        ],
+    yield Positioned(
+      top: iconTop,
+      left: iconLeft,
+      child: StationNodeIcon(
+        state: nodeState,
+        highlighted: highlighted,
+        size: iconSize,
+      ),
+    );
+    yield Positioned(
+      top: cardTop,
+      left: cardLeft,
+      child: StationNode(
+        station: station,
+        unlocked: unlocked,
+        onTap: handleTap,
+        bestPercent: bestPercent,
+        highlighted: highlighted,
+        cardWidth: cardWidth,
       ),
     );
   }
@@ -399,6 +420,59 @@ class _MapPath extends StatelessWidget {
     final previous = world.stations[index - 1];
     return 'Pass ${previous.title} (>= ${previous.passPercent.toStringAsFixed(0)}%) to unlock ${station.title}.';
   }
+
+  double _responsiveSpacing(double screenHeight, int stationCount) {
+    final baseSpacing = screenHeight / (max(1, stationCount) + 1);
+    return baseSpacing.clamp(110.0, 240.0);
+  }
+
+  List<_NodePlacement> _buildNodePlacements({
+    required int count,
+    required double width,
+    required double startTop,
+    required double spacing,
+  }) {
+    final leftX = width * 0.22;
+    final rightX = width * 0.75;
+    return List.generate(count, (index) {
+      final isLeft = index.isEven;
+      final dx = isLeft ? leftX : rightX;
+      final dy = startTop + index * spacing;
+      return _NodePlacement(
+        index: index,
+        center: Offset(dx, dy),
+        alignLeft: isLeft,
+      );
+    });
+  }
+
+  List<Offset> _buildPathPoints(
+    List<_NodePlacement> placements,
+    double spacing,
+  ) {
+    if (placements.isEmpty) {
+      return const [];
+    }
+    final first = placements.first.center;
+    final last = placements.last.center;
+    return [
+      Offset(first.dx, max(0.0, first.dy - spacing * 0.6)),
+      ...placements.map((placement) => placement.center),
+      Offset(last.dx, last.dy + spacing * 0.6),
+    ];
+  }
+}
+
+class _NodePlacement {
+  const _NodePlacement({
+    required this.index,
+    required this.center,
+    required this.alignLeft,
+  });
+
+  final int index;
+  final Offset center;
+  final bool alignLeft;
 }
 
 class _InfoPill extends StatelessWidget {

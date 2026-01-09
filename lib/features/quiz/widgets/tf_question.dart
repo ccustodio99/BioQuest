@@ -22,10 +22,16 @@ class TfQuestionWidget extends StatelessWidget {
     final correctValue = question.answerBool;
     final showFeedback = submitted && selectedValue != null;
 
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(question.prompt, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          question.prompt,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(color: colorScheme.onSurface),
+        ),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -70,6 +76,7 @@ class TfQuestionWidget extends StatelessWidget {
     final gradient = correct
         ? AppTheme.candyPulseGradient
         : (selected ? AppTheme.worldInfoGradient : null);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return InkWell(
       onTap: submitted ? null : onTap,
@@ -78,15 +85,17 @@ class TfQuestionWidget extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           gradient: gradient,
-          color: gradient == null ? Colors.white12 : null,
+          color: gradient == null
+              ? colorScheme.surfaceVariant.withOpacity(0.7)
+              : null,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white24),
+          border: Border.all(color: colorScheme.onSurface.withOpacity(0.25)),
         ),
         child: Center(
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Colors.white,
+              color: gradient == null ? colorScheme.onSurface : Colors.white,
               fontWeight: FontWeight.bold,
             ),
           ),

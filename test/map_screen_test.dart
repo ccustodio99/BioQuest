@@ -8,6 +8,7 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
+import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
@@ -134,7 +135,13 @@ void main() {
     expect(find.text('Test World'), findsOneWidget);
     expect(find.text('Station Alpha'), findsOneWidget);
     expect(find.text('Unlocked'), findsOneWidget);
-    expect(find.byIcon(Icons.settings), findsOneWidget);
+    expect(find.byIcon(Icons.bug_report), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter is MapPathPainter,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('MapScreen shows error UI when loading fails', (
@@ -179,6 +186,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Station Beta'));
     await tester.tap(find.text('Station Beta'));
     await tester.pump(); // allow snackbar animation
 

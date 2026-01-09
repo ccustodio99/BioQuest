@@ -20,10 +20,16 @@ class MsqQuestionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final expected = question.answerIndices.toSet();
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(question.prompt, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          question.prompt,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(color: colorScheme.onSurface),
+        ),
         const SizedBox(height: 16),
         ...question.options.asMap().entries.map((entry) {
           final index = entry.key;
@@ -59,6 +65,7 @@ class MsqQuestionWidget extends StatelessWidget {
         ? AppTheme.worldInfoGradient
         : null;
 
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       child: InkWell(
@@ -68,9 +75,11 @@ class MsqQuestionWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           decoration: BoxDecoration(
             gradient: gradient,
-            color: gradient == null ? Colors.white12 : null,
+            color: gradient == null
+                ? colorScheme.surfaceVariant.withOpacity(0.7)
+                : null,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white24),
+            border: Border.all(color: colorScheme.onSurface.withOpacity(0.25)),
           ),
           child: Row(
             children: [
@@ -80,15 +89,19 @@ class MsqQuestionWidget extends StatelessWidget {
                     : Icons.check_box_outline_blank,
                 color: showWrong
                     ? Colors.redAccent
-                    : (showCorrect ? Colors.greenAccent : Colors.white70),
+                    : (showCorrect
+                          ? Colors.greenAccent
+                          : colorScheme.onSurfaceVariant),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: gradient == null
+                        ? colorScheme.onSurface
+                        : Colors.white,
+                  ),
                 ),
               ),
             ],

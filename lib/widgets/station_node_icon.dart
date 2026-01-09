@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/glossy_overlay.dart';
 
 enum StationNodeState { unlocked, locked, completed1, completed2, completed3 }
 
@@ -22,72 +23,80 @@ class StationNodeIcon extends StatelessWidget {
     final gradient = state == StationNodeState.locked
         ? AppTheme.lockedStationGradient
         : AppTheme.candyPulseGradient;
+
     final borderColor = highlighted ? Colors.white : Colors.white54;
+    final assetPath = _nodeAssets[state]!;
+    final baseImage = Image.asset(
+      assetPath,
+      width: resolvedSize * 0.75,
+      height: resolvedSize * 0.75,
+      fit: BoxFit.contain,
+    );
+
+    final imageWidget = state == StationNodeState.locked
+        ? ColorFiltered(
+            colorFilter: const ColorFilter.matrix(_grayscaleMatrix),
+            child: baseImage,
+          )
+        : baseImage;
+
+    final glowOpacity = highlighted ? 0.32 : 0.0;
+    final glowBlur = highlighted ? 28.0 : 0.0;
+    final glowSpread = highlighted ? 2.4 : 0.0;
 
     return Semantics(
       label: _stateLabel(state),
       image: true,
-      child: Container(
-        width: resolvedSize,
-        height: resolvedSize,
-        decoration: BoxDecoration(
-          gradient: gradient,
-          shape: BoxShape.circle,
-          border: Border.all(color: borderColor, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(highlighted ? 0.55 : 0.35),
-              blurRadius: highlighted ? 24 : 14,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(
-              _iconForState(state),
-              size: resolvedSize * 0.55,
-              color: Colors.white,
-            ),
-            if (_isCompleted(state))
-              Positioned(
-                bottom: 6,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(
-                    3,
-                    (index) => Icon(
-                      index < _starsForState(state)
-                          ? Icons.star
-                          : Icons.star_border,
-                      size: 12,
-                      color: Colors.amberAccent,
+      child: AnimatedScale(
+        scale: highlighted ? 1.05 : 1.0,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeInOut,
+          width: resolvedSize,
+          height: resolvedSize,
+          decoration: BoxDecoration(
+            gradient: gradient,
+            shape: BoxShape.circle,
+            border: Border.all(color: borderColor, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(highlighted ? 0.55 : 0.35),
+                blurRadius: highlighted ? 26 : 14,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.white.withOpacity(glowOpacity),
+                blurRadius: glowBlur,
+                spreadRadius: glowSpread,
+              ),
+            ],
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              imageWidget,
+              const ClipOval(child: GlossyOverlay()),
+              if (_isCompleted(state))
+                Positioned(
+                  bottom: 6,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(
+                      3,
+                      (index) => Icon(
+                        index < _starsForState(state)
+                            ? Icons.star
+                            : Icons.star_border,
+                        size: 12,
+                        color: Colors.amberAccent,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            if (highlighted)
-              Positioned(
-                top: 8,
-                right: 10,
-                child: Container(
-                  width: resolvedSize * 0.2,
-                  height: resolvedSize * 0.2,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(0.6),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.white.withOpacity(0.4),
-                        blurRadius: 12,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -99,19 +108,6 @@ class StationNodeIcon extends StatelessWidget {
     if (width < 420) return 52;
     if (width < 600) return 60;
     return 68;
-  }
-
-  IconData _iconForState(StationNodeState state) {
-    switch (state) {
-      case StationNodeState.unlocked:
-        return Icons.auto_awesome;
-      case StationNodeState.locked:
-        return Icons.lock;
-      case StationNodeState.completed1:
-      case StationNodeState.completed2:
-      case StationNodeState.completed3:
-        return Icons.auto_awesome;
-    }
   }
 
   bool _isCompleted(StationNodeState state) {
@@ -147,4 +143,35 @@ class StationNodeIcon extends StatelessWidget {
         return 'Station completed with 3 stars';
     }
   }
+
+  static const List<double> _grayscaleMatrix = [
+    0.33,
+    0.33,
+    0.33,
+    0,
+    0,
+    0.33,
+    0.33,
+    0.33,
+    0,
+    0,
+    0.33,
+    0.33,
+    0.33,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+
+  static const Map<StationNodeState, String> _nodeAssets = {
+    StationNodeState.unlocked: 'assets/map_nodes/station_unlocked.png',
+    StationNodeState.locked: 'assets/map_nodes/station_locked.png',
+    StationNodeState.completed1: 'assets/map_nodes/station_completed_1.png',
+    StationNodeState.completed2: 'assets/map_nodes/station_completed_2.png',
+    StationNodeState.completed3: 'assets/map_nodes/station_completed_3.png',
+  };
 }

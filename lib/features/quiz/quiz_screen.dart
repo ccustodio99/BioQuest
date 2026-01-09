@@ -177,7 +177,14 @@ class _QuizBody extends ConsumerWidget {
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).colorScheme.surfaceContainerHighest,
+                  Theme.of(context).colorScheme.surfaceContainer,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
@@ -216,7 +223,12 @@ class _QuizBody extends ConsumerWidget {
                 ),
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(20),
-                  child: questionWidget,
+                  child: DefaultTextStyle(
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                    child: questionWidget,
+                  ),
                 ),
               ],
             ),

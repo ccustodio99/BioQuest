@@ -10,6 +10,7 @@ import 'package:bioquest/features/progress/application/progress_controller.dart'
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
+import 'package:bioquest/shared/ui/candy_button.dart';
 
 class _FakeContentRepository implements ContentRepository {
   _FakeContentRepository(this.world);
@@ -131,8 +132,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Pass Station One'), findsOneWidget);
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
-    expect(button.onPressed, isNull);
+    final buttonInkWell = tester.widget<InkWell>(
+      find.descendant(
+        of: find.byType(CandyButton).first,
+        matching: find.byType(InkWell),
+      ),
+    );
+    expect(buttonInkWell.onTap, isNull);
   });
 
   testWidgets('Start button enabled when station unlocked', (tester) async {
@@ -154,8 +160,13 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final button = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
-    expect(button.onPressed, isNotNull);
+    final buttonInkWell = tester.widget<InkWell>(
+      find.descendant(
+        of: find.byType(CandyButton).first,
+        matching: find.byType(InkWell),
+      ),
+    );
+    expect(buttonInkWell.onTap, isNotNull);
     expect(find.text('Station One'), findsOneWidget);
     expect(find.text('1 questions'), findsOneWidget);
   });

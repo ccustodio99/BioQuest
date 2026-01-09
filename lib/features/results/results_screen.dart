@@ -14,8 +14,9 @@ import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_badge.dart';
+import 'package:bioquest/shared/ui/star_row.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
-import 'package:bioquest/shared/widgets/candy_chip.dart';
 import 'package:bioquest/shared/widgets/candy_action_button.dart';
 import 'package:bioquest/widgets/micro_lesson_card.dart';
 
@@ -270,17 +271,26 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          _buildStars(context, widget.attempt.stars),
+          StarRow(count: widget.attempt.stars),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [
-              CandyChip(
+              BioBadge(
                 label: 'Result',
                 icon: passed ? Icons.emoji_events : Icons.refresh,
                 value: passed ? 'Success' : 'Retry',
+                gradient: passed
+                    ? AppTheme.unlockedStationGradient
+                    : AppTheme.lockedStationGradient,
               ),
-              CandyChip(label: '${widget.attempt.stars}?', icon: Icons.star),
+              BioBadge(
+                label: '${widget.attempt.stars} Stars',
+                icon: Icons.star,
+                value: '${widget.attempt.stars}/3',
+                gradient: AppTheme.worldInfoGradient,
+                inverse: widget.attempt.stars == 0,
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -290,36 +300,6 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildStars(BuildContext context, int count) {
-    return Row(
-      children: List.generate(3, (index) {
-        final filled = index < count;
-        return Container(
-          margin: const EdgeInsets.only(right: 8),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: filled
-                ? AppTheme.unlockedStationGradient
-                : AppTheme.lockedStationGradient,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.25),
-                blurRadius: 10,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Icon(
-            filled ? Icons.star : Icons.star_border,
-            size: 18,
-            color: Colors.white,
-          ),
-        );
-      }),
     );
   }
 

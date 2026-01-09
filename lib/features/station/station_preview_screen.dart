@@ -8,9 +8,9 @@ import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_badge.dart';
+import 'package:bioquest/shared/ui/candy_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
-import 'package:bioquest/shared/widgets/candy_chip.dart';
-import 'package:bioquest/shared/widgets/candy_action_button.dart';
 import 'package:bioquest/widgets/micro_lesson_card.dart';
 
 class StationPreviewScreen extends ConsumerWidget {
@@ -104,7 +104,7 @@ class _StationPreviewContent extends StatelessWidget {
             ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 8),
-          CandyChip(
+          BioBadge(
             label: 'Pass target',
             icon: Icons.flag,
             value: '${station.passPercent.toStringAsFixed(0)}%',
@@ -147,7 +147,7 @@ class _StationPreviewContent extends StatelessWidget {
           ],
           SizedBox(
             width: double.infinity,
-            child: CandyActionButton(
+            child: CandyButton(
               label: 'Start Quiz',
               icon: Icons.auto_awesome,
               onPressed: unlocked
@@ -162,6 +162,7 @@ class _StationPreviewContent extends StatelessWidget {
                       ).pushNamed(QuizScreen.routeName, arguments: session);
                     }
                   : null,
+              gradient: AppTheme.candyPulseGradient,
             ),
           ),
         ],
@@ -233,22 +234,23 @@ class _StationPreviewContent extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              CandyChip(
+              BioBadge(
                 label: station.isCheckpoint ? 'Checkpoint' : 'Station',
                 icon: Icons.track_changes,
                 gradient: AppTheme.worldInfoGradient,
               ),
               if (station.isBoss)
-                const CandyChip(
+                const BioBadge(
                   label: 'Boss',
                   icon: Icons.local_fire_department,
                 ),
-              CandyChip(
+              BioBadge(
                 label: unlocked ? 'Unlocked' : 'Locked',
                 icon: unlocked ? Icons.lock_open : Icons.lock,
                 gradient: unlocked
                     ? AppTheme.candyPulseGradient
                     : AppTheme.lockedStationGradient,
+                inverse: !unlocked,
               ),
             ],
           ),

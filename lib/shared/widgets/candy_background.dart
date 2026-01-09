@@ -112,7 +112,11 @@ class PositionedCandySpark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: alignment,
-      child: Icon(Icons.auto_awesome, size: size, color: color.withOpacity(opacity)),
+      child: Icon(
+        Icons.auto_awesome,
+        size: size,
+        color: color.withOpacity(opacity),
+      ),
     );
   }
 }
