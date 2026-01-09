@@ -42,6 +42,7 @@
             "A chemical reaction"
           ],
           "answerIndex": 0,
+          "hint": "Genes are the basic units passed from parents to offspring.",
           "explanation": "Genes are units of heredity that influence traits."
         },
         {
@@ -53,6 +54,7 @@
           "subtopic": "Definitions",
           "cognitive": "recall",
           "answerBool": true,
+          "hint": "Alleles are alternative versions of the same gene.",
           "explanation": "Alleles represent alternative forms of the same gene."
         },
         {
@@ -70,6 +72,7 @@
             "Allele"
           ],
           "answerIndex": 0,
+          "hint": "Phenotype describes observable traits.",
           "explanation": "Phenotype refers to observable traits."
         },
         {
@@ -87,6 +90,7 @@
             "Require mutation to express"
           ],
           "answerIndex": 0,
+          "hint": "Dominant alleles cover up recessive ones.",
           "explanation": "Dominant alleles mask recessive ones in heterozygous pairs."
         },
         {
@@ -98,6 +102,7 @@
           "subtopic": "Inheritance",
           "cognitive": "understand",
           "answerBool": false,
+          "hint": "Environment and dominance can affect phenotype.",
           "explanation": "Environment and dominance can affect phenotype."
         },
         {
@@ -115,6 +120,7 @@
             "Height potential"
           ],
           "answerIndices": [0, 1, 3],
+          "hint": "Inherited traits come from genes, not preferences.",
           "explanation": "Eye color, blood type, and height potential are inherited."
         }
       ]
@@ -149,6 +155,7 @@
             "Only Aa"
           ],
           "answerIndex": 0,
+          "hint": "Heterozygous parents can yield all three genotypes.",
           "explanation": "Aa x Aa yields AA, Aa, and aa outcomes."
         },
         {
@@ -160,6 +167,7 @@
           "subtopic": "Punnett",
           "cognitive": "recall",
           "answerBool": true,
+          "hint": "Aa x Aa produces a 1:2:1 ratio.",
           "explanation": "Aa x Aa produces a 1:2:1 genotypic ratio."
         }
       ]

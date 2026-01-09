@@ -58,9 +58,16 @@ class DailyChallengeScreen extends ConsumerWidget {
             date: today,
           );
 
+          final todayKey = _dateKey(today);
           final rewardAvailable = progress.dailyChallenge.isRewardAvailable(
-            _dateKey(today),
+            world.worldId,
+            todayKey,
           );
+          final rewardPreview = progress.dailyChallenge.rewardForCompletion(
+            worldId: world.worldId,
+            todayKey: todayKey,
+          );
+          final activeStreak = progress.dailyChallenge.activeStreak(todayKey);
 
           return Padding(
             padding: const EdgeInsets.all(24),
@@ -73,7 +80,14 @@ class DailyChallengeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Answer $totalQuestions questions from today\'s pool.',
+                  'Answer $totalQuestions questions from today\'s ${world.title} pool.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  activeStreak > 0
+                      ? 'Current streak: $activeStreak day${activeStreak == 1 ? '' : 's'}.'
+                      : 'Start a streak by completing today\'s challenge.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
@@ -90,10 +104,20 @@ class DailyChallengeScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(
                           rewardAvailable
-                              ? 'Complete today\'s challenge to earn 1 Hint and 1 50/50.'
-                              : 'You already claimed today\'s reward.',
+                              ? 'Complete today\'s challenge to earn ${rewardPreview.hints} Hint${rewardPreview.hints == 1 ? '' : 's'} and ${rewardPreview.fiftyFifty} 50/50${rewardPreview.fiftyFifty == 1 ? '' : 's'}.'
+                              : 'You already claimed today\'s reward for this world.',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
+                        if (rewardAvailable &&
+                            (rewardPreview.hints > 1 ||
+                                rewardPreview.fiftyFifty > 1))
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              'Streak bonus applied!',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
                       ],
                     ),
                   ),

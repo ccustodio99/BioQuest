@@ -44,10 +44,12 @@ class ProgressController extends AsyncNotifier<ProgressState> {
     if (attempt.sessionType == QuizSessionType.dailyChallenge) {
       final todayKey = _dateKey(attempt.startedAt);
       final rewardEligible = currentState.dailyChallenge.isRewardAvailable(
+        attempt.worldId,
         todayKey,
       );
       updated = updated.applyDailyChallenge(
         completedDate: todayKey,
+        worldId: attempt.worldId,
         percent: attempt.percent,
         rewardEligible: rewardEligible,
       );
