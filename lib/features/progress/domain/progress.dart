@@ -43,43 +43,151 @@ class BoosterInventory {
   }
 }
 
+class DailyChallengeReward {
+  const DailyChallengeReward({required this.hints, required this.fiftyFifty});
+
+  static const none = DailyChallengeReward(hints: 0, fiftyFifty: 0);
+
+  final int hints;
+  final int fiftyFifty;
+
+  factory DailyChallengeReward.fromStreak(int streakCount) {
+    final bonusHint = streakCount > 0 && streakCount % 3 == 0 ? 1 : 0;
+    final bonusFifty = streakCount > 0 && streakCount % 5 == 0 ? 1 : 0;
+    return DailyChallengeReward(
+      hints: 1 + bonusHint,
+      fiftyFifty: 1 + bonusFifty,
+    );
+  }
+}
+
 class DailyChallengeProgress {
   const DailyChallengeProgress({
-    required this.lastCompletedDate,
+    required this.lastCompletedDates,
     required this.bestPercent,
+    required this.streakCount,
+    required this.lastStreakDate,
   });
 
-  final String? lastCompletedDate;
+  static const _legacyKey = '_global';
+
+  final Map<String, String> lastCompletedDates;
   final double bestPercent;
+  final int streakCount;
+  final String? lastStreakDate;
 
-  factory DailyChallengeProgress.empty() =>
-      const DailyChallengeProgress(lastCompletedDate: null, bestPercent: 0);
+  factory DailyChallengeProgress.empty() => const DailyChallengeProgress(
+    lastCompletedDates: {},
+    bestPercent: 0,
+    streakCount: 0,
+    lastStreakDate: null,
+  );
 
-  bool isRewardAvailable(String todayKey) {
-    return lastCompletedDate != todayKey;
+  bool isRewardAvailable(String worldId, String todayKey) {
+    final worldDate = lastCompletedDates[worldId];
+    if (worldDate != null) {
+      return worldDate != todayKey;
+    }
+    final legacyDate = lastCompletedDates[_legacyKey];
+    if (legacyDate != null) {
+      return legacyDate != todayKey;
+    }
+    return true;
+  }
+
+  int activeStreak(String todayKey) {
+    final lastDate = lastStreakDate;
+    if (lastDate == null) {
+      return 0;
+    }
+    if (lastDate == todayKey || _isYesterday(lastDate, todayKey)) {
+      return streakCount;
+    }
+    return 0;
+  }
+
+  DailyChallengeReward rewardForCompletion({
+    required String worldId,
+    required String todayKey,
+  }) {
+    if (!isRewardAvailable(worldId, todayKey)) {
+      return DailyChallengeReward.none;
+    }
+    final nextStreak = _nextStreak(todayKey);
+    return DailyChallengeReward.fromStreak(nextStreak);
   }
 
   DailyChallengeProgress update({
+    required String worldId,
     required String completedDate,
     required double percent,
   }) {
     final nextBest = max(bestPercent, percent);
+    final updatedDates = Map<String, String>.from(lastCompletedDates)
+      ..remove(_legacyKey)
+      ..[worldId] = completedDate;
+    final nextStreak = _nextStreak(completedDate);
     return DailyChallengeProgress(
-      lastCompletedDate: completedDate,
+      lastCompletedDates: updatedDates,
       bestPercent: nextBest,
+      streakCount: nextStreak,
+      lastStreakDate: completedDate,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'lastCompletedDate': lastCompletedDate,
+    'lastCompletedDates': lastCompletedDates,
     'bestPercent': bestPercent,
+    'streakCount': streakCount,
+    'lastStreakDate': lastStreakDate,
   };
 
   factory DailyChallengeProgress.fromJson(Map<String, dynamic> json) {
+    final lastCompletedDate = json['lastCompletedDate'] as String?;
+    final lastCompletedDates = <String, String>{};
+    final lastCompletedRaw = json['lastCompletedDates'];
+    if (lastCompletedRaw is Map<String, dynamic>) {
+      for (final entry in lastCompletedRaw.entries) {
+        final value = entry.value;
+        if (value is String) {
+          lastCompletedDates[entry.key] = value;
+        }
+      }
+    } else if (lastCompletedDate != null) {
+      lastCompletedDates[_legacyKey] = lastCompletedDate;
+    }
+
     return DailyChallengeProgress(
-      lastCompletedDate: json['lastCompletedDate'] as String?,
+      lastCompletedDates: lastCompletedDates,
       bestPercent: (json['bestPercent'] as num?)?.toDouble() ?? 0,
+      streakCount: (json['streakCount'] as num?)?.toInt() ?? 0,
+      lastStreakDate: json['lastStreakDate'] as String?,
     );
+  }
+
+  int _nextStreak(String todayKey) {
+    final lastDate = lastStreakDate;
+    if (lastDate == null) {
+      return 1;
+    }
+    if (lastDate == todayKey) {
+      return streakCount;
+    }
+    if (_isYesterday(lastDate, todayKey)) {
+      return streakCount + 1;
+    }
+    return 1;
+  }
+
+  bool _isYesterday(String lastKey, String todayKey) {
+    try {
+      final last = DateTime.parse(lastKey);
+      final today = DateTime.parse(todayKey);
+      final difference = today.difference(last).inDays;
+      return difference == 1;
+    } catch (_) {
+      return false;
+    }
   }
 }
 
@@ -305,15 +413,20 @@ class ProgressState {
 
   ProgressState applyDailyChallenge({
     required String completedDate,
+    required String worldId,
     required double percent,
     required bool rewardEligible,
   }) {
     final updatedDaily = dailyChallenge.update(
+      worldId: worldId,
       completedDate: completedDate,
       percent: percent,
     );
+    final reward = rewardEligible
+        ? DailyChallengeReward.fromStreak(updatedDaily.streakCount)
+        : DailyChallengeReward.none;
     final updatedBoosters = rewardEligible
-        ? boosters.addRewards(hints: 1, fiftyFifty: 1)
+        ? boosters.addRewards(hints: reward.hints, fiftyFifty: reward.fiftyFifty)
         : boosters;
     return ProgressState(
       worldRecords: _worldRecords,

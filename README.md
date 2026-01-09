@@ -46,7 +46,7 @@ BioQuest is a Candy-Crush-inspired **map + stations + checkpoints** quiz game: l
 - **Increasing difficulty**: Question banks are tagged by difficulty and unlocked per station.
 - **Hearts / stamina (optional)**: Prevent spam retries; regain over time or via achievements.
 - **Stars / mastery**: Earn 1–3 stars per station based on accuracy and streak.
-- **Daily challenge + boosters**: A short daily set rewards hint/50–50 boosters.
+- **Daily challenge + boosters**: A short per-world daily set rewards hint/50–50 boosters with streak bonuses.
 
 ### Quiz formats
 - Multiple Choice (single correct)

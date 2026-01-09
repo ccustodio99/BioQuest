@@ -21,7 +21,7 @@ class WorldSelectScreen extends ConsumerWidget {
           worlds: index.worlds,
           selectedWorldId: selectedWorldId,
           onSelect: (worldId) {
-            ref.read(selectedWorldIdProvider.notifier).state = worldId;
+            ref.read(selectedWorldIdProvider.notifier).selectWorld(worldId);
             Navigator.of(context).pop();
           },
         ),
