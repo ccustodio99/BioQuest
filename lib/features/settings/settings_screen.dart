@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
+import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/settings/settings_store.dart';
+import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/widgets/candy_background.dart';
 
 final settingsStoreProvider = Provider<SettingsStore>((_) => SettingsStore());
 
@@ -38,16 +41,27 @@ class SettingsScreen extends ConsumerWidget {
     final settingsState = ref.watch(settingsControllerProvider);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Settings')),
-      body: settingsState.when(
-        data: (state) => _SettingsContent(settings: state),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              'Unable to load settings: ${error.toString()}',
-              textAlign: TextAlign.center,
+      body: CandyBackground(
+        child: SafeArea(
+          child: settingsState.when(
+            data: (state) => _SettingsContent(settings: state),
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
+            error: (error, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Text(
+                  'Unable to load settings: ${error.toString()}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                ),
+              ),
             ),
           ),
         ),
@@ -64,34 +78,57 @@ class _SettingsContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(
-            child: Column(
-              children: [
-                Image.asset(
-                  'assets/branding/bioquest_quizpath_icon.png',
-                  width: 120,
-                  height: 120,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'BioQuest / Quiz Path',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Offline learning meets exploratory map play.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              decoration: BoxDecoration(
+                gradient: AppTheme.unlockedStationGradient,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Image.asset(
+                    'assets/branding/bioquest_quizpath_icon.png',
+                    width: 120,
+                    height: 120,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'BioQuest / Quiz Path',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Offline learning meets exploratory map play.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 24),
-          Text('Audio', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 26),
+          Text(
+            'Audio',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.white),
+          ),
           const SizedBox(height: 8),
           SwitchListTile(
             title: const Text('Sound & music'),
@@ -100,12 +137,25 @@ class _SettingsContent extends ConsumerWidget {
             onChanged: (value) => ref
                 .read(settingsControllerProvider.notifier)
                 .toggleSound(value),
+            tileColor: Colors.white.withOpacity(0.08),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            activeColor: AppTheme.colorScheme.secondary,
           ),
           const SizedBox(height: 24),
-          Text('Progress', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Progress',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.white),
+          ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Resetting progress clears station masters and unlocks the first station again.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -114,6 +164,17 @@ class _SettingsContent extends ConsumerWidget {
               onPressed: () => _confirmReset(context, ref),
               icon: const Icon(Icons.restore),
               label: const Text('Reset progress'),
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(color: Colors.white54),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+              ),
             ),
           ),
         ],
@@ -149,6 +210,7 @@ class _SettingsContent extends ConsumerWidget {
     }
 
     await ref.read(progressControllerProvider.notifier).resetProgress();
+    await ref.read(selectedWorldIdProvider.notifier).clearSelection();
 
     if (!context.mounted) return;
     Navigator.of(

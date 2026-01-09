@@ -426,7 +426,10 @@ class ProgressState {
         ? DailyChallengeReward.fromStreak(updatedDaily.streakCount)
         : DailyChallengeReward.none;
     final updatedBoosters = rewardEligible
-        ? boosters.addRewards(hints: reward.hints, fiftyFifty: reward.fiftyFifty)
+        ? boosters.addRewards(
+            hints: reward.hints,
+            fiftyFifty: reward.fiftyFifty,
+          )
         : boosters;
     return ProgressState(
       worldRecords: _worldRecords,

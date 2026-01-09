@@ -48,10 +48,9 @@ final selectedWorldStoreProvider = Provider<SelectedWorldStore>(
 );
 
 final selectedWorldIdProvider =
-    StateNotifierProvider<SelectedWorldController, String?>((ref) {
-      final store = ref.watch(selectedWorldStoreProvider);
-      return SelectedWorldController(store);
-    });
+    AsyncNotifierProvider<SelectedWorldController, String?>(
+      SelectedWorldController.new,
+    );
 
 class SelectedWorldStore {
   SelectedWorldStore({SharedPreferences? sharedPreferences})
@@ -77,28 +76,19 @@ class SelectedWorldStore {
   }
 }
 
-class SelectedWorldController extends StateNotifier<String?> {
-  SelectedWorldController(this._store) : super(null) {
-    _load();
-  }
+class SelectedWorldController extends AsyncNotifier<String?> {
+  SelectedWorldStore get _store => ref.read(selectedWorldStoreProvider);
 
-  final SelectedWorldStore _store;
-
-  Future<void> _load() async {
-    final worldId = await _store.loadSelectedWorldId();
-    if (!mounted) {
-      return;
-    }
-    state = worldId;
-  }
+  @override
+  Future<String?> build() => _store.loadSelectedWorldId();
 
   Future<void> selectWorld(String worldId) async {
-    state = worldId;
+    state = AsyncData(worldId);
     await _store.saveSelectedWorldId(worldId);
   }
 
   Future<void> clearSelection() async {
-    state = null;
+    state = const AsyncData(null);
     await _store.clear();
   }
 }
@@ -110,7 +100,7 @@ final currentWorldSummaryProvider = FutureProvider<WorldSummary?>((ref) async {
   }
 
   final unlocks = await ref.watch(worldUnlockProvider.future);
-  final selectedWorldId = ref.watch(selectedWorldIdProvider);
+  final selectedWorldId = ref.watch(selectedWorldIdProvider).asData?.value;
 
   if (selectedWorldId != null && unlocks[selectedWorldId] == true) {
     return index.worlds.firstWhere(

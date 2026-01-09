@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:bioquest/shared/theme/app_theme.dart';
+
 enum StationNodeState { unlocked, locked, completed1, completed2, completed3 }
 
 class StationNodeIcon extends StatelessWidget {
@@ -16,42 +18,76 @@ class StationNodeIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = _stateLabel(state);
-    final assetPath = _assetForState(state);
-
     final resolvedSize = size ?? _responsiveSize(context);
+    final gradient = state == StationNodeState.locked
+        ? AppTheme.lockedStationGradient
+        : AppTheme.candyPulseGradient;
+    final borderColor = highlighted ? Colors.white : Colors.white54;
 
     return Semantics(
-      label: label,
+      label: _stateLabel(state),
       image: true,
-      child: SizedBox(
+      child: Container(
         width: resolvedSize,
         height: resolvedSize,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color:
-                    (highlighted
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.black)
-                        .withOpacity(highlighted ? 0.35 : 0.2),
-                blurRadius: highlighted ? 12 : 6,
-                offset: const Offset(0, 4),
+        decoration: BoxDecoration(
+          gradient: gradient,
+          shape: BoxShape.circle,
+          border: Border.all(color: borderColor, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(highlighted ? 0.55 : 0.35),
+              blurRadius: highlighted ? 24 : 14,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(
+              _iconForState(state),
+              size: resolvedSize * 0.55,
+              color: Colors.white,
+            ),
+            if (_isCompleted(state))
+              Positioned(
+                bottom: 6,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(
+                    3,
+                    (index) => Icon(
+                      index < _starsForState(state)
+                          ? Icons.star
+                          : Icons.star_border,
+                      size: 12,
+                      color: Colors.amberAccent,
+                    ),
+                  ),
+                ),
               ),
-            ],
-            border: highlighted
-                ? Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  )
-                : null,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(2),
-            child: Image.asset(assetPath, fit: BoxFit.contain),
-          ),
+            if (highlighted)
+              Positioned(
+                top: 8,
+                right: 10,
+                child: Container(
+                  width: resolvedSize * 0.2,
+                  height: resolvedSize * 0.2,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.white.withOpacity(0.4),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -59,24 +95,41 @@ class StationNodeIcon extends StatelessWidget {
 
   double _responsiveSize(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (width < 360) return 40;
-    if (width < 420) return 48;
-    if (width < 600) return 56;
-    return 64;
+    if (width < 360) return 44;
+    if (width < 420) return 52;
+    if (width < 600) return 60;
+    return 68;
   }
 
-  String _assetForState(StationNodeState state) {
+  IconData _iconForState(StationNodeState state) {
     switch (state) {
       case StationNodeState.unlocked:
-        return 'assets/map_nodes/station_unlocked.png';
+        return Icons.auto_awesome;
       case StationNodeState.locked:
-        return 'assets/map_nodes/station_locked.png';
+        return Icons.lock;
       case StationNodeState.completed1:
-        return 'assets/map_nodes/station_completed_1.png';
       case StationNodeState.completed2:
-        return 'assets/map_nodes/station_completed_2.png';
       case StationNodeState.completed3:
-        return 'assets/map_nodes/station_completed_3.png';
+        return Icons.auto_awesome;
+    }
+  }
+
+  bool _isCompleted(StationNodeState state) {
+    return state == StationNodeState.completed1 ||
+        state == StationNodeState.completed2 ||
+        state == StationNodeState.completed3;
+  }
+
+  int _starsForState(StationNodeState state) {
+    switch (state) {
+      case StationNodeState.completed1:
+        return 1;
+      case StationNodeState.completed2:
+        return 2;
+      case StationNodeState.completed3:
+        return 3;
+      default:
+        return 0;
     }
   }
 

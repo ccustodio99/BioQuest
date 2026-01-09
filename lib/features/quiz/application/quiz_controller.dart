@@ -89,9 +89,13 @@ class QuizState {
   }
 }
 
-class QuizController extends AutoDisposeFamilyNotifier<QuizState, QuizSession> {
+class QuizController extends Notifier<QuizState> {
+  QuizController(this.session);
+
+  final QuizSession session;
+
   @override
-  QuizState build(QuizSession session) {
+  QuizState build() {
     return QuizState(session: session, startedAt: DateTime.now());
   }
 
@@ -284,7 +288,7 @@ class QuizGrader {
   }
 }
 
-final quizControllerProvider =
-    AutoDisposeNotifierProvider.family<QuizController, QuizState, QuizSession>(
-      QuizController.new,
+final quizControllerProvider = NotifierProvider.autoDispose
+    .family<QuizController, QuizState, QuizSession>(
+      (session) => QuizController(session),
     );

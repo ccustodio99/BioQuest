@@ -13,6 +13,10 @@ import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
+import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/widgets/candy_background.dart';
+import 'package:bioquest/shared/widgets/candy_chip.dart';
+import 'package:bioquest/shared/widgets/candy_action_button.dart';
 import 'package:bioquest/widgets/micro_lesson_card.dart';
 
 class ResultsScreen extends ConsumerStatefulWidget {
@@ -64,164 +68,258 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         .toList(growable: false);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Results')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.attempt.sessionTitle,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${widget.attempt.percent.toStringAsFixed(1)}%',
-              style: Theme.of(context).textTheme.displaySmall,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.attempt.percent >= widget.attempt.passPercent
-                  ? 'Pass'
-                  : 'Fail',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: widget.attempt.percent >= widget.attempt.passPercent
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.error,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _buildStars(context, widget.attempt.stars),
-            const SizedBox(height: 4),
-            Text(
-              '${widget.attempt.correctAnswers} of ${widget.attempt.totalQuestions} correct',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            if (station != null) ...[
-              MicroLessonCard(microLesson: station.microLesson),
-              const SizedBox(height: 16),
-            ],
-            const Text('Review'),
-            const SizedBox(height: 8),
-            Expanded(
-              child: wrongQuestions.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Great job! No incorrect answers.',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: wrongQuestions.length,
-                      itemBuilder: (context, index) {
-                        final result = wrongQuestions[index];
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  result.prompt,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Correct answer: ${result.correctAnswer}',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  result.explanation,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            const SizedBox(height: 12),
-            if (worldState.hasError)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  'Unable to determine next station: ${worldState.error}.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                ),
-              ),
-            Row(
+      body: CandyBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed:
-                        widget.attempt.sessionType ==
-                            QuizSessionType.dailyChallenge
-                        ? () {
-                            Navigator.of(context).pushReplacementNamed(
-                              DailyChallengeScreen.routeName,
-                            );
-                          }
-                        : (canRetryStation
-                              ? () {
-                                  final retryWorld = world;
-                                  final retryStation = station!;
-                                  final session = QuizSession.fromStation(
-                                    retryWorld,
-                                    retryStation,
-                                    seed: DateTime.now().millisecondsSinceEpoch,
-                                  );
-                                  Navigator.of(context).pushReplacementNamed(
-                                    QuizScreen.routeName,
-                                    arguments: session,
-                                  );
-                                }
-                              : null),
-                    child: const Text('Retry'),
-                  ),
+                _buildScoreCard(context),
+                const SizedBox(height: 18),
+                if (station != null) ...[
+                  MicroLessonCard(microLesson: station.microLesson),
+                  const SizedBox(height: 18),
+                ],
+                Text(
+                  'Review',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: Colors.white),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pushNamedAndRemoveUntil(
-                        MapScreen.routeName,
-                        (route) => false,
+                const SizedBox(height: 8),
+                if (wrongQuestions.isEmpty)
+                  Center(
+                    child: Text(
+                      'Great job! No incorrect answers.',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                    ),
+                  )
+                else
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    itemCount: wrongQuestions.length,
+                    itemBuilder: (context, index) {
+                      final result = wrongQuestions[index];
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.worldInfoGradient,
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.25),
+                              blurRadius: 16,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              result.prompt,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Correct answer: ${result.correctAnswer}',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: Colors.white70),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              result.explanation,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Colors.white60),
+                            ),
+                          ],
+                        ),
                       );
                     },
-                    child: const Text('Back to Map'),
                   ),
+                const SizedBox(height: 12),
+                if (worldState.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      'Unable to determine next station: ${worldState.error}.',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Colors.redAccent),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: CandyActionButton(
+                        label: 'Retry',
+                        icon: Icons.refresh,
+                        onPressed:
+                            widget.attempt.sessionType ==
+                                QuizSessionType.dailyChallenge
+                            ? () {
+                                Navigator.of(context).pushReplacementNamed(
+                                  DailyChallengeScreen.routeName,
+                                );
+                              }
+                            : (canRetryStation
+                                  ? () {
+                                      final retryWorld = world;
+                                      final retryStation = station!;
+                                      final session = QuizSession.fromStation(
+                                        retryWorld,
+                                        retryStation,
+                                        seed: DateTime.now()
+                                            .millisecondsSinceEpoch,
+                                      );
+                                      Navigator.of(
+                                        context,
+                                      ).pushReplacementNamed(
+                                        QuizScreen.routeName,
+                                        arguments: session,
+                                      );
+                                    }
+                                  : null),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: CandyActionButton(
+                        label: 'Back to Map',
+                        icon: Icons.map,
+                        onPressed: () {
+                          Navigator.of(context).pushNamedAndRemoveUntil(
+                            MapScreen.routeName,
+                            (route) => false,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                _buildContinueButton(
+                  context: context,
+                  worldState: worldState,
+                  progress: progress,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            _buildContinueButton(
-              context: context,
-              worldState: worldState,
-              progress: progress,
-            ),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildScoreCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final passed = widget.attempt.percent >= widget.attempt.passPercent;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: AppTheme.stationCardGradient,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.35),
+            blurRadius: 30,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.attempt.sessionTitle,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${widget.attempt.percent.toStringAsFixed(1)}%',
+                style: theme.textTheme.displaySmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                passed ? 'Pass' : 'Fail',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: passed ? Colors.white : Colors.white70,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildStars(context, widget.attempt.stars),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              CandyChip(
+                label: 'Result',
+                icon: passed ? Icons.emoji_events : Icons.refresh,
+                value: passed ? 'Success' : 'Retry',
+              ),
+              CandyChip(label: '${widget.attempt.stars}?', icon: Icons.star),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${widget.attempt.correctAnswers} of ${widget.attempt.totalQuestions} correct',
+            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildStars(BuildContext context, int count) {
     return Row(
-      children: List.generate(
-        3,
-        (index) => Icon(
-          index < count ? Icons.star : Icons.star_border,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      ),
+      children: List.generate(3, (index) {
+        final filled = index < count;
+        return Container(
+          margin: const EdgeInsets.only(right: 8),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: filled
+                ? AppTheme.unlockedStationGradient
+                : AppTheme.lockedStationGradient,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.25),
+                blurRadius: 10,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Icon(
+            filled ? Icons.star : Icons.star_border,
+            size: 18,
+            color: Colors.white,
+          ),
+        );
+      }),
     );
   }
 
@@ -258,14 +356,15 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
 
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton(
+      child: CandyActionButton(
+        label: 'Continue to ${nextStation.title}',
+        icon: Icons.arrow_forward,
         onPressed: () {
           Navigator.of(context).pushReplacementNamed(
             StationPreviewScreen.routeName,
             arguments: nextStation.id,
           );
         },
-        child: Text('Continue to ${nextStation.title}'),
       ),
     );
   }

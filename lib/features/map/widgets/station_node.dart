@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:bioquest/features/content/domain/world.dart';
+import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/widgets/candy_chip.dart';
 
 class StationNode extends StatelessWidget {
   const StationNode({
@@ -8,101 +10,132 @@ class StationNode extends StatelessWidget {
     required this.station,
     required this.unlocked,
     required this.onTap,
+    required this.bestPercent,
+    this.highlighted = false,
   });
 
   final Station station;
   final bool unlocked;
   final VoidCallback onTap;
+  final double bestPercent;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final backgroundColor = unlocked
-        ? colorScheme.primaryContainer
-        : colorScheme.surfaceVariant;
-    final borderColor = unlocked
-        ? colorScheme.primary
-        : colorScheme.onSurface.withOpacity(0.4);
+    final gradient = unlocked
+        ? AppTheme.stationCardGradient
+        : AppTheme.lockedStationGradient;
+    final progressValue = (bestPercent / 100).clamp(0.0, 1.0);
+    final passed = bestPercent >= station.passPercent;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(26),
         child: Container(
-          width: 260,
-          padding: const EdgeInsets.all(16),
+          width: 320,
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: 1.5),
-            boxShadow: unlocked
-                ? [
-                    BoxShadow(
-                      color: colorScheme.primary.withOpacity(0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : [],
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(
+              color: Colors.white.withOpacity(highlighted ? 0.45 : 0.25),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(highlighted ? 0.35 : 0.3),
+                blurRadius: highlighted ? 28 : 18,
+                offset: const Offset(0, 14),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(
-                    station.isBoss ? Icons.shield : Icons.location_on,
-                    color: unlocked ? colorScheme.primary : borderColor,
+                  _IconBubble(
+                    icon: station.isBoss
+                        ? Icons.local_fire_department
+                        : Icons.biotech,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 14),
                   Expanded(
-                    child: Text(
-                      station.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: unlocked
-                            ? colorScheme.onPrimaryContainer
-                            : colorScheme.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          station.title,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(color: Colors.white),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${station.questionCount} Qs • Pass ${station.passPercent.toStringAsFixed(0)}%',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: Colors.white70),
+                        ),
+                      ],
                     ),
+                  ),
+                  Icon(
+                    unlocked ? Icons.signal_cellular_alt : Icons.lock,
+                    color: Colors.white70,
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                '${station.questionCount} questions',
-                style: Theme.of(context).textTheme.bodyMedium,
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: LinearProgressIndicator(
+                  value: progressValue,
+                  minHeight: 8,
+                  backgroundColor: Colors.white12,
+                  color: Colors.white,
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Pass ${station.passPercent.toStringAsFixed(0)}%',
-                style: Theme.of(context).textTheme.bodyMedium,
+              const SizedBox(height: 8),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                children: [
+                  Text(
+                    'Best ${bestPercent.toStringAsFixed(0)}%',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  ),
+                  CandyChip(
+                    label: passed ? 'Mastered' : 'Pass target',
+                    icon: Icons.flag,
+                    value: '${station.passPercent.toStringAsFixed(0)}%',
+                    inverse: !passed,
+                    gradient: AppTheme.worldInfoGradient,
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
                 children: [
-                  if (station.isCheckpoint)
-                    _Badge(
-                      label: 'Checkpoint',
-                      color: unlocked ? colorScheme.primary : borderColor,
-                    ),
+                  CandyChip(
+                    label: station.isCheckpoint ? 'Checkpoint' : 'Station',
+                    icon: Icons.track_changes,
+                    gradient: AppTheme.worldInfoGradient,
+                  ),
                   if (station.isBoss)
-                    _Badge(
+                    const CandyChip(
                       label: 'Boss',
-                      color: unlocked ? colorScheme.error : borderColor,
+                      icon: Icons.local_fire_department,
                     ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      unlocked ? 'Unlocked' : 'Locked',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: unlocked
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                  CandyChip(
+                    label: unlocked ? 'Unlocked' : 'Locked',
+                    icon: unlocked ? Icons.lock_open : Icons.lock,
+                    gradient: unlocked
+                        ? AppTheme.candyPulseGradient
+                        : AppTheme.lockedStationGradient,
                   ),
                 ],
               ),
@@ -114,27 +147,28 @@ class StationNode extends StatelessWidget {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label, required this.color});
+class _IconBubble extends StatelessWidget {
+  const _IconBubble({required this.icon});
 
-  final String label;
-  final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      margin: const EdgeInsets.only(right: 4),
+      width: 52,
+      height: 52,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
+        shape: BoxShape.circle,
+        gradient: AppTheme.worldInfoGradient,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Text(
-        label,
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-      ),
+      child: Icon(icon, color: Colors.white),
     );
   }
 }
