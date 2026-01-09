@@ -40,7 +40,7 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Upload Android artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: android-aab
           path: build/app/outputs/bundle/release/*.aab
