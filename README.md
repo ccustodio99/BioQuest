@@ -1,4 +1,5 @@
 # BioQuest — Station-Based Quiz Mobile Learning App (Offline-first, Flutter)
+[![Flutter CI](../../actions/workflows/flutter.yml/badge.svg)](../../actions/workflows/flutter.yml)
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)](#tech-stack)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-lightgrey)](#build--release)
@@ -506,6 +507,18 @@ If you use BioQuest in a thesis/paper:
 > Accessed: `<date>`
 
 ---
+
+
+## Continuous Integration
+
+This repo includes a GitHub Actions workflow at `.github/workflows/flutter.yml` that runs on pushes and PRs:
+- `dart format` (format enforcement)
+- `dart analyze` (static analysis)
+- `flutter test --coverage` (tests + coverage artifact)
+- Android release build (AAB) as an artifact
+- iOS build (IPA, no codesign) on tags `v*` or manual dispatch
+
+If your team is not ready to enforce formatting yet, remove the **Check formatting** step in the workflow.
 
 ## License
 
