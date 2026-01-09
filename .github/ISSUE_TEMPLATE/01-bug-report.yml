@@ -1,0 +1,55 @@
+name: "🐞 Bug Report"
+description: "Report something that is not working as expected."
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        Please do **not** report security issues here — follow SECURITY.md instead.
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: "Device/OS + app version (or commit/tag)."
+      placeholder: "Android 14, Pixel 6 / BioQuest v1.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: "What happened?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: "What did you expect to happen?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "Numbered steps help a lot."
+      placeholder: |
+        1. Go to ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: "Paste logs or attach screenshots if relevant."
+    validations:
+      required: false

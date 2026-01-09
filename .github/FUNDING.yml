@@ -1,0 +1,14 @@
+# BioQuest funding configuration
+# Add your handles/usernames below to display a Sponsor button on GitHub.
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+
+github: []            # e.g. [your-github-username, orgname]
+patreon: ""           # e.g. your-patreon
+open_collective: ""   # e.g. your-collective
+ko_fi: ""             # e.g. yourkofi
+tidelift: ""          # e.g. "npm/package-name"
+community_bridge: ""  # e.g. "project-name"
+liberapay: ""         # e.g. username
+issuehunt: ""         # e.g. username
+otechie: ""           # e.g. username
+custom: []            # up to 4 URLs, e.g. ["https://buymeacoffee.com/you"]

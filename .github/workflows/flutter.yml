@@ -3,22 +3,18 @@ name: Flutter CI
 on:
   push:
     branches: [ "main", "develop" ]
-    tags:
-      - "v*"
   pull_request:
     branches: [ "main", "develop" ]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  analyze_and_test:
-    name: Analyze + Test
+  build-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Flutter
         uses: flutter-actions/setup-flutter@v4
@@ -28,81 +24,23 @@ jobs:
           cache: true
           cache-sdk: true
 
-      - name: Flutter version
-        run: flutter --version
-
       - name: Install dependencies
         run: flutter pub get
 
-      # Optional but recommended for "real deployment" readiness.
-      # If your repo intentionally does not enforce formatting yet, remove this step.
-      - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed .
+      - name: Format (check)
+        run: dart format . --set-exit-if-changed
 
-      - name: Static analysis
+      - name: Analyze
         run: dart analyze
 
-      - name: Run tests (with coverage)
+      - name: Test (with coverage)
         run: flutter test --coverage
 
-      - name: Upload coverage artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage
-          path: coverage/
-
-  build_android:
-    name: Build Android (AAB)
-    needs: analyze_and_test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: flutter-actions/setup-flutter@v4
-        with:
-          channel: stable
-          version: latest
-          cache: true
-          cache-sdk: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build Android App Bundle (release)
+      - name: Build Android AAB (debug-ish CI artifact)
         run: flutter build appbundle --release
 
-      - name: Upload AAB artifact
+      - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-aab
+          name: android-aab
           path: build/app/outputs/bundle/release/*.aab
-
-  build_ios:
-    name: Build iOS (IPA, no codesign)
-    needs: analyze_and_test
-    runs-on: macos-latest
-    # Run iOS build only for tags and manual dispatch to avoid unnecessary macOS minutes
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: flutter-actions/setup-flutter@v4
-        with:
-          channel: stable
-          version: latest
-          cache: true
-          cache-sdk: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build IPA (release, no codesign)
-        run: flutter build ipa --release --no-codesign
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa
-          path: build/ios/ipa/*.ipa

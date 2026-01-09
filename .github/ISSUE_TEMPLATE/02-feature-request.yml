@@ -1,0 +1,41 @@
+name: "✨ Feature Request"
+description: "Suggest an enhancement or new feature."
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Please keep requests focused and tied to learning outcomes.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Need
+      description: "What learner pain-point or improvement does this address?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: "Describe what you want to happen."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: "Any other solutions you've considered?"
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context
+      description: "Mockups, references, or constraints."
+    validations:
+      required: false

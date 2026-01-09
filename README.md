@@ -1,12 +1,13 @@
 # BioQuest — Station-Based Quiz Mobile Learning App (Offline-first, Flutter)
-[![Flutter CI](../../actions/workflows/flutter.yml/badge.svg)](../../actions/workflows/flutter.yml)
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)](#tech-stack)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-lightgrey)](#build--release)
-[![Release](https://img.shields.io/badge/Release-Store--ready%20checklist-informational)](#release-checklist)
-[![License](https://img.shields.io/badge/License-TBD-lightgrey)](#license)
+[![CI](https://github.com/<OWNER>/<REPO>/actions/workflows/flutter.yml/badge.svg)](#ci--quality-gates)
+[![License](https://img.shields.io/badge/License-MIT-green)](#license)
 
-BioQuest is a Candy-Crush-inspired **map + stations + checkpoints + boss levels** progression app, but the gameplay is **quiz-based** (Multiple Choice, True/False, Multi-select). Learners complete short quiz “stations,” earn stars, and **unlock** the next station by meeting the pass mark. Quiz content is **bundled offline** as JSON assets; learner progress is stored **locally** on-device.
+BioQuest is a Candy-Crush-inspired **map + stations + checkpoints** quiz game: learners “hop” across a path of **stations**, answering questions to unlock the next checkpoint. Difficulty scales per station and per world, encouraging *mastery through progression*.
+
+> Replace `<OWNER>/<REPO>` in the CI badge once you create the repository.
 
 ---
 
@@ -14,525 +15,205 @@ BioQuest is a Candy-Crush-inspired **map + stations + checkpoints + boss levels*
 
 - [Project Status](#project-status)
 - [Key Features](#key-features)
-- [Screens & UX Flow](#screens--ux-flow)
+- [Game Loop](#game-loop)
+- [App Flow](#app-flow)
 - [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Repository Structure](#repository-structure)
-- [Getting Started](#getting-started)
-- [Configuration](#configuration)
-- [Assets](#assets)
-- [Content Authoring (JSON)](#content-authoring-json)
-- [Difficulty, Scoring & Progression](#difficulty-scoring--progression)
-- [Persistence & Data Model](#persistence--data-model)
-- [Testing](#testing)
+- [Local Data & Offline-first Design](#local-data--offline-first-design)
+- [Project Structure](#project-structure)
+- [Setup](#setup)
+- [CI & Quality Gates](#ci--quality-gates)
 - [Build & Release](#build--release)
-- [Release Checklist](#release-checklist)
-- [Privacy & Data Handling](#privacy--data-handling)
-- [Troubleshooting](#troubleshooting)
-- [Roadmap](#roadmap)
+- [Security](#security)
 - [Contributing](#contributing)
-- [Citation](#citation)
+- [Funding](#funding)
 - [License](#license)
-- [Helpful Official References](#helpful-official-references)
 
 ---
 
 ## Project Status
 
-**MVP-to-Deployable** (offline-first)
-- Content loading from `assets/content/*.json`
-- Station map progression (lock/unlock)
-- Quiz engine: **MCQ / True-False / Multi-select**
-- Immediate feedback + short explanations per item
-- Results screen with missed-item review and retry
-- Local persistence (best %, stars, attempts)
-
-> This repository is structured to be production-deployable. To publish to Google Play / App Store, follow the signing and release steps under [Build & Release](#build--release) and the [Release Checklist](#release-checklist).
+- **MVP-ready**: Station map, quizzes (MCQ/True-False), scoring, checkpoint gating.
+- **Offline-first**: Questions ship as bundled JSON. Player progress is stored locally.
+- **CI enabled**: Lint/analyze/test + build artifacts via GitHub Actions.
 
 ---
 
 ## Key Features
 
-### Learning + Gameplay
-- **World Map** with stations connected by a path
-- **Stations** (short quizzes), **Checkpoints** (milestones), **Boss stations** (mastery)
-- **Micro-lessons** per station (fast remediation)
-- Question types (MVP):
-  - `mcq` — single answer
-  - `tf` — true/false
-  - `msq` — multi-select (exact match)
+### Learning + game mechanics
+- **Stations / checkpoints / worlds**: A level-select map where each station is a quiz encounter.
+- **Progress gates**: Must reach a threshold (e.g., 70%) to unlock the next station/checkpoint.
+- **Increasing difficulty**: Question banks are tagged by difficulty and unlocked per station.
+- **Hearts / stamina (optional)**: Prevent spam retries; regain over time or via achievements.
+- **Stars / mastery**: Earn 1–3 stars per station based on accuracy and streak.
 
-### Feedback + Review
-- Submit → immediate feedback:
-  - Correct/Incorrect
-  - Correct answer
-  - Short explanation
-- Results:
-  - score %
-  - pass/fail
-  - stars (0–3)
-  - missed-item review
-  - retry / continue
+### Quiz formats
+- Multiple Choice (single correct)
+- True/False
+- (Optional) Multi-select / Fill-in-the-blank / Ordering
 
-### Offline-first
-- Content bundled in the Flutter asset bundle
-- Progress saved locally via shared preferences (non-critical storage)
+### Feedback and motivation
+- Instant feedback per question (explain why)
+- End-of-station summary (accuracy, time, streak, weakest topics)
+- Badges/achievements (e.g., “3-station streak”)
 
 ---
 
-## Screens & UX Flow
+## Game Loop
 
-**End-to-end**
-1. Launch / load assets
-2. World Map (stations path)
-3. Station Preview (pass mark, question count, micro-lesson)
-4. Quiz Player (Q1..Qn)
-5. Results + Review
-6. Map updates: unlock next station if passed
+1. **Choose World** → 2. **Select Station** → 3. **Answer N questions**  
+4. **Compute score/stars** → 5. **Unlock next station/checkpoint** → 6. Repeat
 
-**Navigation**
-```
-MapScreen -> StationScreen -> QuizScreen -> ResultScreen -> MapScreen
-```
+---
+
+## App Flow
+
+High-level screens:
+
+1. Splash / Onboarding
+2. Login (optional) or Guest Mode
+3. Home Dashboard
+4. World Map (path view with stations)
+5. Station Intro (rules, difficulty, #questions)
+6. Quiz Session
+7. Results + Rewards
+8. Review Mistakes (optional)
+9. Settings / About
 
 ---
 
 ## Tech Stack
 
-- Flutter (Dart)
-- `shared_preferences` (simple key-value persistence)
-- `collection` (Set equality for MSQ exact-match checking)
+- **Flutter** (UI)
+- **Dart** (logic)
+- **Local persistence**: SharedPreferences / Hive / SQLite (choose one)
+- **State management**: Provider / Riverpod / Bloc (choose one)
 
 ---
 
-## Architecture
+## Local Data & Offline-first Design
 
-**Pattern**
-- UI Screens → App Controller → Services → Models → Assets
+### Bundled questions
+- `assets/questions/<subject>/<difficulty>.json`
+- Validate structure at build time (recommended)
 
-**Core modules**
-- `ContentService`: loads and parses `world*.json` from assets
-- `ProgressService`: loads/saves progress (unlocks, stars, best %, attempts)
-- `QuizEngine`: validates answers, calculates score/stars, emits feedback
+### Local progress
+Suggested fields:
+- `unlockedWorlds`, `unlockedStations`
+- `stationStars`, `bestScores`, `attemptHistory`
+- `lastPlayed`, `totalCorrect`, `streakBest`
 
 ---
 
-## Repository Structure
+## Project Structure
 
-Typical structure (adapt to your repo):
+Example:
 
 ```
-bioquest/
-  lib/
-    main.dart
-    routing.dart
+lib/
+  core/
+    routing/
+    theme/
+    utils/
+  features/
+    map/
+    quiz/
+    progress/
+  data/
     models/
-      content_models.dart
-    screens/
-      splash_screen.dart
-      map_screen.dart
-      station_screen.dart
-      quiz_screen.dart
-      result_screen.dart
-      settings_screen.dart
-    services/
-      app_controller.dart
-      content_service.dart
-      progress_service.dart
-  assets/
-    content/
-      world1.json
-    ui/
-    backgrounds/
-  pubspec.yaml
-  README.md
+    repositories/
+assets/
+  images/
+  icons/
+  questions/
+test/
+.github/
+  workflows/
 ```
 
 ---
 
-## Getting Started
+## Setup
 
 ### Prerequisites
-- Flutter SDK (stable channel)
-- Android Studio or VS Code with Flutter extensions
-- Android emulator or physical device
+- Flutter SDK installed
+- Android Studio / Xcode (for device builds)
 
-Verify Flutter installation:
-```bash
-flutter doctor
-```
-
-### Install dependencies
+### Run locally
 ```bash
 flutter pub get
-```
-
-### Run (debug)
-```bash
 flutter run
 ```
 
----
-
-## Configuration
-
-### 1) Register assets in `pubspec.yaml`
-Example:
-```yaml
-flutter:
-  assets:
-    - assets/content/
-    - assets/ui/
-    - assets/backgrounds/
-```
-
-> YAML indentation matters. If assets don’t load, validate spacing carefully.
-
-### 2) Versioning (`pubspec.yaml`)
-```yaml
-version: 1.0.0+1
-```
-- `1.0.0` = user-facing version
-- `+1` = build number (must increment for store uploads)
-
----
-
-## Assets
-
-Recommended placement:
-- `assets/ui/` — icons, buttons, station nodes, badges
-- `assets/backgrounds/` — map tiles, splash art
-- `assets/content/` — world JSON files
-
-Usage example:
-```dart
-Image.asset('assets/ui/btn_start.png');
-```
-
----
-
-## Content Authoring (JSON)
-
-### Location
-- MVP uses: `assets/content/world1.json`
-
-### JSON schema (overview)
-
-World:
-- `worldId` (string)
-- `title` (string)
-- `subtitle` (string)
-- `stations` (array)
-
-Station:
-- `id` (string, unique)
-- `title` (string)
-- `passPercent` (int 0–100)
-- `isCheckpoint` (bool)
-- `isBoss` (bool)
-- `microLesson`:
-  - `title` (string)
-  - `points` (string[])
-- `questions` (array)
-
-Question (common):
-- `id` (string, unique)
-- `type` (`mcq` | `tf` | `msq`)
-- `topic` (string)
-- `difficulty` (`easy` | `medium` | `hard`)
-- `stem` (string)
-- `explanation` (string)
-
-#### MCQ example
-```json
-{
-  "id": "1-1-q1",
-  "type": "mcq",
-  "topic": "Cells",
-  "difficulty": "easy",
-  "stem": "Which organelle contains DNA?",
-  "options": ["Nucleus", "Ribosome", "Golgi", "Lysosome"],
-  "answerIndex": 0,
-  "explanation": "The nucleus stores DNA and regulates gene expression."
-}
-```
-
-#### True/False example
-```json
-{
-  "id": "1-2-q3",
-  "type": "tf",
-  "topic": "Ecology",
-  "difficulty": "easy",
-  "stem": "Energy is recycled completely at every trophic level.",
-  "answerBool": false,
-  "explanation": "Energy is lost as heat; it does not recycle completely."
-}
-```
-
-#### Multi-select example
-```json
-{
-  "id": "2-1-q4",
-  "type": "msq",
-  "topic": "Genetics",
-  "difficulty": "medium",
-  "stem": "Select all nitrogenous bases in DNA.",
-  "options": ["Adenine", "Uracil", "Cytosine", "Thymine"],
-  "answerIndices": [0, 2, 3],
-  "explanation": "DNA contains A, C, G, and T. Uracil is in RNA."
-}
-```
-
-### Content QA checklist
-- IDs are **unique** across stations/questions
-- Answer indices are valid (`0..options.length-1`)
-- Every question has an `explanation`
-- Avoid trick questions; keep distractors plausible and fair
-
----
-
-## Difficulty, Scoring & Progression
-
-### Difficulty ramp (recommended)
-- Stations 1–3: 5–7 items, pass 60–70
-- Stations 4–8: 8–10 items, pass 70–80
-- Stations 9+: 10–12 items, pass 80–85
-- Checkpoints: 10–15 items, pass 80–85
-- Boss: 15–20 items, pass 85+
-
-### Scoring
-```
-scorePercent = (correct / total) * 100
-```
-
-### Stars (recommended)
-- Fail: 0 stars
-- Pass:
-  - `>= 90%` → 3 stars
-  - `>= 75%` → 2 stars
-  - `>= passPercent` → 1 star
-
-### Unlocking
-- Station 1 starts unlocked
-- Passing Station `i` unlocks Station `i+1`
-- Failing does not unlock the next station
-- Replays can improve best percent/stars
-
----
-
-## Persistence & Data Model
-
-Progress is stored locally using shared preferences as a JSON string (versioned key recommended, e.g., `bioquest_progress_v1`).
-
-Per station:
-- `unlocked` (bool)
-- `bestStars` (0–3)
-- `bestPercent` (0–100)
-- `attempts` (int)
-
-Example:
-```json
-{
-  "1-1": {"unlocked": true, "bestStars": 2, "bestPercent": 80, "attempts": 3},
-  "1-2": {"unlocked": true, "bestStars": 1, "bestPercent": 70, "attempts": 1},
-  "1-3": {"unlocked": false, "bestStars": 0, "bestPercent": 0, "attempts": 0}
-}
-```
-
-> Note: `shared_preferences` is not intended for critical data and writes are asynchronous. Use a database (e.g., Drift/Isar) if you later need stronger guarantees.
-
----
-
-## Testing
-
-### Manual QA checklist
-- Fresh install: only Station 1 unlocked
-- PASS Station 1 → Station 2 unlocks
-- FAIL Station 1 → Station 2 stays locked
-- MSQ exact match works (subset/superset fails)
-- Progress persists after restart
-- Works in airplane mode
-
 ### Run tests
 ```bash
-flutter test
+flutter test --coverage
 ```
 
-Recommended next tests:
-- JSON parsing validity
-- Unlock/stars boundary values
-- Persistence save/load equivalence
+---
+
+## CI & Quality Gates
+
+This repo includes:
+- `.github/workflows/flutter.yml` — runs format/analyze/tests on PRs and pushes
+- `.github/workflows/release.yml` — builds release artifacts on version tags (`v*`)
+
+GitHub Actions uses standard community patterns for Flutter setup and builds.
 
 ---
 
 ## Build & Release
 
-### Android (Google Play)
-
-#### 1) Build an Android App Bundle (AAB)
+### Android (AAB)
 ```bash
 flutter build appbundle --release
 ```
+
 Output:
-```
-build/app/outputs/bundle/release/app.aab
-```
+- `build/app/outputs/bundle/release/app-release.aab`
 
-#### 2) Sign and configure Play App Signing
-- You must sign your release upload and configure Play App Signing in Play Console.
-- Follow Google’s official guidance on release signing and upload/app signing keys.
-
-> Keep your keystore and passwords out of Git history. Add any `key.properties` files to `.gitignore`.
-
-#### 3) Optional: Build split APKs for sideload/testing
+### iOS (IPA, unsigned in CI)
 ```bash
-flutter build apk --release --split-per-abi
+flutter build ipa --release --no-codesign
 ```
 
----
+> For App Store distribution you must configure Apple signing (certs, profiles).
 
-### iOS (TestFlight / App Store)
-
-#### 1) Build IPA
+### Automated releases (tags)
+Create a release tag:
 ```bash
-flutter build ipa --release
-```
-Outputs:
-- `.xcarchive` in `build/ios/archive/`
-- `.ipa` in `build/ios/ipa/`
-
-#### 2) Upload to App Store Connect
-Use Xcode distribute flow or Apple Transport tools as described in Flutter’s iOS release guide.
-
-> iOS builds require macOS + Xcode and an Apple Developer account.
-
----
-
-## Release Checklist
-
-### Before publishing (both platforms)
-- [ ] Update `version:` in `pubspec.yaml`
-- [ ] Replace placeholder app name, bundle ID, and icons
-- [ ] Confirm all assets are registered and load in **release mode**
-- [ ] Verify offline content works in airplane mode
-- [ ] Add a Privacy Policy (even if “no data collected”)
-- [ ] Create store listing materials: screenshots, short description, full description
-
-### Android (Play Store)
-- [ ] Create Play Console app entry
-- [ ] Upload AAB
-- [ ] Enable/confirm **Play App Signing**
-- [ ] Fill out Data safety + privacy declarations
-- [ ] Test via Internal testing track before Production
-
-### iOS (App Store)
-- [ ] Configure bundle ID + signing in Xcode
-- [ ] Upload build to App Store Connect
-- [ ] Configure TestFlight testing
-- [ ] Submit for App Review with privacy details
-
----
-
-## Privacy & Data Handling
-
-**Default MVP posture**
-- Stores only local progress on-device (unlocks, stars, best %, attempts)
-- No account/login required
-- No network required to play
-
-If you add analytics or research exports later, implement:
-- explicit consent
-- anonymized identifiers
-- secure storage
-- clear user-facing privacy disclosure
-
----
-
-## Troubleshooting
-
-### Assets not loading
-- Validate `pubspec.yaml` indentation and paths
-- Run:
-```bash
-flutter clean
-flutter pub get
-flutter run
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-### JSON parse errors
-- Validate commas, quotes, braces
-- Ensure answer indices match `options` length
-
-### Release build issues
-- Ensure assets are included and referenced correctly
-- Test in `--release` or `--profile` mode, not only debug
+The release workflow will:
+- build Android AAB
+- build iOS IPA (unsigned)
+- attach artifacts to a GitHub Release
 
 ---
 
-## Roadmap
+## Security
 
-- Multi-world selection + scalable content packs
-- More question types (matching, ordering, diagram labeling)
-- Practice mode (missed-only; spaced repetition)
-- Adaptive difficulty by performance
-- Teacher mode (assign station sets; export anonymized summaries)
-- Content tools (Sheets → JSON exporter + JSON linter)
-- Optional cloud sync (explicit consent + privacy controls)
+Please do **not** open public issues for security reports. See `SECURITY.md` for reporting instructions and disclosure expectations.
 
 ---
 
 ## Contributing
 
-Contributions are welcome:
-1. Fork the repo
-2. Create a branch: `feature/<short-name>`
-3. Commit with clear messages
-4. Open a PR with screenshots + test notes
+We welcome contributions that improve learning outcomes and code quality.
 
-Suggested contribution areas:
-- new question types
-- accessibility (text size, reduced motion)
-- content tooling
-- tests and CI
+- Read `CONTRIBUTING.md` for development workflow and PR rules
+- Follow the Code of Conduct in `CODE_OF_CONDUCT.md`
 
 ---
 
-## Citation
+## Funding
 
-If you use BioQuest in a thesis/paper:
-> **BioQuest: Station-Based Quiz Mobile Learning Application (Flutter, Offline-first).**  
-> Repository: `<your-repo-url>`  
-> Version: `<tag or commit hash>`  
-> Accessed: `<date>`
+If you want to support development, configure `.github/FUNDING.yml`.
 
 ---
-
-
-## Continuous Integration
-
-This repo includes a GitHub Actions workflow at `.github/workflows/flutter.yml` that runs on pushes and PRs:
-- `dart format` (format enforcement)
-- `dart analyze` (static analysis)
-- `flutter test --coverage` (tests + coverage artifact)
-- Android release build (AAB) as an artifact
-- iOS build (IPA, no codesign) on tags `v*` or manual dispatch
-
-If your team is not ready to enforce formatting yet, remove the **Check formatting** step in the workflow.
 
 ## License
 
-Choose one and add it to `LICENSE`:
-- MIT (recommended for open-source)
-- Academic use only (restricted distribution)
-- Institutional license (if required)
-
----
-
-## Helpful Official References
-
-- Flutter assets and images: https://docs.flutter.dev/ui/assets/assets-and-images  
-- Flutter: Build and release iOS: https://docs.flutter.dev/deployment/ios  
-- Android app signing (Google): https://developer.android.com/guide/publishing/app-signing.html  
-- Play Console integrity & signing (Play App Signing overview): https://play.google.com/console/about/app-integrity  
-- shared_preferences plugin docs: https://pub.dev/packages/shared_preferences
+MIT — see `LICENSE`.

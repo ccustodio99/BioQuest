@@ -1,19 +1,14 @@
-Academic Use Only License (Non-Commercial)
+ACADEMIC USE ONLY (Template)
 
-Copyright (c) 2026 BioQuest Contributors
+This file is OPTIONAL and is not a legal substitute for a license.
+Use it only if you intend to restrict distribution/usage to academic purposes.
 
-Permission is granted to use, copy, and modify this software and associated documentation
-for educational, research, and internal institutional purposes only.
+Recommended approach:
+- Consult your institution/legal counsel.
+- Replace this file with a proper custom license agreement.
 
-Restrictions:
-- Commercial use is NOT permitted.
-- Redistribution in public app stores or commercial distribution channels is NOT permitted
-  without written permission from the copyright holder(s).
-- Any publications or derivatives must acknowledge the original BioQuest project.
+Suggested statement (edit as needed):
+"BioQuest is provided for academic, instructional, and research use only.
+Commercial use, redistribution, or resale is prohibited without written permission
+from the project owner."
 
-Disclaimer:
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
-
-Note:
-This is a simple academic license template. If you need enforceable terms for institutional
-or commercial distribution, consult your institution's legal counsel.
