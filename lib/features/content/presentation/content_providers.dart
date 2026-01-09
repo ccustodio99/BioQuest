@@ -5,6 +5,8 @@ import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/data/content_validator.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
+import 'package:bioquest/features/progress/application/progress_controller.dart';
+import 'package:bioquest/features/progress/domain/progress.dart';
 
 const _worldIndexAsset = 'assets/content/worlds.json';
 
@@ -15,6 +17,28 @@ final contentRepositoryProvider = Provider<ContentRepository>(
 final worldIndexProvider = FutureProvider<WorldIndex>((ref) {
   final repository = ref.watch(contentRepositoryProvider);
   return repository.loadWorldIndex(_worldIndexAsset);
+});
+
+final worldUnlockProvider = FutureProvider<Map<String, bool>>((ref) async {
+  final repository = ref.watch(contentRepositoryProvider);
+  final index = await ref.watch(worldIndexProvider.future);
+  final progress = await ref.watch(progressControllerProvider.future);
+
+  final unlocks = <String, bool>{};
+  World? previousWorld;
+
+  for (final summary in index.worlds) {
+    if (previousWorld == null) {
+      unlocks[summary.worldId] = true;
+      previousWorld = await repository.loadWorld(summary.assetPath);
+      continue;
+    }
+
+    unlocks[summary.worldId] = _isWorldCompleted(progress, previousWorld);
+    previousWorld = await repository.loadWorld(summary.assetPath);
+  }
+
+  return unlocks;
 });
 
 const _selectedWorldPreferenceKey = 'bioquest_selected_world_id';
@@ -79,28 +103,49 @@ class SelectedWorldController extends StateNotifier<String?> {
   }
 }
 
-final currentWorldSummaryProvider = Provider<WorldSummary?>((ref) {
-  final index = ref.watch(worldIndexProvider).asData?.value;
-  if (index == null || index.worlds.isEmpty) {
+final currentWorldSummaryProvider = FutureProvider<WorldSummary?>((ref) async {
+  final index = await ref.watch(worldIndexProvider.future);
+  if (index.worlds.isEmpty) {
     return null;
   }
 
+  final unlocks = await ref.watch(worldUnlockProvider.future);
   final selectedWorldId = ref.watch(selectedWorldIdProvider);
-  if (selectedWorldId == null) {
-    return index.worlds.first;
+
+  if (selectedWorldId != null && unlocks[selectedWorldId] == true) {
+    return index.worlds.firstWhere(
+      (world) => world.worldId == selectedWorldId,
+      orElse: () => index.worlds.first,
+    );
   }
 
   return index.worlds.firstWhere(
-    (world) => world.worldId == selectedWorldId,
+    (world) => unlocks[world.worldId] == true,
     orElse: () => index.worlds.first,
   );
 });
 
-final worldProvider = FutureProvider<World>((ref) {
+final worldProvider = FutureProvider<World>((ref) async {
   final repository = ref.watch(contentRepositoryProvider);
-  final summary = ref.watch(currentWorldSummaryProvider);
+  final summary = await ref.watch(currentWorldSummaryProvider.future);
   if (summary == null) {
     throw ContentValidationException('No worlds are available to load.');
   }
   return repository.loadWorld(summary.assetPath);
 });
+
+bool _isWorldCompleted(ProgressState progress, World world) {
+  if (world.stations.isEmpty) {
+    return true;
+  }
+
+  for (final station in world.stations) {
+    final stationProgress = progress.progressFor(world.worldId, station.id);
+    final bestPercent = stationProgress?.bestPercent ?? 0.0;
+    if (bestPercent < station.passPercent) {
+      return false;
+    }
+  }
+
+  return true;
+}
