@@ -10,6 +10,8 @@ import 'package:bioquest/features/progress/application/progress_controller.dart'
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
+import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
+import 'package:bioquest/features/worlds/world_select_screen.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
 
 class MapScreen extends ConsumerWidget {
@@ -36,6 +38,18 @@ class MapScreen extends ConsumerWidget {
         ),
         title: const Text('Map'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.public),
+            tooltip: 'Select world',
+            onPressed: () =>
+                Navigator.of(context).pushNamed(WorldSelectScreen.routeName),
+          ),
+          IconButton(
+            icon: const Icon(Icons.calendar_today),
+            tooltip: 'Daily challenge',
+            onPressed: () =>
+                Navigator.of(context).pushNamed(DailyChallengeScreen.routeName),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
@@ -198,7 +212,8 @@ class _MapPath extends StatelessWidget {
   }) {
     final station = world.stations[index];
     final unlocked = progress.isStationUnlocked(world, station);
-    final bestStars = progress.progressFor(station.id)?.bestStars ?? 0;
+    final bestStars =
+        progress.progressFor(world.worldId, station.id)?.bestStars ?? 0;
     final nodeState = _resolveNodeState(unlocked, bestStars);
     final double top = startTop + index * spacing;
     final message = _lockedMessage(world, station);
@@ -233,7 +248,8 @@ class _MapPath extends StatelessWidget {
     for (var index = 0; index < world.stations.length; index++) {
       final station = world.stations[index];
       final unlocked = progress.isStationUnlocked(world, station);
-      final bestStars = progress.progressFor(station.id)?.bestStars ?? 0;
+      final bestStars =
+          progress.progressFor(world.worldId, station.id)?.bestStars ?? 0;
       if (unlocked && bestStars == 0) {
         return index;
       }

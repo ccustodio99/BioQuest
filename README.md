@@ -46,6 +46,7 @@ BioQuest is a Candy-Crush-inspired **map + stations + checkpoints** quiz game: l
 - **Increasing difficulty**: Question banks are tagged by difficulty and unlocked per station.
 - **Hearts / stamina (optional)**: Prevent spam retries; regain over time or via achievements.
 - **Stars / mastery**: Earn 1–3 stars per station based on accuracy and streak.
+- **Daily challenge + boosters**: A short daily set rewards hint/50–50 boosters.
 
 ### Quiz formats
 - Multiple Choice (single correct)
@@ -94,14 +95,31 @@ High-level screens:
 ## Local Data & Offline-first Design
 
 ### Bundled questions
-- `assets/questions/<subject>/<difficulty>.json`
+- `assets/content/worlds.json` (world index)
+- `assets/content/world_<n>.json` (world data + stations + questions)
 - Validate structure at build time (recommended)
+
+### Micro-lesson cards
+Each station includes a `microLesson` card:
+- `title`: short heading
+- `bullets`: 3-7 bullet strings
+- `imageAsset` (optional asset path)
+
+### Question tags + selection rules
+- Questions include `difficulty` (`easy`/`medium`/`hard`) and optional `topic`, `subtopic`, `cognitive`, `hint`.
+- Stations can use `questionSelection` to sample from a question bank:
+  - `total`: number of questions to draw
+  - `difficulty`: weight map, e.g. `{ "easy": 50, "medium": 30, "hard": 20 }`
 
 ### Local progress
 Suggested fields:
 - `unlockedWorlds`, `unlockedStations`
 - `stationStars`, `bestScores`, `attemptHistory`
 - `lastPlayed`, `totalCorrect`, `streakBest`
+
+### Offline logs (research-ready)
+- Attempts per station/session with time-on-task
+- Wrong answers grouped by topic/subtopic/difficulty
 
 ---
 

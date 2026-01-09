@@ -20,6 +20,7 @@ final World _progressTestWorld = World.fromJson({
           'type': 'tf',
           'id': 's1q1',
           'prompt': 'First?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes.',
         },
@@ -37,6 +38,7 @@ final World _progressTestWorld = World.fromJson({
           'type': 'tf',
           'id': 's2q1',
           'prompt': 'Second?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes.',
         },
@@ -63,6 +65,7 @@ void main() {
     expect(state.isStationUnlocked(_progressTestWorld, stationTwo), isFalse);
 
     state = state.updateStationResult(
+      worldId: _progressTestWorld.worldId,
       stationId: stationOne.id,
       percent: stationOne.passPercent,
       stars: 1,
@@ -74,24 +77,30 @@ void main() {
   test('updateStationResult retains best percent and star counts', () {
     var state = ProgressState();
     state = state.updateStationResult(
+      worldId: _progressTestWorld.worldId,
       stationId: 'station_one',
       percent: 55,
       stars: 0,
     );
 
     state = state.updateStationResult(
+      worldId: _progressTestWorld.worldId,
       stationId: 'station_one',
       percent: 70,
       stars: 2,
     );
 
     state = state.updateStationResult(
+      worldId: _progressTestWorld.worldId,
       stationId: 'station_one',
       percent: 68,
       stars: 3,
     );
 
-    final stored = state.progressFor('station_one')!;
+    final stored = state.progressFor(
+      _progressTestWorld.worldId,
+      'station_one',
+    )!;
     expect(stored.bestPercent, 70);
     expect(stored.bestStars, 3);
   });

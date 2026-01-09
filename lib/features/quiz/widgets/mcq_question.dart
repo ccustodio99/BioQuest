@@ -9,12 +9,14 @@ class McqQuestionWidget extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
     required this.submitted,
+    required this.hiddenOptions,
   });
 
   final McqQuestion question;
   final int? selectedIndex;
   final ValueChanged<int> onSelect;
   final bool submitted;
+  final Set<int> hiddenOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,9 @@ class McqQuestionWidget extends StatelessWidget {
         ...question.options.asMap().entries.map((entry) {
           final index = entry.key;
           final label = entry.value;
+          if (hiddenOptions.contains(index)) {
+            return const SizedBox.shrink();
+          }
           return Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: RadioListTile<int>(

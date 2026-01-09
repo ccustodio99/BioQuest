@@ -1,33 +1,43 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bioquest/features/content/domain/questions.dart';
-import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 
 @immutable
 class QuizState {
   const QuizState({
-    required this.station,
+    required this.session,
+    required this.startedAt,
     this.questionIndex = 0,
     this.selectedIndices = const {},
     this.selectedBool,
     this.submitted = false,
     this.latestResult,
     this.answers = const [],
+    this.hiddenOptions = const {},
+    this.hintUsed = false,
+    this.hintText,
   });
 
-  final Station station;
+  final QuizSession session;
+  final DateTime startedAt;
   final int questionIndex;
   final Set<int> selectedIndices;
   final bool? selectedBool;
   final bool submitted;
   final QuestionResult? latestResult;
   final List<QuestionResult> answers;
+  final Set<int> hiddenOptions;
+  final bool hintUsed;
+  final String? hintText;
 
-  Question get currentQuestion => station.questions[questionIndex];
+  Question get currentQuestion => session.questions[questionIndex];
 
-  bool get isLastQuestion => questionIndex == station.questions.length - 1;
+  bool get isLastQuestion => questionIndex == session.questions.length - 1;
 
   bool get hasSelection {
     final question = currentQuestion;
@@ -43,38 +53,46 @@ class QuizState {
 
   QuizAttempt buildAttempt() {
     return QuizAttempt.fromState(
-      stationId: station.id,
-      stationTitle: station.title,
-      passPercent: station.passPercent,
+      session: session,
       results: answers,
+      startedAt: startedAt,
+      duration: DateTime.now().difference(startedAt),
     );
   }
 
   QuizState copyWith({
-    Station? station,
+    QuizSession? session,
+    DateTime? startedAt,
     int? questionIndex,
     Set<int>? selectedIndices,
     bool? selectedBool,
     bool? submitted,
     QuestionResult? latestResult,
     List<QuestionResult>? answers,
+    Set<int>? hiddenOptions,
+    bool? hintUsed,
+    String? hintText,
   }) {
     return QuizState(
-      station: station ?? this.station,
+      session: session ?? this.session,
+      startedAt: startedAt ?? this.startedAt,
       questionIndex: questionIndex ?? this.questionIndex,
       selectedIndices: selectedIndices ?? this.selectedIndices,
       selectedBool: selectedBool ?? this.selectedBool,
       submitted: submitted ?? this.submitted,
       latestResult: latestResult,
       answers: answers ?? this.answers,
+      hiddenOptions: hiddenOptions ?? this.hiddenOptions,
+      hintUsed: hintUsed ?? this.hintUsed,
+      hintText: hintText ?? this.hintText,
     );
   }
 }
 
-class QuizController extends AutoDisposeFamilyNotifier<QuizState, Station> {
+class QuizController extends AutoDisposeFamilyNotifier<QuizState, QuizSession> {
   @override
-  QuizState build(Station station) {
-    return QuizState(station: station);
+  QuizState build(QuizSession session) {
+    return QuizState(session: session, startedAt: DateTime.now());
   }
 
   QuizAttempt buildAttempt() => state.buildAttempt();
@@ -120,6 +138,10 @@ class QuizController extends AutoDisposeFamilyNotifier<QuizState, Station> {
       explanation: question.explanation,
       type: _questionTypeLabel(question),
       correctAnswer: _correctAnswerLabel(question),
+      difficulty: question.difficulty,
+      topic: question.topic,
+      subtopic: question.subtopic,
+      cognitive: question.cognitive,
     );
 
     final updatedAnswers = List<QuestionResult>.from(state.answers)
@@ -140,7 +162,59 @@ class QuizController extends AutoDisposeFamilyNotifier<QuizState, Station> {
       latestResult: null,
       selectedIndices: const {},
       selectedBool: null,
+      hiddenOptions: const {},
+      hintUsed: false,
+      hintText: null,
     );
+  }
+
+  void useHint() {
+    if (state.submitted) return;
+    if (state.hintUsed) return;
+    final hint = _resolveHint(state.currentQuestion);
+    state = state.copyWith(hintUsed: true, hintText: hint);
+  }
+
+  void useFiftyFifty() {
+    if (state.submitted) return;
+    if (state.hiddenOptions.isNotEmpty) return;
+    final question = state.currentQuestion;
+    if (question is! McqQuestion || question.options.length <= 2) {
+      return;
+    }
+
+    final incorrect = <int>[];
+    for (var index = 0; index < question.options.length; index++) {
+      if (index != question.answerIndex) {
+        incorrect.add(index);
+      }
+    }
+
+    if (incorrect.length <= 1) {
+      return;
+    }
+
+    incorrect.shuffle(_boostRandom());
+    final hidden = incorrect.take(2).toSet();
+    state = state.copyWith(hiddenOptions: hidden);
+  }
+
+  Random _boostRandom() {
+    return Random(state.startedAt.millisecondsSinceEpoch + state.questionIndex);
+  }
+
+  String _resolveHint(Question question) {
+    final hint = question.hint;
+    if (hint != null && hint.isNotEmpty) {
+      return hint;
+    }
+
+    final microLesson = state.session.microLesson;
+    if (microLesson != null && microLesson.bullets.isNotEmpty) {
+      return microLesson.bullets.first;
+    }
+
+    return 'Focus on the key idea before choosing your answer.';
   }
 
   String _questionTypeLabel(Question question) {
@@ -211,6 +285,6 @@ class QuizGrader {
 }
 
 final quizControllerProvider =
-    AutoDisposeNotifierProvider.family<QuizController, QuizState, Station>(
+    AutoDisposeNotifierProvider.family<QuizController, QuizState, QuizSession>(
       QuizController.new,
     );

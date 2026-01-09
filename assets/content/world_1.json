@@ -9,12 +9,24 @@
       "passPercent": 65,
       "isCheckpoint": true,
       "isBoss": false,
-      "microLesson": "Review the fundamentals of station mapping.",
+      "microLesson": {
+        "title": "Station Mapping Basics",
+        "bullets": [
+          "Stations appear along a path that represents progression.",
+          "Passing a station unlocks the next one.",
+          "Checkpoints and bosses mark major milestones."
+        ],
+        "imageAsset": "assets/branding/bioquest_quizpath_icon.png"
+      },
       "questions": [
         {
           "type": "mcq",
           "id": "alpha_q1",
           "prompt": "What does BioQuest emphasize?",
+          "difficulty": "easy",
+          "topic": "BioQuest Basics",
+          "subtopic": "Progression",
+          "cognitive": "recall",
           "options": [
             "Mastery and progression",
             "Random quizzes",
@@ -28,6 +40,10 @@
           "type": "tf",
           "id": "alpha_q2",
           "prompt": "Devices must be online for BioQuest to show content.",
+          "difficulty": "easy",
+          "topic": "BioQuest Basics",
+          "subtopic": "Offline",
+          "cognitive": "recall",
           "answerBool": false,
           "explanation": "Content ships inside the app, so offline use is supported."
         }
@@ -39,12 +55,23 @@
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
-      "microLesson": "Learn to unlock neighboring stations.",
+      "microLesson": {
+        "title": "Unlock Rules",
+        "bullets": [
+          "Passing a station unlocks the next one.",
+          "Failing keeps the next station locked.",
+          "Replays can improve best score and stars."
+        ]
+      },
       "questions": [
         {
           "type": "msq",
           "id": "beta_q1",
           "prompt": "Which actions improve your progress?",
+          "difficulty": "easy",
+          "topic": "Progression",
+          "subtopic": "Unlocking",
+          "cognitive": "understand",
           "options": [
             "Answering questions correctly",
             "Skipping a station",
@@ -58,6 +85,10 @@
           "type": "mcq",
           "id": "beta_q2",
           "prompt": "What unlocks Station Beta?",
+          "difficulty": "medium",
+          "topic": "Progression",
+          "subtopic": "Unlocking",
+          "cognitive": "recall",
           "options": [
             "Completing Station Alpha",
             "Reaching 100% score anywhere",
@@ -75,12 +106,23 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
-      "microLesson": "Track star counts and best attempts.",
+      "microLesson": {
+        "title": "Stars and Best Scores",
+        "bullets": [
+          "Stars reward accuracy and mastery.",
+          "Your best percent is saved per station.",
+          "Repeat attempts can improve stars."
+        ]
+      },
       "questions": [
         {
           "type": "tf",
           "id": "gamma_q1",
           "prompt": "Star ratings only depend on final boss fights.",
+          "difficulty": "easy",
+          "topic": "Scoring",
+          "subtopic": "Stars",
+          "cognitive": "recall",
           "answerBool": false,
           "explanation": "Every station has its own star thresholds."
         },
@@ -88,6 +130,10 @@
           "type": "msq",
           "id": "gamma_q2",
           "prompt": "Select the star-counting actions.",
+          "difficulty": "medium",
+          "topic": "Scoring",
+          "subtopic": "Stars",
+          "cognitive": "understand",
           "options": [
             "Completing every question",
             "Getting the best percent",
@@ -105,12 +151,23 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
-      "microLesson": "Checkpoint stations gate bosses.",
+      "microLesson": {
+        "title": "Checkpoint Gates",
+        "bullets": [
+          "Checkpoints require a passing score to advance.",
+          "They review multiple stations at once.",
+          "Boss stations are locked behind checkpoints."
+        ]
+      },
       "questions": [
         {
           "type": "mcq",
           "id": "delta_q1",
           "prompt": "How many checkpoints exist before the boss?",
+          "difficulty": "medium",
+          "topic": "Checkpoints",
+          "subtopic": "Gates",
+          "cognitive": "recall",
           "options": [
             "Two",
             "Three",
@@ -124,6 +181,10 @@
           "type": "tf",
           "id": "delta_q2",
           "prompt": "Checkpoint stations reset the quiz progress.",
+          "difficulty": "medium",
+          "topic": "Checkpoints",
+          "subtopic": "Gates",
+          "cognitive": "understand",
           "answerBool": false,
           "explanation": "Checkpoints guard new areas but do not clear scores."
         }
@@ -135,12 +196,23 @@
       "passPercent": 85,
       "isCheckpoint": false,
       "isBoss": true,
-      "microLesson": "Boss encounters test everything you've learned.",
+      "microLesson": {
+        "title": "Boss Challenge",
+        "bullets": [
+          "Boss stations combine earlier skills.",
+          "Passing a boss unlocks the next world.",
+          "Review explanations to prepare for retry."
+        ]
+      },
       "questions": [
         {
           "type": "mcq",
           "id": "omega_q1",
           "prompt": "Passing the boss unlocks:",
+          "difficulty": "hard",
+          "topic": "Boss",
+          "subtopic": "Unlocking",
+          "cognitive": "recall",
           "options": [
             "The next world",
             "Unlimited retries",
@@ -154,6 +226,10 @@
           "type": "msq",
           "id": "omega_q2",
           "prompt": "Select the core BioQuest values.",
+          "difficulty": "hard",
+          "topic": "Boss",
+          "subtopic": "Values",
+          "cognitive": "understand",
           "options": [
             "Progression",
             "Instant gratification",

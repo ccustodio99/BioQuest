@@ -1,5 +1,7 @@
 import 'dart:collection';
 
+import 'package:bioquest/features/content/domain/micro_lesson.dart';
+import 'package:bioquest/features/content/domain/question_selection.dart';
 import 'package:bioquest/features/content/domain/questions.dart';
 
 class Station {
@@ -11,6 +13,7 @@ class Station {
     required this.isBoss,
     required this.microLesson,
     required List<Question> questions,
+    this.questionSelection,
   }) : questions = UnmodifiableListView(questions);
 
   final String id;
@@ -18,8 +21,12 @@ class Station {
   final double passPercent;
   final bool isCheckpoint;
   final bool isBoss;
-  final String microLesson;
+  final MicroLesson microLesson;
   final UnmodifiableListView<Question> questions;
+  final QuestionSelectionRule? questionSelection;
+
+  int get questionCount =>
+      questionSelection?.totalQuestions ?? questions.length;
 
   factory Station.fromJson(Map<String, dynamic> json) {
     final questionList = (json['questions'] as List<dynamic>)
@@ -33,9 +40,20 @@ class Station {
       passPercent: (json['passPercent'] as num).toDouble(),
       isCheckpoint: json['isCheckpoint'] as bool,
       isBoss: json['isBoss'] as bool,
-      microLesson: json['microLesson'] as String,
+      microLesson: MicroLesson.fromJson(json['microLesson']),
+      questionSelection: json['questionSelection'] == null
+          ? null
+          : QuestionSelectionRule.fromJson(json['questionSelection']),
       questions: questionList,
     );
+  }
+
+  List<Question> buildQuestionSet({int? seed}) {
+    if (questionSelection == null) {
+      return List<Question>.unmodifiable(questions);
+    }
+
+    return questionSelection!.selectQuestions(questions, seed: seed);
   }
 }
 

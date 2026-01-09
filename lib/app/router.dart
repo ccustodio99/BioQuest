@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/results/results_screen.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
 import 'package:bioquest/features/splash/splash_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
+import 'package:bioquest/features/worlds/world_select_screen.dart';
+import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 
 class AppRouter {
   AppRouter._();
@@ -30,6 +33,16 @@ class AppRouter {
           settings: settings,
           builder: (_) => const SettingsScreen(),
         );
+      case WorldSelectScreen.routeName:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const WorldSelectScreen(),
+        );
+      case DailyChallengeScreen.routeName:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const DailyChallengeScreen(),
+        );
       case StationPreviewScreen.routeName:
         final stationId = settings.arguments;
         if (stationId is String) {
@@ -42,11 +55,11 @@ class AppRouter {
           builder: (_) => UnknownRouteScreen(routeName: settings.name),
         );
       case QuizScreen.routeName:
-        final stationId = settings.arguments;
-        if (stationId is String) {
+        final session = settings.arguments;
+        if (session is QuizSession) {
           return MaterialPageRoute(
             settings: settings,
-            builder: (_) => QuizScreen(stationId: stationId),
+            builder: (_) => QuizScreen(session: session),
           );
         }
         return MaterialPageRoute(

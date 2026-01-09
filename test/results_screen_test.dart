@@ -4,11 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/domain/world.dart';
+import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
+import 'package:bioquest/features/content/domain/question_difficulty.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/results/results_screen.dart';
 
 class _TestContentRepository implements ContentRepository {
@@ -18,6 +21,20 @@ class _TestContentRepository implements ContentRepository {
 
   @override
   Future<World> loadWorld(String assetPath) async => world;
+
+  @override
+  Future<WorldIndex> loadWorldIndex(String assetPath) async {
+    return WorldIndex(
+      worlds: [
+        WorldSummary(
+          worldId: world.worldId,
+          title: world.title,
+          subtitle: world.subtitle,
+          assetPath: 'test_asset',
+        ),
+      ],
+    );
+  }
 }
 
 class _DummyProgressStore implements ProgressStore {
@@ -49,6 +66,7 @@ final World _resultsWorld = World.fromJson({
           'type': 'mcq',
           'id': 'r1q1',
           'prompt': 'First question?',
+          'difficulty': 'easy',
           'options': ['Option A', 'Option B'],
           'answerIndex': 1,
           'explanation': 'Use B.',
@@ -67,6 +85,7 @@ final World _resultsWorld = World.fromJson({
           'type': 'tf',
           'id': 'r2q1',
           'prompt': 'Second question?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes.',
         },
@@ -76,13 +95,21 @@ final World _resultsWorld = World.fromJson({
 });
 
 final QuizAttempt _resultsAttempt = QuizAttempt(
+  sessionType: QuizSessionType.station,
+  sessionId: 'station_one',
+  sessionTitle: 'Station One',
+  worldId: 'results_world',
   stationId: 'station_one',
-  stationTitle: 'Station One',
   passPercent: 60,
   totalQuestions: 1,
   correctAnswers: 1,
   percent: 100,
   stars: 3,
+  startedAt: DateTime(2024, 1, 1),
+  duration: Duration(seconds: 45),
+  wrongByTopic: const {},
+  wrongBySubtopic: const {},
+  wrongByDifficulty: const {},
   results: const [
     QuestionResult(
       questionId: 'r1q1',
@@ -91,6 +118,10 @@ final QuizAttempt _resultsAttempt = QuizAttempt(
       explanation: 'Use B.',
       type: 'mcq',
       correctAnswer: 'Option B',
+      difficulty: QuestionDifficulty.easy,
+      topic: 'Results',
+      subtopic: 'Intro',
+      cognitive: 'recall',
     ),
   ],
 );

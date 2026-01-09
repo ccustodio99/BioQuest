@@ -1,0 +1,16 @@
+{
+  "worlds": [
+    {
+      "worldId": "world_1",
+      "title": "BioQuest Base",
+      "subtitle": "Master the campus stations",
+      "assetPath": "assets/content/world_1.json"
+    },
+    {
+      "worldId": "world_2",
+      "title": "Genetics Trail",
+      "subtitle": "Practice inheritance patterns",
+      "assetPath": "assets/content/world_2.json"
+    }
+  ]
+}

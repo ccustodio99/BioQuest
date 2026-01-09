@@ -5,6 +5,8 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
+import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 
 class _DummyProgressStore implements ProgressStore {
   ProgressState _state = ProgressState.empty;
@@ -39,6 +41,7 @@ final World _progressTestWorld = World.fromJson({
           'type': 'tf',
           'id': 's1q1',
           'prompt': 'First?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes.',
         },
@@ -56,6 +59,7 @@ final World _progressTestWorld = World.fromJson({
           'type': 'tf',
           'id': 's2q1',
           'prompt': 'Second?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes.',
         },
@@ -76,15 +80,34 @@ void main() {
     final controller = container.read(progressControllerProvider.notifier);
 
     await controller.applyAttempt(
-      stationId: 'station_one',
-      score: 85,
-      stars: 3,
-      passed: true,
+      attempt: QuizAttempt(
+        sessionType: QuizSessionType.station,
+        sessionId: 'station_one',
+        sessionTitle: 'Station One',
+        worldId: _progressTestWorld.worldId,
+        stationId: 'station_one',
+        passPercent: 60,
+        totalQuestions: 1,
+        correctAnswers: 1,
+        percent: 85,
+        stars: 3,
+        results: const [],
+        startedAt: DateTime(2024, 1, 1),
+        duration: Duration(seconds: 30),
+        wrongByTopic: const {},
+        wrongBySubtopic: const {},
+        wrongByDifficulty: const {},
+      ),
     );
 
     final resultState = container.read(progressControllerProvider);
     final storedState = resultState.value!;
-    expect(storedState.progressFor('station_one')?.bestPercent, 85);
+    expect(
+      storedState
+          .progressFor(_progressTestWorld.worldId, 'station_one')
+          ?.bestPercent,
+      85,
+    );
     expect(
       storedState.isStationUnlocked(
         _progressTestWorld,
@@ -106,23 +129,61 @@ void main() {
     final controller = container.read(progressControllerProvider.notifier);
 
     await controller.applyAttempt(
-      stationId: 'station_one',
-      score: 50,
-      stars: 0,
-      passed: false,
+      attempt: QuizAttempt(
+        sessionType: QuizSessionType.station,
+        sessionId: 'station_one',
+        sessionTitle: 'Station One',
+        worldId: _progressTestWorld.worldId,
+        stationId: 'station_one',
+        passPercent: 60,
+        totalQuestions: 1,
+        correctAnswers: 0,
+        percent: 50,
+        stars: 0,
+        results: const [],
+        startedAt: DateTime(2024, 1, 1),
+        duration: Duration(seconds: 30),
+        wrongByTopic: const {},
+        wrongBySubtopic: const {},
+        wrongByDifficulty: const {},
+      ),
     );
 
     await controller.applyAttempt(
-      stationId: 'station_one',
-      score: 55,
-      stars: 1,
-      passed: false,
+      attempt: QuizAttempt(
+        sessionType: QuizSessionType.station,
+        sessionId: 'station_one',
+        sessionTitle: 'Station One',
+        worldId: _progressTestWorld.worldId,
+        stationId: 'station_one',
+        passPercent: 60,
+        totalQuestions: 1,
+        correctAnswers: 1,
+        percent: 55,
+        stars: 1,
+        results: const [],
+        startedAt: DateTime(2024, 1, 1),
+        duration: Duration(seconds: 30),
+        wrongByTopic: const {},
+        wrongBySubtopic: const {},
+        wrongByDifficulty: const {},
+      ),
     );
 
     final resultState = container.read(progressControllerProvider);
     final storedState = resultState.value!;
-    expect(storedState.progressFor('station_one')?.bestPercent, 55);
-    expect(storedState.progressFor('station_one')?.bestStars, 1);
+    expect(
+      storedState
+          .progressFor(_progressTestWorld.worldId, 'station_one')
+          ?.bestPercent,
+      55,
+    );
+    expect(
+      storedState
+          .progressFor(_progressTestWorld.worldId, 'station_one')
+          ?.bestStars,
+      1,
+    );
   });
 
   test('resetProgress clears stored data', () async {
@@ -136,10 +197,24 @@ void main() {
     final controller = container.read(progressControllerProvider.notifier);
 
     await controller.applyAttempt(
-      stationId: 'station_one',
-      score: 85,
-      stars: 3,
-      passed: true,
+      attempt: QuizAttempt(
+        sessionType: QuizSessionType.station,
+        sessionId: 'station_one',
+        sessionTitle: 'Station One',
+        worldId: _progressTestWorld.worldId,
+        stationId: 'station_one',
+        passPercent: 60,
+        totalQuestions: 1,
+        correctAnswers: 1,
+        percent: 85,
+        stars: 3,
+        results: const [],
+        startedAt: DateTime(2024, 1, 1),
+        duration: Duration(seconds: 30),
+        wrongByTopic: const {},
+        wrongBySubtopic: const {},
+        wrongByDifficulty: const {},
+      ),
     );
 
     await controller.resetProgress();

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:bioquest/features/content/data/content_validator.dart';
 import 'package:bioquest/features/content/domain/world.dart';
+import 'package:bioquest/features/content/domain/world_index.dart';
 
 class ContentRepository {
   ContentRepository({AssetBundle? assetBundle})
@@ -26,6 +27,26 @@ class ContentRepository {
     ContentValidator.validateWorld(decoded);
 
     return World.fromJson(decoded);
+  }
+
+  Future<WorldIndex> loadWorldIndex(String assetPath) async {
+    late final String raw;
+    try {
+      raw = await _assetBundle.loadString(assetPath);
+    } on FlutterError catch (error) {
+      throw ContentValidationException(
+        'Unable to load "$assetPath": ${error.message}',
+      );
+    }
+
+    final decoded = _decodeWorld(raw);
+    if (decoded['worlds'] is! List) {
+      throw ContentValidationException(
+        'World index must include a "worlds" array.',
+      );
+    }
+
+    return WorldIndex.fromJson(decoded);
   }
 
   Map<String, dynamic> _decodeWorld(String raw) {

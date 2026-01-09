@@ -1,0 +1,168 @@
+{
+  "worldId": "world_2",
+  "title": "Genetics Trail",
+  "subtitle": "Practice inheritance patterns",
+  "stations": [
+    {
+      "id": "gene_intro",
+      "title": "Gene Basics",
+      "passPercent": 70,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Key Genetics Terms",
+        "bullets": [
+          "Genes carry instructions for traits.",
+          "Alleles are different versions of a gene.",
+          "Genotype influences phenotype.",
+          "Dominant alleles mask recessive ones."
+        ]
+      },
+      "questionSelection": {
+        "total": 6,
+        "difficulty": {
+          "easy": 50,
+          "medium": 30,
+          "hard": 20
+        }
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "gene_q1",
+          "prompt": "What is a gene?",
+          "difficulty": "easy",
+          "topic": "Genetics",
+          "subtopic": "Definitions",
+          "cognitive": "recall",
+          "options": [
+            "A unit of heredity",
+            "A type of cell",
+            "An organ system",
+            "A chemical reaction"
+          ],
+          "answerIndex": 0,
+          "explanation": "Genes are units of heredity that influence traits."
+        },
+        {
+          "type": "tf",
+          "id": "gene_q2",
+          "prompt": "Alleles are different versions of the same gene.",
+          "difficulty": "easy",
+          "topic": "Genetics",
+          "subtopic": "Definitions",
+          "cognitive": "recall",
+          "answerBool": true,
+          "explanation": "Alleles represent alternative forms of the same gene."
+        },
+        {
+          "type": "mcq",
+          "id": "gene_q3",
+          "prompt": "Which term describes observable traits?",
+          "difficulty": "easy",
+          "topic": "Genetics",
+          "subtopic": "Definitions",
+          "cognitive": "recall",
+          "options": [
+            "Phenotype",
+            "Genotype",
+            "Chromosome",
+            "Allele"
+          ],
+          "answerIndex": 0,
+          "explanation": "Phenotype refers to observable traits."
+        },
+        {
+          "type": "mcq",
+          "id": "gene_q4",
+          "prompt": "A dominant allele will:",
+          "difficulty": "medium",
+          "topic": "Genetics",
+          "subtopic": "Inheritance",
+          "cognitive": "understand",
+          "options": [
+            "Mask a recessive allele",
+            "Disappear after one generation",
+            "Only appear in females",
+            "Require mutation to express"
+          ],
+          "answerIndex": 0,
+          "explanation": "Dominant alleles mask recessive ones in heterozygous pairs."
+        },
+        {
+          "type": "tf",
+          "id": "gene_q5",
+          "prompt": "Genotype and phenotype always match perfectly.",
+          "difficulty": "medium",
+          "topic": "Genetics",
+          "subtopic": "Inheritance",
+          "cognitive": "understand",
+          "answerBool": false,
+          "explanation": "Environment and dominance can affect phenotype."
+        },
+        {
+          "type": "msq",
+          "id": "gene_q6",
+          "prompt": "Select examples of inherited traits.",
+          "difficulty": "hard",
+          "topic": "Genetics",
+          "subtopic": "Traits",
+          "cognitive": "apply",
+          "options": [
+            "Eye color",
+            "Blood type",
+            "Favorite music",
+            "Height potential"
+          ],
+          "answerIndices": [0, 1, 3],
+          "explanation": "Eye color, blood type, and height potential are inherited."
+        }
+      ]
+    },
+    {
+      "id": "gene_checkpoint",
+      "title": "Punnett Practice",
+      "passPercent": 75,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Punnett Squares",
+        "bullets": [
+          "Each square represents a possible offspring genotype.",
+          "Combine one allele from each parent.",
+          "Use dominant and recessive symbols consistently."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "punnett_q1",
+          "prompt": "Two heterozygous parents (Aa x Aa) can produce:",
+          "difficulty": "medium",
+          "topic": "Genetics",
+          "subtopic": "Punnett",
+          "cognitive": "apply",
+          "options": [
+            "AA, Aa, and aa",
+            "Only AA",
+            "Only aa",
+            "Only Aa"
+          ],
+          "answerIndex": 0,
+          "explanation": "Aa x Aa yields AA, Aa, and aa outcomes."
+        },
+        {
+          "type": "tf",
+          "id": "punnett_q2",
+          "prompt": "A 1:2:1 genotypic ratio can appear in monohybrid crosses.",
+          "difficulty": "easy",
+          "topic": "Genetics",
+          "subtopic": "Punnett",
+          "cognitive": "recall",
+          "answerBool": true,
+          "explanation": "Aa x Aa produces a 1:2:1 genotypic ratio."
+        }
+      ]
+    }
+  ]
+}

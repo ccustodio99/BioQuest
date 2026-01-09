@@ -1,3 +1,6 @@
+import 'package:bioquest/features/content/domain/question_difficulty.dart';
+import 'package:bioquest/features/content/domain/question_selection.dart';
+
 class ContentValidationException extends FormatException {
   ContentValidationException(String message) : super(message);
 }
@@ -35,7 +38,7 @@ class ContentValidator {
       }
 
       _requireString(entry, 'title', parent: stationId);
-      _requireString(entry, 'microLesson', parent: stationId);
+      _validateMicroLesson(entry, stationId);
       _requireBool(entry, 'isCheckpoint', parent: stationId);
       _requireBool(entry, 'isBoss', parent: stationId);
 
@@ -53,6 +56,11 @@ class ContentValidator {
           'Station "$stationId" must include at least one question.',
         );
       }
+
+      final selectionRule = _parseSelectionRule(entry, stationId);
+      final difficultyCounts = <QuestionDifficulty, int>{
+        for (final difficulty in QuestionDifficulty.values) difficulty: 0,
+      };
 
       final stationQuestionIds = <String>{};
       for (final question in questions) {
@@ -77,6 +85,16 @@ class ContentValidator {
 
         _requireString(question, 'prompt', parent: questionId);
         _requireString(question, 'explanation', parent: questionId);
+        final difficulty = _requireDifficulty(
+          question,
+          'difficulty',
+          parent: questionId,
+        );
+        difficultyCounts[difficulty] = (difficultyCounts[difficulty] ?? 0) + 1;
+        _validateOptionalString(question, 'topic', parent: questionId);
+        _validateOptionalString(question, 'subtopic', parent: questionId);
+        _validateOptionalString(question, 'cognitive', parent: questionId);
+        _validateOptionalString(question, 'hint', parent: questionId);
         final questionType = _requireString(
           question,
           'type',
@@ -121,6 +139,24 @@ class ContentValidator {
             );
         }
       }
+
+      if (selectionRule != null) {
+        if (selectionRule.totalQuestions > questions.length) {
+          throw ContentValidationException(
+            'Station "$stationId" questionSelection.total exceeds question count.',
+          );
+        }
+        final counts = selectionRule.computeCounts();
+        for (final difficulty in QuestionDifficulty.values) {
+          final available = difficultyCounts[difficulty] ?? 0;
+          final required = counts[difficulty] ?? 0;
+          if (available < required) {
+            throw ContentValidationException(
+              'Station "$stationId" does not have enough ${difficulty.label} questions.',
+            );
+          }
+        }
+      }
     }
   }
 
@@ -152,6 +188,94 @@ class ContentValidator {
     return value;
   }
 
+  static QuestionDifficulty _requireDifficulty(
+    Map<String, dynamic> map,
+    String key, {
+    String? parent,
+  }) {
+    final value = map[key];
+    if (value is! String || value.isEmpty) {
+      throw ContentValidationException(
+        'Missing or invalid "$key"${_context(parent)}.',
+      );
+    }
+
+    try {
+      return QuestionDifficultyParsing.parse(value);
+    } on FormatException catch (error) {
+      throw ContentValidationException('${error.message}${_context(parent)}.');
+    }
+  }
+
+  static void _validateOptionalString(
+    Map<String, dynamic> map,
+    String key, {
+    String? parent,
+  }) {
+    if (!map.containsKey(key)) {
+      return;
+    }
+
+    final value = map[key];
+    if (value != null && (value is! String || value.isEmpty)) {
+      throw ContentValidationException(
+        '"$key"${_context(parent)} must be a non-empty string when provided.',
+      );
+    }
+  }
+
+  static void _validateMicroLesson(Map<String, dynamic> map, String stationId) {
+    final value = map['microLesson'];
+    if (value is String) {
+      if (value.isEmpty) {
+        throw ContentValidationException(
+          'Micro-lesson for "$stationId" must be a non-empty string.',
+        );
+      }
+      return;
+    }
+
+    if (value is! Map<String, dynamic>) {
+      throw ContentValidationException(
+        'Micro-lesson for "$stationId" must be a string or card object.',
+      );
+    }
+
+    final title = value['title'];
+    if (title is! String || title.isEmpty) {
+      throw ContentValidationException(
+        'Micro-lesson for "$stationId" must include a title.',
+      );
+    }
+
+    final bullets = value['bullets'];
+    if (bullets is! List) {
+      throw ContentValidationException(
+        'Micro-lesson for "$stationId" must include bullet points.',
+      );
+    }
+    if (bullets.length < 3 || bullets.length > 7) {
+      throw ContentValidationException(
+        'Micro-lesson for "$stationId" must include 3 to 7 bullet points.',
+      );
+    }
+
+    for (final entry in bullets) {
+      if (entry is! String || entry.isEmpty) {
+        throw ContentValidationException(
+          'Micro-lesson bullets for "$stationId" must be non-empty strings.',
+        );
+      }
+    }
+
+    final imageAsset = value['imageAsset'];
+    if (imageAsset != null && (imageAsset is! String || imageAsset.isEmpty)) {
+      throw ContentValidationException(
+        'Micro-lesson imageAsset for "$stationId" must be a string.',
+      );
+    }
+  }
+
   static bool _requireBool(
     Map<String, dynamic> map,
     String key, {
@@ -165,6 +289,23 @@ class ContentValidator {
     }
 
     return value;
+  }
+
+  static QuestionSelectionRule? _parseSelectionRule(
+    Map<String, dynamic> map,
+    String stationId,
+  ) {
+    if (!map.containsKey('questionSelection')) {
+      return null;
+    }
+
+    try {
+      return QuestionSelectionRule.fromJson(map['questionSelection']);
+    } on FormatException catch (error) {
+      throw ContentValidationException(
+        'Station "$stationId" has invalid questionSelection: ${error.message}',
+      );
+    }
   }
 
   static List<String> _requireStringList(

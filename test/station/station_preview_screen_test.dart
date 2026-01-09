@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/domain/world.dart';
+import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
@@ -17,6 +18,20 @@ class _FakeContentRepository implements ContentRepository {
 
   @override
   Future<World> loadWorld(String assetPath) async => world;
+
+  @override
+  Future<WorldIndex> loadWorldIndex(String assetPath) async {
+    return WorldIndex(
+      worlds: [
+        WorldSummary(
+          worldId: world.worldId,
+          title: world.title,
+          subtitle: world.subtitle,
+          assetPath: 'test_asset',
+        ),
+      ],
+    );
+  }
 }
 
 class _FakeProgressStore implements ProgressStore {
@@ -48,6 +63,7 @@ final World _previewWorld = World.fromJson({
           'type': 'tf',
           'id': 's1q1',
           'prompt': 'Question 1',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Answer explains.',
         },
@@ -65,6 +81,7 @@ final World _previewWorld = World.fromJson({
           'type': 'tf',
           'id': 's2q1',
           'prompt': 'Question 2',
+          'difficulty': 'easy',
           'answerBool': false,
           'explanation': 'Explanation.',
         },
@@ -72,6 +89,7 @@ final World _previewWorld = World.fromJson({
           'type': 'tf',
           'id': 's2q2',
           'prompt': 'Question 3',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Explanation 2.',
         },
@@ -83,12 +101,14 @@ final World _previewWorld = World.fromJson({
 void main() {
   testWidgets('Start button disabled when station locked', (tester) async {
     final lockedProgress = ProgressState(
-      records: {
-        'station_one': const StationProgress(
-          stationId: 'station_one',
-          bestPercent: 40,
-          bestStars: 0,
-        ),
+      worldRecords: {
+        _previewWorld.worldId: {
+          'station_one': const StationProgress(
+            stationId: 'station_one',
+            bestPercent: 40,
+            bestStars: 0,
+          ),
+        },
       },
     );
 

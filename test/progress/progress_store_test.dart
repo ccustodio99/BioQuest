@@ -15,7 +15,7 @@ void main() {
 
     final progress = await store.loadProgress();
 
-    expect(progress.records, isEmpty);
+    expect(progress.worldRecords, isEmpty);
   });
 
   test('corrupted storage falls back to empty state', () async {
@@ -28,25 +28,27 @@ void main() {
 
     final progress = await store.loadProgress();
 
-    expect(progress.records, isEmpty);
+    expect(progress.worldRecords, isEmpty);
   });
 
   test('saveProgress and loadProgress round-trip station data', () async {
     final prefs = await SharedPreferences.getInstance();
     final store = SharedPreferencesProgressStore(sharedPreferences: prefs);
     final state = ProgressState(
-      records: {
-        'station_one': const StationProgress(
-          stationId: 'station_one',
-          bestPercent: 88,
-          bestStars: 2,
-        ),
+      worldRecords: {
+        'world_1': {
+          'station_one': const StationProgress(
+            stationId: 'station_one',
+            bestPercent: 88,
+            bestStars: 2,
+          ),
+        },
       },
     );
 
     await store.saveProgress(state);
     final restored = await store.loadProgress();
-    final recorded = restored.progressFor('station_one');
+    final recorded = restored.progressFor('world_1', 'station_one');
 
     expect(recorded, isNotNull);
     expect(recorded!.bestPercent, 88);

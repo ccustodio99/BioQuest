@@ -5,7 +5,9 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
+import 'package:bioquest/widgets/micro_lesson_card.dart';
 
 class StationPreviewScreen extends ConsumerWidget {
   const StationPreviewScreen({super.key, required this.stationId});
@@ -91,12 +93,9 @@ class _StationPreviewContent extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          Text(
-            station.microLesson,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 12),
-          Text('${station.questions.length} questions'),
+          MicroLessonCard(microLesson: station.microLesson),
+          const SizedBox(height: 16),
+          Text('${station.questionCount} questions'),
           const Spacer(),
           if (requirementMessage != null) ...[
             Text(
@@ -112,9 +111,16 @@ class _StationPreviewContent extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: unlocked
-                  ? () => Navigator.of(
-                      context,
-                    ).pushNamed(QuizScreen.routeName, arguments: station.id)
+                  ? () {
+                      final session = QuizSession.fromStation(
+                        world,
+                        station,
+                        seed: DateTime.now().millisecondsSinceEpoch,
+                      );
+                      Navigator.of(
+                        context,
+                      ).pushNamed(QuizScreen.routeName, arguments: session);
+                    }
                   : null,
               child: const Text('Start Quiz'),
             ),

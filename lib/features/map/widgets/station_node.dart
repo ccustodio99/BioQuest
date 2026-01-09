@@ -71,7 +71,7 @@ class StationNode extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '${station.questions.length} questions',
+                '${station.questionCount} questions',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 4),

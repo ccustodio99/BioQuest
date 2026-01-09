@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/data/content_validator.dart';
 import 'package:bioquest/features/content/domain/world.dart';
+import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
@@ -28,6 +29,7 @@ final World _sampleWorld = World.fromJson({
           'type': 'tf',
           'id': 'alpha_q1',
           'prompt': 'Offline first?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes, content is local.',
         },
@@ -53,6 +55,7 @@ final World _lockTestWorld = World.fromJson({
           'type': 'tf',
           'id': 'alpha_q1',
           'prompt': 'First?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes',
         },
@@ -70,6 +73,7 @@ final World _lockTestWorld = World.fromJson({
           'type': 'tf',
           'id': 'beta_q1',
           'prompt': 'Second?',
+          'difficulty': 'easy',
           'answerBool': true,
           'explanation': 'Yes',
         },
@@ -79,12 +83,26 @@ final World _lockTestWorld = World.fromJson({
 });
 
 class _FakeContentRepository implements ContentRepository {
-  _FakeContentRepository(this.loader);
+  _FakeContentRepository(this.world);
 
-  final Future<World> Function(String assetPath) loader;
+  final World world;
 
   @override
-  Future<World> loadWorld(String assetPath) => loader(assetPath);
+  Future<World> loadWorld(String assetPath) async => world;
+
+  @override
+  Future<WorldIndex> loadWorldIndex(String assetPath) async {
+    return WorldIndex(
+      worlds: [
+        WorldSummary(
+          worldId: world.worldId,
+          title: world.title,
+          subtitle: world.subtitle,
+          assetPath: 'test_asset',
+        ),
+      ],
+    );
+  }
 }
 
 class _FakeProgressStore implements ProgressStore {
@@ -103,7 +121,7 @@ void main() {
       ProviderScope(
         overrides: [
           contentRepositoryProvider.overrideWithValue(
-            _FakeContentRepository((_) async => _sampleWorld),
+            _FakeContentRepository(_sampleWorld),
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
@@ -126,10 +144,11 @@ void main() {
       ProviderScope(
         overrides: [
           contentRepositoryProvider.overrideWithValue(
-            _FakeContentRepository(
-              (_) async => throw ContentValidationException('bad json'),
-            ),
+            _FakeContentRepository(_sampleWorld),
           ),
+          worldProvider.overrideWith((ref) async {
+            throw ContentValidationException('bad json');
+          }),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
         child: const MaterialApp(home: MapScreen()),
@@ -150,7 +169,7 @@ void main() {
       ProviderScope(
         overrides: [
           contentRepositoryProvider.overrideWithValue(
-            _FakeContentRepository((_) async => _lockTestWorld),
+            _FakeContentRepository(_lockTestWorld),
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],

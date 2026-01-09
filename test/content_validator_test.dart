@@ -19,6 +19,7 @@ Map<String, dynamic> _minimalWorld() => {
           'type': 'mcq',
           'id': 'q_one',
           'prompt': 'Choose one',
+          'difficulty': 'easy',
           'options': ['A', 'B'],
           'answerIndex': 0,
           'explanation': 'Only A is correct',
@@ -33,6 +34,42 @@ void main() {
     expect(
       () => ContentValidator.validateWorld(_minimalWorld()),
       returnsNormally,
+    );
+  });
+
+  test('ContentValidator accepts micro-lesson cards', () {
+    final world = _minimalWorld();
+    final station = world['stations'][0] as Map<String, dynamic>;
+    station['microLesson'] = {
+      'title': 'Quick Fix',
+      'bullets': ['Point one', 'Point two', 'Point three'],
+    };
+
+    expect(() => ContentValidator.validateWorld(world), returnsNormally);
+  });
+
+  test('ContentValidator accepts question selection rules', () {
+    final world = _minimalWorld();
+    final station = world['stations'][0] as Map<String, dynamic>;
+    station['questionSelection'] = {
+      'total': 1,
+      'difficulty': {'easy': 100},
+    };
+
+    expect(() => ContentValidator.validateWorld(world), returnsNormally);
+  });
+
+  test('ContentValidator rejects micro-lesson with too few bullets', () {
+    final world = _minimalWorld();
+    final station = world['stations'][0] as Map<String, dynamic>;
+    station['microLesson'] = {
+      'title': 'Too short',
+      'bullets': ['One', 'Two'],
+    };
+
+    expect(
+      () => ContentValidator.validateWorld(world),
+      throwsA(isA<ContentValidationException>()),
     );
   });
 

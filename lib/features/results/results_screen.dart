@@ -8,9 +8,12 @@ import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/map/map_screen.dart';
+import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
+import 'package:bioquest/widgets/micro_lesson_card.dart';
 
 class ResultsScreen extends ConsumerStatefulWidget {
   const ResultsScreen({super.key, required this.attempt});
@@ -35,12 +38,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       unawaited(
         ref
             .read(progressControllerProvider.notifier)
-            .applyAttempt(
-              stationId: widget.attempt.stationId,
-              score: widget.attempt.percent,
-              stars: widget.attempt.stars,
-              passed: widget.attempt.percent >= widget.attempt.passPercent,
-            ),
+            .applyAttempt(attempt: widget.attempt),
       );
     });
   }
@@ -50,6 +48,17 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final worldState = ref.watch(worldProvider);
     final progressState = ref.watch(progressControllerProvider);
     final progress = progressState.asData?.value ?? ProgressState.empty;
+    final world = worldState.asData?.value;
+    Station? station;
+    if (world != null && widget.attempt.stationId != null) {
+      for (final entry in world.stations) {
+        if (entry.id == widget.attempt.stationId) {
+          station = entry;
+          break;
+        }
+      }
+    }
+    final canRetryStation = station != null && world != null;
     final wrongQuestions = widget.attempt.results
         .where((result) => !result.correct)
         .toList(growable: false);
@@ -62,7 +71,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.attempt.stationTitle,
+              widget.attempt.sessionTitle,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
@@ -89,6 +98,10 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
+            if (station != null) ...[
+              MicroLessonCard(microLesson: station.microLesson),
+              const SizedBox(height: 16),
+            ],
             const Text('Review'),
             const SizedBox(height: 8),
             Expanded(
@@ -148,12 +161,29 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.of(context).pushReplacementNamed(
-                        QuizScreen.routeName,
-                        arguments: widget.attempt.stationId,
-                      );
-                    },
+                    onPressed:
+                        widget.attempt.sessionType ==
+                            QuizSessionType.dailyChallenge
+                        ? () {
+                            Navigator.of(context).pushReplacementNamed(
+                              DailyChallengeScreen.routeName,
+                            );
+                          }
+                        : (canRetryStation
+                              ? () {
+                                  final retryWorld = world;
+                                  final retryStation = station!;
+                                  final session = QuizSession.fromStation(
+                                    retryWorld,
+                                    retryStation,
+                                    seed: DateTime.now().millisecondsSinceEpoch,
+                                  );
+                                  Navigator.of(context).pushReplacementNamed(
+                                    QuizScreen.routeName,
+                                    arguments: session,
+                                  );
+                                }
+                              : null),
                     child: const Text('Retry'),
                   ),
                 ),
@@ -200,7 +230,9 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     required AsyncValue<World> worldState,
     required ProgressState progress,
   }) {
-    if (worldState.hasError) {
+    if (widget.attempt.sessionType != QuizSessionType.station ||
+        worldState.hasError ||
+        widget.attempt.stationId == null) {
       return const SizedBox.shrink();
     }
 
