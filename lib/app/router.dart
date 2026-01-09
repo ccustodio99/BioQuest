@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:bioquest/features/map/map_screen.dart';
+import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
+import 'package:bioquest/features/quiz/quiz_screen.dart';
+import 'package:bioquest/features/results/results_screen.dart';
+import 'package:bioquest/features/settings/settings_screen.dart';
 import 'package:bioquest/features/splash/splash_screen.dart';
+import 'package:bioquest/features/station/station_preview_screen.dart';
 
 class AppRouter {
   AppRouter._();
@@ -11,9 +16,53 @@ class AppRouter {
   static Route<dynamic> generate(RouteSettings settings) {
     switch (settings.name) {
       case SplashScreen.routeName:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const SplashScreen(),
+        );
       case MapScreen.routeName:
-        return MaterialPageRoute(builder: (_) => const MapScreen());
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const MapScreen(),
+        );
+      case SettingsScreen.routeName:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const SettingsScreen(),
+        );
+      case StationPreviewScreen.routeName:
+        final stationId = settings.arguments;
+        if (stationId is String) {
+          return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => StationPreviewScreen(stationId: stationId),
+          );
+        }
+        return MaterialPageRoute(
+          builder: (_) => UnknownRouteScreen(routeName: settings.name),
+        );
+      case QuizScreen.routeName:
+        final stationId = settings.arguments;
+        if (stationId is String) {
+          return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => QuizScreen(stationId: stationId),
+          );
+        }
+        return MaterialPageRoute(
+          builder: (_) => UnknownRouteScreen(routeName: settings.name),
+        );
+      case ResultsScreen.routeName:
+        final attempt = settings.arguments;
+        if (attempt is QuizAttempt) {
+          return MaterialPageRoute(
+            settings: settings,
+            builder: (_) => ResultsScreen(attempt: attempt),
+          );
+        }
+        return MaterialPageRoute(
+          builder: (_) => UnknownRouteScreen(routeName: settings.name),
+        );
       default:
         return MaterialPageRoute(
           builder: (_) => UnknownRouteScreen(routeName: settings.name),

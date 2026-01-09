@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
-import 'package:bioquest/features/content/domain/models.dart';
+import 'package:bioquest/features/content/domain/world.dart';
 
 const _worldContentAsset = 'assets/content/world_1.json';
 

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:bioquest/features/content/data/content_validator.dart';
-import 'package:bioquest/features/content/domain/models.dart';
+import 'package:bioquest/features/content/domain/world.dart';
 
 class ContentRepository {
   ContentRepository({AssetBundle? assetBundle})

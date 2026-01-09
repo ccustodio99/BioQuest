@@ -4,9 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/data/content_validator.dart';
-import 'package:bioquest/features/content/domain/models.dart';
+import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
+import 'package:bioquest/features/progress/application/progress_controller.dart';
+import 'package:bioquest/features/progress/data/progress_store.dart';
+import 'package:bioquest/features/progress/domain/progress.dart';
 
 final World _sampleWorld = World.fromJson({
   'worldId': 'test_world',
@@ -33,6 +36,48 @@ final World _sampleWorld = World.fromJson({
   ],
 });
 
+final World _lockTestWorld = World.fromJson({
+  'worldId': 'lock_world',
+  'title': 'Lock World',
+  'subtitle': 'Locked node',
+  'stations': [
+    {
+      'id': 'station_alpha',
+      'title': 'Station Alpha',
+      'passPercent': 60,
+      'isCheckpoint': false,
+      'isBoss': false,
+      'microLesson': 'Intro',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'alpha_q1',
+          'prompt': 'First?',
+          'answerBool': true,
+          'explanation': 'Yes',
+        },
+      ],
+    },
+    {
+      'id': 'station_beta',
+      'title': 'Station Beta',
+      'passPercent': 70,
+      'isCheckpoint': false,
+      'isBoss': false,
+      'microLesson': 'Second',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'beta_q1',
+          'prompt': 'Second?',
+          'answerBool': true,
+          'explanation': 'Yes',
+        },
+      ],
+    },
+  ],
+});
+
 class _FakeContentRepository implements ContentRepository {
   _FakeContentRepository(this.loader);
 
@@ -40,6 +85,14 @@ class _FakeContentRepository implements ContentRepository {
 
   @override
   Future<World> loadWorld(String assetPath) => loader(assetPath);
+}
+
+class _FakeProgressStore implements ProgressStore {
+  @override
+  Future<ProgressState> loadProgress() async => ProgressState.empty;
+
+  @override
+  Future<void> saveProgress(ProgressState state) async {}
 }
 
 void main() {
@@ -52,6 +105,7 @@ void main() {
           contentRepositoryProvider.overrideWithValue(
             _FakeContentRepository((_) async => _sampleWorld),
           ),
+          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
         child: const MaterialApp(home: MapScreen()),
       ),
@@ -61,6 +115,8 @@ void main() {
 
     expect(find.text('Test World'), findsOneWidget);
     expect(find.text('Station Alpha'), findsOneWidget);
+    expect(find.text('Unlocked'), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
   });
 
   testWidgets('MapScreen shows error UI when loading fails', (
@@ -74,6 +130,7 @@ void main() {
               (_) async => throw ContentValidationException('bad json'),
             ),
           ),
+          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
         child: const MaterialApp(home: MapScreen()),
       ),
@@ -84,5 +141,31 @@ void main() {
     expect(find.text('Unable to load stations.'), findsOneWidget);
     expect(find.text('bad json'), findsOneWidget);
     expect(find.byType(ElevatedButton), findsOneWidget);
+  });
+
+  testWidgets('tapping locked station shows snackbar', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          contentRepositoryProvider.overrideWithValue(
+            _FakeContentRepository((_) async => _lockTestWorld),
+          ),
+          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
+        ],
+        child: const MaterialApp(home: MapScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Station Beta'));
+    await tester.pump(); // allow snackbar animation
+
+    expect(
+      find.text('Pass Station Alpha (>= 60%) to unlock Station Beta.'),
+      findsOneWidget,
+    );
   });
 }

@@ -1,5 +1,3 @@
-import 'dart:collection';
-
 sealed class Question {
   const Question._({
     required this.id,
@@ -12,7 +10,12 @@ sealed class Question {
   final String explanation;
 
   factory Question.fromJson(Map<String, dynamic> json) {
-    final type = (json['type'] as String).toLowerCase();
+    final rawType = json['type'];
+    if (rawType is! String) {
+      throw FormatException('Question type is missing or invalid.');
+    }
+
+    final type = rawType.toLowerCase();
     switch (type) {
       case 'mcq':
         return McqQuestion._fromJson(json);
@@ -96,69 +99,4 @@ final class MsqQuestion extends Question {
 
   final List<String> options;
   final List<int> answerIndices;
-}
-
-class Station {
-  const Station({
-    required this.id,
-    required this.title,
-    required this.passPercent,
-    required this.isCheckpoint,
-    required this.isBoss,
-    required this.microLesson,
-    required this.questions,
-  });
-
-  final String id;
-  final String title;
-  final double passPercent;
-  final bool isCheckpoint;
-  final bool isBoss;
-  final String microLesson;
-  final UnmodifiableListView<Question> questions;
-
-  factory Station.fromJson(Map<String, dynamic> json) {
-    final questionList = (json['questions'] as List<dynamic>)
-        .cast<Map<String, dynamic>>()
-        .map(Question.fromJson)
-        .toList(growable: false);
-
-    return Station(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      passPercent: (json['passPercent'] as num).toDouble(),
-      isCheckpoint: json['isCheckpoint'] as bool,
-      isBoss: json['isBoss'] as bool,
-      microLesson: json['microLesson'] as String,
-      questions: UnmodifiableListView(questionList),
-    );
-  }
-}
-
-class World {
-  const World({
-    required this.worldId,
-    required this.title,
-    required this.subtitle,
-    required this.stations,
-  });
-
-  final String worldId;
-  final String title;
-  final String subtitle;
-  final UnmodifiableListView<Station> stations;
-
-  factory World.fromJson(Map<String, dynamic> json) {
-    final stationList = (json['stations'] as List<dynamic>)
-        .cast<Map<String, dynamic>>()
-        .map(Station.fromJson)
-        .toList(growable: false);
-
-    return World(
-      worldId: json['worldId'] as String,
-      title: json['title'] as String,
-      subtitle: json['subtitle'] as String,
-      stations: UnmodifiableListView(stationList),
-    );
-  }
 }
