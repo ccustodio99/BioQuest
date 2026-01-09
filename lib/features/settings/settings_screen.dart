@@ -68,6 +68,29 @@ class _SettingsContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Center(
+            child: Column(
+              children: [
+                Image.asset(
+                  'assets/branding/bioquest_quizpath_icon.png',
+                  width: 120,
+                  height: 120,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'BioQuest / Quiz Path',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Offline learning meets exploratory map play.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
           Text('Audio', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           SwitchListTile(

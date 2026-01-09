@@ -9,6 +9,6 @@ void main() {
   ) async {
     await tester.pumpWidget(const ProviderScope(child: BioQuestApp()));
 
-    expect(find.text('BioQuest'), findsOneWidget);
+    expect(find.text('BioQuest / Quiz Path'), findsOneWidget);
   });
 }

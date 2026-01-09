@@ -10,6 +10,7 @@ import 'package:bioquest/features/progress/application/progress_controller.dart'
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
+import 'package:bioquest/widgets/station_node_icon.dart';
 
 class MapScreen extends ConsumerWidget {
   const MapScreen({super.key});
@@ -23,6 +24,16 @@ class MapScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 56,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Image.asset(
+            'assets/branding/bioquest_quizpath_icon.png',
+            width: 36,
+            height: 36,
+            fit: BoxFit.contain,
+          ),
+        ),
         title: const Text('Map'),
         actions: [
           IconButton(
@@ -119,6 +130,7 @@ class _MapPath extends StatelessWidget {
       400,
       startTop + (world.stations.length - 1) * spacing + 160,
     );
+    final currentIndex = _currentStationIndex();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -162,7 +174,13 @@ class _MapPath extends StatelessWidget {
                   ),
                 ),
                 for (var index = 0; index < world.stations.length; index++)
-                  _buildStationNode(context, index, spacing, startTop),
+                  _buildStationNode(
+                    context,
+                    index,
+                    spacing,
+                    startTop,
+                    highlighted: index == currentIndex,
+                  ),
               ],
             ),
           ),
@@ -175,10 +193,13 @@ class _MapPath extends StatelessWidget {
     BuildContext context,
     int index,
     double spacing,
-    double startTop,
-  ) {
+    double startTop, {
+    required bool highlighted,
+  }) {
     final station = world.stations[index];
     final unlocked = progress.isStationUnlocked(world, station);
+    final bestStars = progress.progressFor(station.id)?.bestStars ?? 0;
+    final nodeState = _resolveNodeState(unlocked, bestStars);
     final double top = startTop + index * spacing;
     final message = _lockedMessage(world, station);
 
@@ -200,22 +221,40 @@ class _MapPath extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: unlocked
-                ? Theme.of(context).colorScheme.primary
-                : Colors.grey,
-            child: Icon(
-              station.isBoss ? Icons.shield : Icons.circle,
-              size: 16,
-              color: Colors.white,
-            ),
-          ),
+          StationNodeIcon(state: nodeState, highlighted: highlighted),
           const SizedBox(height: 12),
           StationNode(station: station, unlocked: unlocked, onTap: handleTap),
         ],
       ),
     );
+  }
+
+  int _currentStationIndex() {
+    for (var index = 0; index < world.stations.length; index++) {
+      final station = world.stations[index];
+      final unlocked = progress.isStationUnlocked(world, station);
+      final bestStars = progress.progressFor(station.id)?.bestStars ?? 0;
+      if (unlocked && bestStars == 0) {
+        return index;
+      }
+    }
+    return world.stations.isEmpty ? -1 : world.stations.length - 1;
+  }
+
+  StationNodeState _resolveNodeState(bool unlocked, int bestStars) {
+    if (!unlocked) {
+      return StationNodeState.locked;
+    }
+    if (bestStars <= 0) {
+      return StationNodeState.unlocked;
+    }
+    if (bestStars == 1) {
+      return StationNodeState.completed1;
+    }
+    if (bestStars == 2) {
+      return StationNodeState.completed2;
+    }
+    return StationNodeState.completed3;
   }
 
   String _lockedMessage(World world, Station station) {

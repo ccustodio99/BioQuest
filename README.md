@@ -150,6 +150,13 @@ flutter run
 flutter test --coverage
 ```
 
+### Crop station node strip (optional)
+If you update `assets/map_nodes/station_nodes_strip.png`, run:
+```bash
+py tools/crop_station_nodes.py
+```
+This writes the 5 node icons under `assets/map_nodes/`.
+
 ---
 
 ## CI & Quality Gates

@@ -47,6 +47,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -60,7 +61,9 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/branding/
     - assets/content/
+    - assets/map_nodes/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -72,6 +75,13 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/branding/bioquest_quizpath_icon.png"
+  adaptive_icon_background: "assets/branding/ic_launcher_background_432.png"
+  adaptive_icon_foreground: "assets/branding/ic_launcher_foreground_safe_432.png"
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
