@@ -2,71 +2,58 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)](#tech-stack)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-lightgrey)](#build--release)
-[![Status](https://img.shields.io/badge/Status-MVP%20Prototype-orange)](#project-status)
+[![Release](https://img.shields.io/badge/Release-Store--ready%20checklist-informational)](#release-checklist)
 [![License](https://img.shields.io/badge/License-TBD-lightgrey)](#license)
 
-BioQuest is a Candy-Crush-inspired **map + stations + checkpoints + boss levels** progression game, but the core gameplay is **quiz-based** (Multiple Choice, True/False, Multi-select). Learners complete short quiz “stations,” earn stars, and **unlock** the next station by meeting the pass mark. Content is **bundled offline** as JSON assets; progress is stored **locally** on-device.
+BioQuest is a Candy-Crush-inspired **map + stations + checkpoints + boss levels** progression app, but the gameplay is **quiz-based** (Multiple Choice, True/False, Multi-select). Learners complete short quiz “stations,” earn stars, and **unlock** the next station by meeting the pass mark. Quiz content is **bundled offline** as JSON assets; learner progress is stored **locally** on-device.
 
 ---
 
 ## Table of Contents
 
 - [Project Status](#project-status)
-- [Why BioQuest](#why-bioquest)
 - [Key Features](#key-features)
-- [App Flow](#app-flow)
-- [Screens](#screens)
+- [Screens & UX Flow](#screens--ux-flow)
 - [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
 - [Configuration](#configuration)
-- [Assets (UI/Wireframes)](#assets-uiwireframes)
+- [Assets](#assets)
 - [Content Authoring (JSON)](#content-authoring-json)
-- [Difficulty & Progression Design](#difficulty--progression-design)
-- [Scoring, Stars, and Unlocking](#scoring-stars-and-unlocking)
+- [Difficulty, Scoring & Progression](#difficulty-scoring--progression)
 - [Persistence & Data Model](#persistence--data-model)
 - [Testing](#testing)
 - [Build & Release](#build--release)
-- [Research-Ready Setup](#research-ready-setup)
+- [Release Checklist](#release-checklist)
 - [Privacy & Data Handling](#privacy--data-handling)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [Citation](#citation)
 - [License](#license)
-- [References](#references)
+- [Helpful Official References](#helpful-official-references)
 
 ---
 
 ## Project Status
 
-**MVP Prototype** (offline-first)
-- Loads quiz content from `assets/content/*.json`
+**MVP-to-Deployable** (offline-first)
+- Content loading from `assets/content/*.json`
 - Station map progression (lock/unlock)
 - Quiz engine: **MCQ / True-False / Multi-select**
-- Immediate feedback + short explanations
-- Results screen with review and retry
+- Immediate feedback + short explanations per item
+- Results screen with missed-item review and retry
 - Local persistence (best %, stars, attempts)
 
-> If you plan to deploy BioQuest in a real classroom study, see [Research-Ready Setup](#research-ready-setup).
-
----
-
-## Why BioQuest
-
-Learners often find review sessions repetitive or unstructured. BioQuest addresses this with:
-- **Chunked practice** (small stations = manageable learning)
-- **Immediate corrective feedback** (reduces misconceptions quickly)
-- **Mastery gating** (checkpoints/boss stations for consolidation)
-- **Gameful progression** (unlocks and stars sustain motivation)
-- **Offline-first** design (usable in low-connectivity environments)
+> This repository is structured to be production-deployable. To publish to Google Play / App Store, follow the signing and release steps under [Build & Release](#build--release) and the [Release Checklist](#release-checklist).
 
 ---
 
 ## Key Features
 
-### Gameplay + Learning
-- **World Map** with Station nodes connected by a path
+### Learning + Gameplay
+- **World Map** with stations connected by a path
 - **Stations** (short quizzes), **Checkpoints** (milestones), **Boss stations** (mastery)
 - **Micro-lessons** per station (fast remediation)
 - Question types (MVP):
@@ -75,11 +62,11 @@ Learners often find review sessions repetitive or unstructured. BioQuest address
   - `msq` — multi-select (exact match)
 
 ### Feedback + Review
-- Submit → immediate feedback panel:
+- Submit → immediate feedback:
   - Correct/Incorrect
   - Correct answer
   - Short explanation
-- Results page:
+- Results:
   - score %
   - pass/fail
   - stars (0–3)
@@ -88,53 +75,50 @@ Learners often find review sessions repetitive or unstructured. BioQuest address
 
 ### Offline-first
 - Content bundled in the Flutter asset bundle
-- Progress saved locally using `shared_preferences`
+- Progress saved locally via shared preferences (non-critical storage)
 
 ---
 
-## App Flow
+## Screens & UX Flow
 
-### End-to-end user journey
-1. Launch app
-2. Load world content (JSON assets)
-3. Load saved progress (local)
-4. World Map → tap unlocked station
-5. Station Preview → start quiz
-6. Quiz loop (Q1..Qn) with feedback after each item
-7. Results:
-   - **PASS** → unlock next station + save best score/stars/attempts
-   - **FAIL** → retry station (no unlock)
-8. Return to map / continue
+**End-to-end**
+1. Launch / load assets
+2. World Map (stations path)
+3. Station Preview (pass mark, question count, micro-lesson)
+4. Quiz Player (Q1..Qn)
+5. Results + Review
+6. Map updates: unlock next station if passed
 
-### Navigation diagram
+**Navigation**
 ```
 MapScreen -> StationScreen -> QuizScreen -> ResultScreen -> MapScreen
 ```
 
 ---
 
-## Screens
-
-- Splash / Loading
-- World Map (stations path)
-- Station Preview (pass mark, question count, micro-lesson preview)
-- Quiz Player (MCQ/TF/MSQ)
-- Results + Review (missed items, retry/continue)
-- Settings / About / Privacy (recommended)
-
----
-
 ## Tech Stack
 
 - Flutter (Dart)
-- `shared_preferences` for local key-value persistence
-- `collection` for Set equality (multi-select exact match)
+- `shared_preferences` (simple key-value persistence)
+- `collection` (Set equality for MSQ exact-match checking)
+
+---
+
+## Architecture
+
+**Pattern**
+- UI Screens → App Controller → Services → Models → Assets
+
+**Core modules**
+- `ContentService`: loads and parses `world*.json` from assets
+- `ProgressService`: loads/saves progress (unlocks, stars, best %, attempts)
+- `QuizEngine`: validates answers, calculates score/stars, emits feedback
 
 ---
 
 ## Repository Structure
 
-Typical structure (adjust to your repo as needed):
+Typical structure (adapt to your repo):
 
 ```
 bioquest/
@@ -144,10 +128,12 @@ bioquest/
     models/
       content_models.dart
     screens/
+      splash_screen.dart
       map_screen.dart
       station_screen.dart
       quiz_screen.dart
       result_screen.dart
+      settings_screen.dart
     services/
       app_controller.dart
       content_service.dart
@@ -161,17 +147,14 @@ bioquest/
   README.md
 ```
 
-Architecture pattern:
-**Screens → Controller → Services → Models → Assets**
-
 ---
 
 ## Getting Started
 
 ### Prerequisites
 - Flutter SDK (stable channel)
-- Android Studio or VS Code with Flutter extension
-- Android emulator or physical device (USB debugging enabled)
+- Android Studio or VS Code with Flutter extensions
+- Android emulator or physical device
 
 Verify Flutter installation:
 ```bash
@@ -193,8 +176,7 @@ flutter run
 ## Configuration
 
 ### 1) Register assets in `pubspec.yaml`
-
-**Example**
+Example:
 ```yaml
 flutter:
   assets:
@@ -203,31 +185,23 @@ flutter:
     - assets/backgrounds/
 ```
 
-> Note: YAML indentation matters. If assets do not load, check spacing carefully.
+> YAML indentation matters. If assets don’t load, validate spacing carefully.
 
-### 2) Versioning
-
-Update `pubspec.yaml`:
+### 2) Versioning (`pubspec.yaml`)
 ```yaml
 version: 1.0.0+1
 ```
-
 - `1.0.0` = user-facing version
 - `+1` = build number (must increment for store uploads)
 
 ---
 
-## Assets (UI/Wireframes)
+## Assets
 
-BioQuest supports using PNG assets for:
-- Station nodes (locked/unlocked/passed/checkpoint/boss)
-- Buttons (Start / Next / Retry / Hint / Report)
-- Icons (settings, timer, stars)
-- Background tile (map texture)
-
-Suggested placement:
-- `assets/ui/` — icons, buttons, nodes
+Recommended placement:
+- `assets/ui/` — icons, buttons, station nodes, badges
 - `assets/backgrounds/` — map tiles, splash art
+- `assets/content/` — world JSON files
 
 Usage example:
 ```dart
@@ -238,13 +212,12 @@ Image.asset('assets/ui/btn_start.png');
 
 ## Content Authoring (JSON)
 
-### Where content lives
-- `assets/content/world1.json` (MVP)
-- Add more worlds later (e.g., `world2.json`, `world_ecology.json`)
+### Location
+- MVP uses: `assets/content/world1.json`
 
 ### JSON schema (overview)
 
-Top-level (World):
+World:
 - `worldId` (string)
 - `title` (string)
 - `subtitle` (string)
@@ -256,12 +229,12 @@ Station:
 - `passPercent` (int 0–100)
 - `isCheckpoint` (bool)
 - `isBoss` (bool)
-- `microLesson` (object)
+- `microLesson`:
   - `title` (string)
-  - `points` (array of strings)
+  - `points` (string[])
 - `questions` (array)
 
-Question (common fields):
+Question (common):
 - `id` (string, unique)
 - `type` (`mcq` | `tf` | `msq`)
 - `topic` (string)
@@ -313,43 +286,31 @@ Question (common fields):
 ### Content QA checklist
 - IDs are **unique** across stations/questions
 - Answer indices are valid (`0..options.length-1`)
-- Every question includes `explanation`
-- Avoid ambiguous phrasing; keep distractors plausible but fair
+- Every question has an `explanation`
+- Avoid trick questions; keep distractors plausible and fair
 
 ---
 
-## Difficulty & Progression Design
+## Difficulty, Scoring & Progression
 
-You can increase difficulty by:
-- raising `passPercent` over time
-- increasing question count per station
-- mixing question `difficulty` tags by station number
-
-Recommended ramp (example):
-- Stations 1–3: 5–7 items, pass 60–70, 70% easy / 30% medium
-- Stations 4–8: 8–10 items, pass 70–80, 40% easy / 50% medium / 10% hard
-- Stations 9+: 10–12 items, pass 80–85, 20% easy / 50% medium / 30% hard
+### Difficulty ramp (recommended)
+- Stations 1–3: 5–7 items, pass 60–70
+- Stations 4–8: 8–10 items, pass 70–80
+- Stations 9+: 10–12 items, pass 80–85
 - Checkpoints: 10–15 items, pass 80–85
 - Boss: 15–20 items, pass 85+
-
----
-
-## Scoring, Stars, and Unlocking
 
 ### Scoring
 ```
 scorePercent = (correct / total) * 100
 ```
 
-### Pass rule
-- PASS if `scorePercent >= passPercent`
-
 ### Stars (recommended)
-- Fail: **0 stars**
+- Fail: 0 stars
 - Pass:
-  - `>= 90%` → **3 stars**
-  - `>= 75%` → **2 stars**
-  - `>= passPercent` → **1 star**
+  - `>= 90%` → 3 stars
+  - `>= 75%` → 2 stars
+  - `>= passPercent` → 1 star
 
 ### Unlocking
 - Station 1 starts unlocked
@@ -361,7 +322,7 @@ scorePercent = (correct / total) * 100
 
 ## Persistence & Data Model
 
-Progress is stored locally using `shared_preferences` as a JSON string (recommended: versioned key like `bioquest_progress_v1`).
+Progress is stored locally using shared preferences as a JSON string (versioned key recommended, e.g., `bioquest_progress_v1`).
 
 Per station:
 - `unlocked` (bool)
@@ -378,15 +339,17 @@ Example:
 }
 ```
 
+> Note: `shared_preferences` is not intended for critical data and writes are asynchronous. Use a database (e.g., Drift/Isar) if you later need stronger guarantees.
+
 ---
 
 ## Testing
 
-### Manual QA checklist (MVP)
+### Manual QA checklist
 - Fresh install: only Station 1 unlocked
 - PASS Station 1 → Station 2 unlocks
 - FAIL Station 1 → Station 2 stays locked
-- MSQ exact match logic works (subset/superset fails)
+- MSQ exact match works (subset/superset fails)
 - Progress persists after restart
 - Works in airplane mode
 
@@ -404,90 +367,91 @@ Recommended next tests:
 
 ## Build & Release
 
-### Build modes
-- Debug (fast iteration; hot reload)
-- Profile (performance testing)
-- Release (store builds; optimized)
+### Android (Google Play)
 
-### Android (Play Store preferred: AAB)
+#### 1) Build an Android App Bundle (AAB)
 ```bash
 flutter build appbundle --release
 ```
-
 Output:
 ```
 build/app/outputs/bundle/release/app.aab
 ```
 
-### Android (APK for sideload/testing)
+#### 2) Sign and configure Play App Signing
+- You must sign your release upload and configure Play App Signing in Play Console.
+- Follow Google’s official guidance on release signing and upload/app signing keys.
+
+> Keep your keystore and passwords out of Git history. Add any `key.properties` files to `.gitignore`.
+
+#### 3) Optional: Build split APKs for sideload/testing
 ```bash
 flutter build apk --release --split-per-abi
 ```
 
-Outputs:
-```
-build/app/outputs/apk/release/app-armeabi-v7a-release.apk
-build/app/outputs/apk/release/app-arm64-v8a-release.apk
-build/app/outputs/apk/release/app-x86_64-release.apk
-```
+---
 
-### App signing (Android)
-- Configure signing before publishing.
-- Keep keystore/passwords **out of version control**.
-- If you use a `key.properties` / `keystore.properties` file, add it to `.gitignore`.
+### iOS (TestFlight / App Store)
 
-### iOS (App Store / TestFlight)
+#### 1) Build IPA
 ```bash
 flutter build ipa --release
 ```
-
-Outputs typically include:
-- archive in `build/ios/archive/`
+Outputs:
+- `.xcarchive` in `build/ios/archive/`
 - `.ipa` in `build/ios/ipa/`
 
-> You need macOS + Xcode for iOS builds and App Store submission.
+#### 2) Upload to App Store Connect
+Use Xcode distribute flow or Apple Transport tools as described in Flutter’s iOS release guide.
+
+> iOS builds require macOS + Xcode and an Apple Developer account.
 
 ---
 
-## Research-Ready Setup
+## Release Checklist
 
-If BioQuest is used as a research intervention, typical evaluation components:
-- **Pretest–posttest** (learning gain)
-- **SUS** (System Usability Scale)
-- Acceptance survey (e.g., TAM: perceived usefulness/ease of use)
-- Usage metrics (optional, offline):
-  - station attempts
-  - completion rates
-  - best percent
-  - time-on-task
+### Before publishing (both platforms)
+- [ ] Update `version:` in `pubspec.yaml`
+- [ ] Replace placeholder app name, bundle ID, and icons
+- [ ] Confirm all assets are registered and load in **release mode**
+- [ ] Verify offline content works in airplane mode
+- [ ] Add a Privacy Policy (even if “no data collected”)
+- [ ] Create store listing materials: screenshots, short description, full description
 
-Suggested dataset variables:
-- `pretest_score`, `posttest_score`
-- `sus_score`
-- `pu_mean`, `peou_mean`
-- `attempts_by_station`, `best_percent_by_station`
+### Android (Play Store)
+- [ ] Create Play Console app entry
+- [ ] Upload AAB
+- [ ] Enable/confirm **Play App Signing**
+- [ ] Fill out Data safety + privacy declarations
+- [ ] Test via Internal testing track before Production
+
+### iOS (App Store)
+- [ ] Configure bundle ID + signing in Xcode
+- [ ] Upload build to App Store Connect
+- [ ] Configure TestFlight testing
+- [ ] Submit for App Review with privacy details
 
 ---
 
 ## Privacy & Data Handling
 
-**MVP privacy posture**
-- Stores only local progress (unlocks, stars, best %, attempts).
-- No internet required for normal operation.
-- No personal identifiers required unless intentionally added.
+**Default MVP posture**
+- Stores only local progress on-device (unlocks, stars, best %, attempts)
+- No account/login required
+- No network required to play
 
-If you add study IDs or export features, include:
-- informed consent
-- anonymization
-- secure storage and access controls
-- a clear privacy statement
+If you add analytics or research exports later, implement:
+- explicit consent
+- anonymized identifiers
+- secure storage
+- clear user-facing privacy disclosure
 
 ---
 
 ## Troubleshooting
 
 ### Assets not loading
-- Confirm `pubspec.yaml` indentation and paths.
+- Validate `pubspec.yaml` indentation and paths
 - Run:
 ```bash
 flutter clean
@@ -496,40 +460,40 @@ flutter run
 ```
 
 ### JSON parse errors
-- Validate commas, quotes, and brackets.
-- Ensure `answerIndex` and `answerIndices` match `options` length.
+- Validate commas, quotes, braces
+- Ensure answer indices match `options` length
 
-### Release build crashes but debug works
-- Check for missing assets included only in debug workflows.
-- Verify null-safety issues and run tests in profile/release.
+### Release build issues
+- Ensure assets are included and referenced correctly
+- Test in `--release` or `--profile` mode, not only debug
 
 ---
 
 ## Roadmap
 
-- Multi-world selection screen
+- Multi-world selection + scalable content packs
 - More question types (matching, ordering, diagram labeling)
 - Practice mode (missed-only; spaced repetition)
 - Adaptive difficulty by performance
 - Teacher mode (assign station sets; export anonymized summaries)
-- Content tools (Google Sheets → JSON exporter + JSON linter)
+- Content tools (Sheets → JSON exporter + JSON linter)
 - Optional cloud sync (explicit consent + privacy controls)
 
 ---
 
 ## Contributing
 
-Contributions are welcome for:
-- new question types
-- accessibility improvements (text size, reduced motion)
-- content tooling (exporters, validators)
-- automated tests
-
-Workflow:
+Contributions are welcome:
 1. Fork the repo
 2. Create a branch: `feature/<short-name>`
 3. Commit with clear messages
 4. Open a PR with screenshots + test notes
+
+Suggested contribution areas:
+- new question types
+- accessibility (text size, reduced motion)
+- content tooling
+- tests and CI
 
 ---
 
@@ -552,11 +516,10 @@ Choose one and add it to `LICENSE`:
 
 ---
 
-## References
+## Helpful Official References
 
-- Flutter assets and images: https://docs.flutter.dev/ui/assets/assets-and-images
-- Flutter pubspec options: https://docs.flutter.dev/tools/pubspec
-- Flutter iOS deployment: https://docs.flutter.dev/deployment/ios
-- Flutter Android deployment (official translation): https://docs.flutter.tw/deployment/android/
-- shared_preferences package: https://pub.dev/packages/shared_preferences
-- Android app signing guidance: https://developer.android.com/guide/publishing/app-signing.html
+- Flutter assets and images: https://docs.flutter.dev/ui/assets/assets-and-images  
+- Flutter: Build and release iOS: https://docs.flutter.dev/deployment/ios  
+- Android app signing (Google): https://developer.android.com/guide/publishing/app-signing.html  
+- Play Console integrity & signing (Play App Signing overview): https://play.google.com/console/about/app-integrity  
+- shared_preferences plugin docs: https://pub.dev/packages/shared_preferences
