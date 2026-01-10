@@ -79,7 +79,7 @@ class TfQuestionWidget extends StatelessWidget {
     final gradient = correct
         ? AppTheme.unlockedStationGradient
         : showWrong
-        ? const LinearGradient(colors: [Color(0xFFFF9A8A), Color(0xFFFF6B6B)])
+        ? AppTheme.failureGradient
         : (showSelected ? AppTheme.worldInfoGradient : null);
     final colorScheme = Theme.of(context).colorScheme;
     final borderColor = correct

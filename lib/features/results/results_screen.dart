@@ -74,6 +74,8 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Results')),
       body: CandyBackground(
+        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
+        tileOpacity: 0.12,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(18),
@@ -228,9 +230,12 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   Widget _buildScoreCard(BuildContext context) {
     final theme = Theme.of(context);
     final passed = widget.attempt.percent >= widget.attempt.passPercent;
+    final cardGradient = passed
+        ? AppTheme.stationCardGradient
+        : AppTheme.failureGradient;
     final badgeGradient = passed
         ? AppTheme.unlockedStationGradient
-        : const LinearGradient(colors: [Color(0xFFFF9A8A), Color(0xFFFF6B6B)]);
+        : AppTheme.failureGradient;
     final badgeLabel = passed ? 'PASS' : 'FAIL';
     final badgeIcon = passed ? Icons.verified : Icons.close;
 
@@ -245,7 +250,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: AppTheme.stationCardGradient,
+          gradient: cardGradient,
           borderRadius: BorderRadius.circular(30),
           border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
           boxShadow: [
@@ -272,8 +277,10 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 Text(
                   '${widget.attempt.percent.toStringAsFixed(1)}%',
@@ -282,7 +289,6 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(width: 12),
                 _PassFailBadge(
                   label: badgeLabel,
                   icon: badgeIcon,

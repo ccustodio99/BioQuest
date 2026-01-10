@@ -62,7 +62,7 @@ class StationNode extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${station.questionCount} Qs • Pass ${station.passPercent.toStringAsFixed(0)}%',
+                      'Questions ${station.questionCount} | Pass ${station.passPercent.toStringAsFixed(0)}%',
                       style: Theme.of(
                         context,
                       ).textTheme.bodyMedium?.copyWith(color: Colors.white70),

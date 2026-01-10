@@ -12,6 +12,8 @@ import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_badge.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 
@@ -32,6 +34,8 @@ class DailyChallengeScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Daily Challenge')),
       body: CandyBackground(
+        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
+        tileOpacity: 0.1,
         child: SafeArea(
           child: worldState.when(
             data: (world) {
@@ -81,72 +85,143 @@ class DailyChallengeScreen extends ConsumerWidget {
                 todayKey,
               );
 
-              return Padding(
+              final theme = Theme.of(context);
+              final streakLabel = activeStreak > 0 ? '$activeStreak' : '0';
+              final streakSummary = activeStreak > 0
+                  ? 'Current streak: $activeStreak day${activeStreak == 1 ? '' : 's'}.'
+                  : 'Start a streak by completing today\'s challenge.';
+
+              return SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      world.title,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineSmall?.copyWith(color: Colors.white),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Answer $totalQuestions questions from today\'s ${world.title} pool.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      activeStreak > 0
-                          ? 'Current streak: $activeStreak day${activeStreak == 1 ? '' : 's'}.'
-                          : 'Start a streak by completing today\'s challenge.',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                    ),
-                    const SizedBox(height: 20),
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.unlockedStationGradient,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.3),
-                            blurRadius: 18,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
+                    BioCandyPanel(
+                      gradient: AppTheme.stationCardGradient,
                       padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.local_fire_department,
+                              const Icon(
+                                Icons.bubble_chart,
                                 color: Colors.white,
-                                size: 28,
+                                size: 22,
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 8),
                               Text(
-                                'Reward',
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(color: Colors.white),
+                                'Today\'s Trail',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ],
                           ),
+                          const SizedBox(height: 8),
+                          Text(
+                            world.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Answer $totalQuestions questions from today\'s ${world.title} pool.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
                           const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              BioBadge(
+                                label: 'Questions',
+                                value: '$totalQuestions',
+                                icon: Icons.quiz,
+                                gradient: AppTheme.unlockedStationGradient,
+                              ),
+                              BioBadge(
+                                label: 'Streak',
+                                value: streakLabel,
+                                icon: Icons.local_fire_department,
+                                gradient: AppTheme.worldInfoGradient,
+                                inverse: activeStreak == 0,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            streakSummary,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    BioCandyPanel(
+                      gradient: AppTheme.unlockedStationGradient,
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.local_fire_department,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Reward',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
                           Text(
                             rewardAvailable
                                 ? 'Complete today\'s challenge to earn ${rewardPreview.hints} Hint${rewardPreview.hints == 1 ? '' : 's'} and ${rewardPreview.fiftyFifty} 50/50${rewardPreview.fiftyFifty == 1 ? '' : 's'}.'
                                 : 'You already claimed today\'s reward for this world.',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: Colors.white70),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              Opacity(
+                                opacity: rewardAvailable ? 1 : 0.65,
+                                child: BioBadge(
+                                  label: 'Hints',
+                                  value: '${rewardPreview.hints}',
+                                  icon: Icons.lightbulb_outline,
+                                  gradient: AppTheme.worldInfoGradient,
+                                ),
+                              ),
+                              Opacity(
+                                opacity: rewardAvailable ? 1 : 0.65,
+                                child: BioBadge(
+                                  label: '50/50',
+                                  value: '${rewardPreview.fiftyFifty}',
+                                  icon: Icons.filter_2,
+                                  gradient: AppTheme.stationCardGradient,
+                                ),
+                              ),
+                            ],
                           ),
                           if (rewardAvailable &&
                               (rewardPreview.hints > 1 ||
@@ -155,18 +230,21 @@ class DailyChallengeScreen extends ConsumerWidget {
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
                                 'Streak bonus applied!',
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: Colors.white),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                         ],
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
                       child: CandyPillButton(
                         label: 'Start Daily Challenge',
+                        icon: Icons.play_arrow,
                         onPressed: totalQuestions == 0
                             ? null
                             : () {

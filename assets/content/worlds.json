@@ -2,9 +2,15 @@
   "worlds": [
     {
       "worldId": "world_1",
-      "title": "BioQuest Base",
-      "subtitle": "Master the campus stations",
-      "assetPath": "assets/content/world_1.json"
+      "title": "General Biology 1: The Cell and Molecular Biology",
+      "subtitle": "Covers Cell Theory through Photosynthesis & Cellular Respiration.",
+      "assetPath": "assets/content/world_1.json",
+      "language": "en",
+      "audience": {
+          "grade_level": 11,
+          "track": "STEM"
+      },
+      "cover_asset": "assets/world_1/cell_diagram_clean.png"
     },
     {
       "worldId": "world_2",

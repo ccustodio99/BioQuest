@@ -35,6 +35,8 @@ class QuizScreen extends ConsumerWidget {
         elevation: 0,
       ),
       body: CandyBackground(
+        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
+        tileOpacity: 0.12,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -97,6 +99,15 @@ class _QuizBody extends ConsumerWidget {
         hasFiftyFifty;
 
     final questionCount = session.questions.length;
+    final progressValue = (quizState.questionIndex + 1) / questionCount;
+    final latestResult = quizState.latestResult;
+    final hasResult = quizState.submitted && latestResult != null;
+    final resultAccent = latestResult?.correct == true
+        ? const Color(0xFF7CF3D8)
+        : const Color(0xFFFF6B6B);
+    final resultGradient = latestResult?.correct == true
+        ? AppTheme.unlockedStationGradient
+        : AppTheme.failureGradient;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -122,7 +133,7 @@ class _QuizBody extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        _CandyProgressBar(value: (quizState.questionIndex + 1) / questionCount),
+        _CandyProgressBar(value: progressValue),
         const SizedBox(height: 10),
         _QuizMetaRow(
           passPercent: session.passPercent,
@@ -169,6 +180,8 @@ class _QuizBody extends ConsumerWidget {
         if (quizState.hintText != null) ...[
           const SizedBox(height: 12),
           BioCandyPanel(
+            gradient: AppTheme.worldInfoGradient,
+            borderColor: Colors.white.withValues(alpha: 0.32),
             padding: const EdgeInsets.all(16),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,22 +200,24 @@ class _QuizBody extends ConsumerWidget {
             ),
           ),
         ],
-        if (quizState.submitted && quizState.latestResult != null) ...[
+        if (hasResult) ...[
           const SizedBox(height: 12),
           _ResultFeedbackCard(
             key: ValueKey(
-              'feedback-${quizState.questionIndex}-${quizState.latestResult!.correct}',
+              'feedback-${quizState.questionIndex}-${latestResult.correct}',
             ),
-            result: quizState.latestResult!,
+            result: latestResult,
           ),
           const SizedBox(height: 8),
           BioCandyPanel(
+            gradient: resultGradient,
+            borderColor: resultAccent.withValues(alpha: 0.55),
             padding: const EdgeInsets.all(16),
             child: Text(
-              quizState.latestResult!.explanation,
+              latestResult.explanation,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+              ).textTheme.bodyMedium?.copyWith(color: Colors.white),
             ),
           ),
         ],

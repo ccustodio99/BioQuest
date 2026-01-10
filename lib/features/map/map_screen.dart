@@ -16,39 +16,50 @@ import 'package:bioquest/features/worlds/world_select_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/candy_icon_button.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
-import 'package:bioquest/shared/widgets/background_scrim.dart';
+import 'package:bioquest/shared/widgets/candy_background.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
 class MapScreen extends ConsumerWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, this.enableIdleAnimations = true});
 
   static const routeName = '/map';
+  final bool enableIdleAnimations;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final worldAsync = ref.watch(worldProvider);
     final progressAsync = ref.watch(progressControllerProvider);
+    final world = worldAsync.asData?.value;
+    final mapTitle = world != null ? '${world.title} Map' : 'BioQuest Map';
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        flexibleSpace: DecoratedBox(
+          decoration: const BoxDecoration(gradient: AppTheme.appBarGradient),
+          child: const SizedBox.expand(),
+        ),
         leadingWidth: 64,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
           child: _brandIcon(context),
         ),
         title: Text(
-          'BioQuest Map',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          mapTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             color: Colors.white,
-            letterSpacing: 0.3,
+            letterSpacing: 0.4,
           ),
         ),
         actions: [
           CandyIconButton(
-            icon: Icons.eco,
+            icon: Icons.public,
             tooltip: 'Select world',
             gradient: AppTheme.unlockedStationGradient,
             onPressed: () =>
@@ -56,7 +67,7 @@ class MapScreen extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           CandyIconButton(
-            icon: Icons.science,
+            icon: Icons.local_fire_department,
             tooltip: 'Daily challenge',
             gradient: AppTheme.worldInfoGradient,
             showBadge: true,
@@ -65,7 +76,7 @@ class MapScreen extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           CandyIconButton(
-            icon: Icons.bug_report,
+            icon: Icons.settings,
             tooltip: 'Settings',
             gradient: AppTheme.stationCardGradient,
             onPressed: () =>
@@ -74,12 +85,20 @@ class MapScreen extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: BackgroundScrim(
-        backgroundAsset: 'assets/backgrounds/background.png',
+      body: CandyBackground(
+        backgroundOpacity: 0.55,
+        scrimOpacity: 0.38,
+        vignetteOpacity: 0.55,
+        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
+        tileOpacity: 0.08,
         child: SafeArea(
           child: worldAsync.when(
             data: (world) => progressAsync.when(
-              data: (progress) => _MapPath(world: world, progress: progress),
+              data: (progress) => _MapPath(
+                world: world,
+                progress: progress,
+                enableIdleAnimations: enableIdleAnimations,
+              ),
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Colors.white),
               ),
@@ -229,30 +248,45 @@ class _MapError extends StatelessWidget {
 }
 
 class _MapPath extends StatefulWidget {
-  const _MapPath({required this.world, required this.progress});
+  const _MapPath({
+    required this.world,
+    required this.progress,
+    required this.enableIdleAnimations,
+  });
 
   final World world;
   final ProgressState progress;
+  final bool enableIdleAnimations;
 
   @override
   State<_MapPath> createState() => _MapPathState();
 }
 
-class _MapPathState extends State<_MapPath> {
-  static const double _topPadding = 140;
-  static const double _bottomPadding = 220;
+class _MapPathState extends State<_MapPath>
+    with SingleTickerProviderStateMixin {
+  static const double _topPadding = 150;
+  static const double _bottomPadding = 240;
 
   late final ScrollController _scrollController;
+  late final AnimationController _pathGlowController;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    _pathGlowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3600),
+    );
+    if (widget.enableIdleAnimations && !_isTestEnvironment()) {
+      _pathGlowController.repeat();
+    }
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _pathGlowController.dispose();
     super.dispose();
   }
 
@@ -294,6 +328,7 @@ class _MapPathState extends State<_MapPath> {
                       points: pathPoints,
                       gradient: AppTheme.candyPulseGradient,
                       thickness: _pathThickness(width),
+                      animation: _pathGlowController,
                     ),
                   ),
                 ),
@@ -317,6 +352,7 @@ class _MapPathState extends State<_MapPath> {
                       highlighted: placement.index == currentIndex,
                       size: nodeSize,
                       scrollController: _scrollController,
+                      enableIdleAnimations: widget.enableIdleAnimations,
                     ),
                   ),
               ],
@@ -347,7 +383,7 @@ class _MapPathState extends State<_MapPath> {
 
   double _baseSpacing(double height, int stationCount) {
     final baseSpacing = height / (stationCount + 1);
-    return baseSpacing.clamp(110.0, 175.0);
+    return baseSpacing.clamp(125.0, 190.0);
   }
 
   double _contentHeight(double height, int stationCount, double spacing) {
@@ -358,28 +394,28 @@ class _MapPathState extends State<_MapPath> {
 
   double _nodeSize(double width) {
     if (width < 360) {
-      return 72;
+      return 74;
     }
     if (width < 420) {
-      return 76;
+      return 80;
     }
     if (width < 600) {
-      return 82;
+      return 88;
     }
-    return 88;
+    return 94;
   }
 
   double _pathThickness(double width) {
     if (width < 360) {
-      return 18;
-    }
-    if (width < 420) {
       return 20;
     }
-    if (width < 600) {
-      return 24;
+    if (width < 420) {
+      return 22;
     }
-    return 28;
+    if (width < 600) {
+      return 26;
+    }
+    return 30;
   }
 
   List<_NodePlacement> _buildNodePlacements({
@@ -387,15 +423,33 @@ class _MapPathState extends State<_MapPath> {
     required double width,
     required double spacing,
   }) {
-    final leftX = width * 0.25;
-    final rightX = width * 0.72;
-    final wobble = width * 0.03;
+    final centerX = width * 0.5;
+    final amplitude = width * 0.26;
+    final secondary = width * 0.1;
+    final minX = width * 0.16;
+    final maxX = width * 0.84;
     return List.generate(count, (index) {
-      final baseX = index.isEven ? leftX : rightX;
-      final dx = baseX + math.sin(index * 1.15) * wobble;
-      final dy = _topPadding + index * spacing;
+      final wave = math.sin(index * 0.9);
+      final wave2 = math.sin(index * 1.65 + 0.6);
+      final dx = (centerX + wave * amplitude + wave2 * secondary)
+          .clamp(minX, maxX)
+          .toDouble();
+      final dy =
+          _topPadding +
+          index * spacing +
+          math.sin(index * 0.55) * spacing * 0.08;
       return _NodePlacement(index: index, center: Offset(dx, dy));
     });
+  }
+
+  // Keep idle animations off in widget tests so pumpAndSettle can complete.
+  bool _isTestEnvironment() {
+    var isTest = false;
+    assert(() {
+      isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+      return true;
+    }());
+    return isTest;
   }
 }
 
@@ -414,6 +468,7 @@ class _StationNodeButton extends StatefulWidget {
     required this.highlighted,
     required this.size,
     required this.scrollController,
+    required this.enableIdleAnimations,
   });
 
   final Station station;
@@ -422,6 +477,7 @@ class _StationNodeButton extends StatefulWidget {
   final bool highlighted;
   final double size;
   final ScrollController scrollController;
+  final bool enableIdleAnimations;
 
   @override
   State<_StationNodeButton> createState() => _StationNodeButtonState();
@@ -490,6 +546,7 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
               highlighted: widget.highlighted,
               size: widget.size,
               badge: _resolveNodeBadge(widget.station),
+              enableIdleAnimations: widget.enableIdleAnimations,
             ),
           ),
         ),

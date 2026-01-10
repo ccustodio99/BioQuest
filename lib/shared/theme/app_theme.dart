@@ -69,6 +69,12 @@ class AppTheme {
     colors: [_nectarine, _aurora],
   );
 
+  static const Gradient failureGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFF9A8A), Color(0xFFFF6B6B)],
+  );
+
   static const Gradient unlockedStationGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,

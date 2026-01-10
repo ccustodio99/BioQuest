@@ -1,20 +1,21 @@
 {
   "worldId": "world_1",
-  "title": "BioQuest Base",
-  "subtitle": "Master the campus stations",
+  "title": "BioQuest Base: Cells & Energy",
+  "subtitle": "Build mastery from cell basics to bioenergetics",
   "stations": [
     {
       "id": "station_alpha",
-      "title": "Station Alpha",
+      "title": "Station Alpha — Cell Theory Gate",
       "passPercent": 65,
       "isCheckpoint": true,
       "isBoss": false,
       "microLesson": {
-        "title": "Station Mapping Basics",
+        "title": "Cell Theory in Plain English",
         "bullets": [
-          "Stations appear along a path that represents progression.",
-          "Passing a station unlocks the next one.",
-          "Checkpoints and bosses mark major milestones."
+          "All living things are made of one or more cells.",
+          "The cell is the smallest unit that can carry out life processes.",
+          "New cells come from pre-existing cells through cell division.",
+          "Viruses are not made of cells and cannot reproduce on their own."
         ],
         "imageAsset": "assets/branding/bioquest_quizpath_icon.png"
       },
@@ -22,232 +23,539 @@
         {
           "type": "mcq",
           "id": "alpha_q1",
-          "prompt": "What does BioQuest emphasize?",
+          "prompt": "Which statement is part of the classic Cell Theory?",
           "difficulty": "easy",
-          "topic": "BioQuest Basics",
-          "subtopic": "Progression",
+          "topic": "Cells",
+          "subtopic": "Cell Theory",
           "cognitive": "recall",
           "options": [
-            "Mastery and progression",
-            "Random quizzes",
-            "Live multiplayer battles",
-            "Cloud-based syncing"
+            "All cells come from pre-existing cells.",
+            "Cells can appear spontaneously from nonliving matter.",
+            "Only animals are made of cells.",
+            "The nucleus is the basic unit of life."
           ],
           "answerIndex": 0,
-          "hint": "Look for the choice about mastery and unlocking progress.",
-          "explanation": "BioQuest is built around progression, not synchronous battles."
+          "hint": "Think: cell division produces new cells.",
+          "explanation": "Cell Theory includes the idea that new cells arise from existing cells through division."
         },
         {
           "type": "tf",
           "id": "alpha_q2",
-          "prompt": "Content is available offline.",
+          "prompt": "Viruses are made of cells.",
           "difficulty": "easy",
-          "topic": "BioQuest Basics",
-          "subtopic": "Offline",
+          "topic": "Cells",
+          "subtopic": "Cell Theory",
           "cognitive": "recall",
-          "answerBool": true,
-          "hint": "Content is available offline.",
-          "explanation": "Content is available offline."
+          "answerBool": false,
+          "hint": "Viruses are not cellular.",
+          "explanation": "Viruses are not composed of cells and depend on a host cell to reproduce."
+        },
+        {
+          "type": "mcq",
+          "id": "alpha_q3",
+          "prompt": "Why is the cell called the 'basic unit of life'?",
+          "difficulty": "medium",
+          "topic": "Cells",
+          "subtopic": "Cell Theory",
+          "cognitive": "understand",
+          "options": [
+            "It is the smallest structure that can perform all life functions.",
+            "It is always visible without a microscope.",
+            "It is always larger than tissues and organs.",
+            "It can only exist inside animals."
+          ],
+          "answerIndex": 0,
+          "hint": "Focus on the word 'smallest' and 'life functions.'",
+          "explanation": "Cells are the smallest units capable of carrying out life processes such as metabolism and response to stimuli."
+        },
+        {
+          "type": "msq",
+          "id": "alpha_q4",
+          "prompt": "Which observations support the Cell Theory?",
+          "difficulty": "medium",
+          "topic": "Cells",
+          "subtopic": "Evidence",
+          "cognitive": "understand",
+          "options": [
+            "Seeing cells in many organisms using microscopes",
+            "Observing cells dividing to form new cells",
+            "Watching rocks form crystals over time",
+            "Believing life comes from nonliving matter without evidence"
+          ],
+          "answerIndices": [
+            0,
+            1
+          ],
+          "hint": "Look for observations about cells themselves and how new cells appear.",
+          "explanation": "Microscopy reveals cells in organisms, and observing cell division supports that new cells arise from existing cells."
+        },
+        {
+          "type": "mcq",
+          "id": "alpha_q5",
+          "prompt": "A bacterium is best described as:",
+          "difficulty": "easy",
+          "topic": "Cells",
+          "subtopic": "Unicellular Life",
+          "cognitive": "recall",
+          "options": [
+            "A complete organism made of one cell",
+            "A multicellular organism with tissues",
+            "A virus that reproduces without a host",
+            "An organelle inside plant cells"
+          ],
+          "answerIndex": 0,
+          "hint": "Bacteria are single-celled organisms.",
+          "explanation": "Many bacteria are unicellular; one cell carries out all the functions needed for life."
         }
       ]
     },
     {
       "id": "station_beta",
-      "title": "Station Beta",
+      "title": "Station Beta — Organelle City",
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
       "microLesson": {
-        "title": "Unlock Rules",
+        "title": "Inside a Eukaryotic Cell",
         "bullets": [
-          "Passing a station unlocks the next one.",
-          "Failing keeps the next station locked.",
-          "Replays can improve best score and stars."
-        ]
+          "Organelles are specialized 'departments' that divide the work inside the cell.",
+          "The nucleus stores DNA; ribosomes build proteins.",
+          "Rough ER and Golgi help process and ship proteins; mitochondria make ATP.",
+          "Plant cells have chloroplasts for photosynthesis and a cell wall for support."
+        ],
+        "imageAsset": "assets/branding/bioquest_quizpath_icon.png"
       },
       "questions": [
         {
-          "type": "msq",
+          "type": "mcq",
           "id": "beta_q1",
-          "prompt": "Which actions improve your progress?",
+          "prompt": "Which organelle is most directly responsible for making most ATP in eukaryotic cells?",
           "difficulty": "easy",
-          "topic": "Progression",
-          "subtopic": "Unlocking",
-          "cognitive": "understand",
+          "topic": "Cells",
+          "subtopic": "Organelles",
+          "cognitive": "recall",
           "options": [
-            "Answering questions correctly",
-            "Skipping a station",
-            "Reading immediate feedback",
-            "Retrying locked stations"
+            "Mitochondrion",
+            "Golgi apparatus",
+            "Nucleus",
+            "Lysosome"
           ],
-          "answerIndices": [0, 2],
-          "hint": "Progress comes from accuracy and reviewing feedback.",
-          "explanation": "Correct answers and reviewing feedback drive progress."
+          "answerIndex": 0,
+          "hint": "Think 'powerhouse of the cell.'",
+          "explanation": "Mitochondria carry out cellular respiration steps that produce most of a cell’s ATP."
+        },
+        {
+          "type": "tf",
+          "id": "beta_q2",
+          "prompt": "The Golgi apparatus modifies, sorts, and packages proteins for transport.",
+          "difficulty": "easy",
+          "topic": "Cells",
+          "subtopic": "Organelles",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Golgi = shipping and packaging.",
+          "explanation": "The Golgi processes and packages molecules into vesicles for delivery."
         },
         {
           "type": "mcq",
-          "id": "beta_q2",
-          "prompt": "What unlocks Station Beta?",
+          "id": "beta_q3",
+          "prompt": "Which feature best distinguishes a eukaryotic cell from a prokaryotic cell?",
           "difficulty": "medium",
-          "topic": "Progression",
-          "subtopic": "Unlocking",
+          "topic": "Cells",
+          "subtopic": "Prokaryote vs Eukaryote",
           "cognitive": "recall",
           "options": [
-            "Completing Station Alpha",
-            "Reaching 100% score anywhere",
-            "Sending data to the cloud",
-            "Entering a secret code"
+            "A membrane-bound nucleus",
+            "A plasma membrane",
+            "DNA",
+            "Ribosomes"
           ],
           "answerIndex": 0,
-          "hint": "Stations unlock in order after passing the previous one.",
-          "explanation": "Stations unlock sequentially after passing the previous checkpoint."
+          "hint": "Both cell types have DNA and ribosomes—look for what prokaryotes lack.",
+          "explanation": "Eukaryotes have a membrane-bound nucleus; prokaryotes do not."
+        },
+        {
+          "type": "msq",
+          "id": "beta_q4",
+          "prompt": "Select the structures involved in the cell’s 'protein export pathway.'",
+          "difficulty": "medium",
+          "topic": "Cells",
+          "subtopic": "Protein Processing",
+          "cognitive": "understand",
+          "options": [
+            "Ribosome",
+            "Rough endoplasmic reticulum (RER)",
+            "Golgi apparatus",
+            "Mitochondrion",
+            "Secretory vesicle"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "hint": "Think: build → process → package → ship.",
+          "explanation": "Proteins for secretion are made by ribosomes (often on RER), processed and sorted in the Golgi, and shipped in secretory vesicles."
+        },
+        {
+          "type": "mcq",
+          "id": "beta_q5",
+          "prompt": "Which organelle is most associated with photosynthesis?",
+          "difficulty": "easy",
+          "topic": "Cells",
+          "subtopic": "Plant Cells",
+          "cognitive": "recall",
+          "options": [
+            "Chloroplast",
+            "Lysosome",
+            "Smooth ER",
+            "Ribosome"
+          ],
+          "answerIndex": 0,
+          "hint": "It contains chlorophyll.",
+          "explanation": "Chloroplasts capture light energy and carry out photosynthesis in plants and algae."
         }
       ]
     },
     {
       "id": "station_gamma",
-      "title": "Station Gamma",
+      "title": "Station Gamma — Division Hall",
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
       "microLesson": {
-        "title": "Stars and Best Scores",
+        "title": "Cell Cycle, Mitosis, and Meiosis",
         "bullets": [
-          "Stars reward accuracy and mastery.",
-          "Your best percent is saved per station.",
-          "Repeat attempts can improve stars."
-        ]
+          "Interphase includes G1 (growth), S (DNA replication), and G2 (prep).",
+          "Mitosis makes two identical diploid cells for growth and repair.",
+          "Meiosis makes four unique haploid cells for reproduction.",
+          "Crossing over and independent assortment create genetic variation."
+        ],
+        "imageAsset": "assets/branding/bioquest_quizpath_icon.png"
       },
       "questions": [
         {
-          "type": "tf",
+          "type": "mcq",
           "id": "gamma_q1",
-          "prompt": "Star ratings only depend on final boss fights.",
+          "prompt": "During which phase of the cell cycle is DNA replicated?",
           "difficulty": "easy",
-          "topic": "Scoring",
-          "subtopic": "Stars",
+          "topic": "Cell Division",
+          "subtopic": "Cell Cycle",
           "cognitive": "recall",
+          "options": [
+            "S phase",
+            "G1 phase",
+            "G2 phase",
+            "M phase"
+          ],
+          "answerIndex": 0,
+          "hint": "S stands for 'synthesis' of DNA.",
+          "explanation": "DNA replication occurs during S phase of interphase."
+        },
+        {
+          "type": "tf",
+          "id": "gamma_q2",
+          "prompt": "Mitosis produces four genetically different haploid cells.",
+          "difficulty": "medium",
+          "topic": "Cell Division",
+          "subtopic": "Mitosis",
+          "cognitive": "understand",
           "answerBool": false,
-          "hint": "Stars are tied to each station, not just bosses.",
-          "explanation": "Every station has its own star thresholds."
+          "hint": "That description fits meiosis, not mitosis.",
+          "explanation": "Mitosis produces two genetically identical diploid daughter cells."
+        },
+        {
+          "type": "mcq",
+          "id": "gamma_q3",
+          "prompt": "If a cell has 2n = 6 chromosomes, each daughter cell after mitosis will have:",
+          "difficulty": "medium",
+          "topic": "Cell Division",
+          "subtopic": "Chromosome Number",
+          "cognitive": "apply",
+          "options": [
+            "2n = 6",
+            "n = 3",
+            "2n = 12",
+            "n = 6"
+          ],
+          "answerIndex": 0,
+          "hint": "Mitosis preserves chromosome number.",
+          "explanation": "Mitosis keeps the chromosome number the same in the daughter cells as in the parent cell."
         },
         {
           "type": "msq",
-          "id": "gamma_q2",
-          "prompt": "Select the star-counting actions.",
+          "id": "gamma_q4",
+          "prompt": "Which processes increase genetic variation in meiosis?",
           "difficulty": "medium",
-          "topic": "Scoring",
-          "subtopic": "Stars",
+          "topic": "Cell Division",
+          "subtopic": "Meiosis",
           "cognitive": "understand",
           "options": [
-            "Completing every question",
-            "Getting the best percent",
-            "Saving progress offline",
-            "Honoring mastery guards"
+            "Crossing over",
+            "Independent assortment",
+            "Cytokinesis",
+            "DNA replication"
           ],
-          "answerIndices": [0, 1, 3],
-          "hint": "Focus on completion, best percent, and mastery rules.",
-          "explanation": "Stars reflect correctness, percent, and mastery progress."
+          "answerIndices": [
+            0,
+            1
+          ],
+          "hint": "Look for the two 'shuffling' events unique to meiosis.",
+          "explanation": "Crossing over exchanges DNA segments, and independent assortment randomizes chromosome distribution—both increase variation."
+        },
+        {
+          "type": "mcq",
+          "id": "gamma_q5",
+          "prompt": "Nondisjunction is best defined as:",
+          "difficulty": "hard",
+          "topic": "Cell Division",
+          "subtopic": "Errors",
+          "cognitive": "recall",
+          "options": [
+            "Failure of chromosomes to separate properly during meiosis",
+            "Copying DNA during S phase",
+            "The normal separation of sister chromatids during mitosis",
+            "The fusion of sperm and egg cells"
+          ],
+          "answerIndex": 0,
+          "hint": "Think: 'non-' = not, 'disjunction' = separation.",
+          "explanation": "Nondisjunction is an error where homologous chromosomes or sister chromatids fail to separate correctly."
         }
       ]
     },
     {
       "id": "station_delta",
-      "title": "Station Delta",
+      "title": "Station Delta — Membrane Highway Checkpoint",
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
       "microLesson": {
-        "title": "Checkpoint Gates",
+        "title": "Transport Across the Cell Membrane",
         "bullets": [
-          "Checkpoints require a passing score to advance.",
-          "They review multiple stations at once.",
-          "Boss stations are locked behind checkpoints."
-        ]
+          "Passive transport moves down a gradient (diffusion, osmosis, facilitated diffusion).",
+          "Active transport uses ATP to move against a gradient (pumps).",
+          "Bulk transport uses vesicles (endocytosis and exocytosis).",
+          "Tonicity helps predict water movement and cell swelling or shrinking."
+        ],
+        "imageAsset": "assets/branding/bioquest_quizpath_icon.png"
       },
       "questions": [
         {
           "type": "mcq",
           "id": "delta_q1",
-          "prompt": "How many checkpoints exist before the boss?",
-          "difficulty": "medium",
-          "topic": "Checkpoints",
-          "subtopic": "Gates",
+          "prompt": "Diffusion is best described as the net movement of particles from:",
+          "difficulty": "easy",
+          "topic": "Transport",
+          "subtopic": "Passive Transport",
           "cognitive": "recall",
           "options": [
-            "Two",
-            "Three",
-            "One",
-            "Four"
+            "Higher concentration to lower concentration",
+            "Lower concentration to higher concentration",
+            "Inside the nucleus to the cytoplasm",
+            "Large molecules to smaller molecules"
           ],
-          "answerIndex": 2,
-          "hint": "There is a single checkpoint before the boss.",
-          "explanation": "BioQuest currently has one checkpoint per node cluster."
+          "answerIndex": 0,
+          "hint": "Diffusion follows the concentration gradient.",
+          "explanation": "Diffusion is net movement from higher to lower concentration."
         },
         {
           "type": "tf",
           "id": "delta_q2",
-          "prompt": "Checkpoint stations reset the quiz progress.",
-          "difficulty": "medium",
-          "topic": "Checkpoints",
-          "subtopic": "Gates",
-          "cognitive": "understand",
+          "prompt": "Facilitated diffusion requires ATP.",
+          "difficulty": "easy",
+          "topic": "Transport",
+          "subtopic": "Passive Transport",
+          "cognitive": "recall",
           "answerBool": false,
-          "hint": "Checkpoints lock progress but do not wipe scores.",
-          "explanation": "Checkpoints guard new areas but do not clear scores."
+          "hint": "It uses proteins, but it is still passive.",
+          "explanation": "Facilitated diffusion uses transport proteins but does not require ATP because movement is down the gradient."
+        },
+        {
+          "type": "mcq",
+          "id": "delta_q3",
+          "prompt": "Which process is an example of active transport?",
+          "difficulty": "medium",
+          "topic": "Transport",
+          "subtopic": "Active Transport",
+          "cognitive": "understand",
+          "options": [
+            "Sodium-potassium pump moving ions against gradients",
+            "Oxygen moving across the membrane",
+            "Water moving by osmosis",
+            "Glucose moving through a channel down its gradient"
+          ],
+          "answerIndex": 0,
+          "hint": "Look for a pump moving against a gradient.",
+          "explanation": "Active transport uses energy (often ATP) to move substances against gradients, like the sodium-potassium pump."
+        },
+        {
+          "type": "msq",
+          "id": "delta_q4",
+          "prompt": "Select examples of bulk transport.",
+          "difficulty": "medium",
+          "topic": "Transport",
+          "subtopic": "Bulk Transport",
+          "cognitive": "apply",
+          "options": [
+            "Endocytosis",
+            "Exocytosis",
+            "Osmosis",
+            "Simple diffusion"
+          ],
+          "answerIndices": [
+            0,
+            1
+          ],
+          "hint": "Bulk transport uses vesicles.",
+          "explanation": "Endocytosis and exocytosis move large materials via vesicles; osmosis and diffusion do not."
+        },
+        {
+          "type": "mcq",
+          "id": "delta_q5",
+          "prompt": "What usually happens to an animal cell placed in a hypertonic solution?",
+          "difficulty": "medium",
+          "topic": "Transport",
+          "subtopic": "Osmosis & Tonicity",
+          "cognitive": "apply",
+          "options": [
+            "It loses water and shrinks.",
+            "It gains water and bursts.",
+            "It stays the same size with no net water movement.",
+            "It starts making ATP faster."
+          ],
+          "answerIndex": 0,
+          "hint": "Hypertonic = more solute outside the cell.",
+          "explanation": "In a hypertonic solution, water moves out of the cell by osmosis, causing the cell to shrink."
         }
       ]
     },
     {
       "id": "station_omega",
-      "title": "Station Omega Boss",
+      "title": "Station Omega Boss — Energy Reactor",
       "passPercent": 85,
       "isCheckpoint": false,
       "isBoss": true,
       "microLesson": {
-        "title": "Boss Challenge",
+        "title": "Biomolecules, Enzymes, and Bioenergetics",
         "bullets": [
-          "Boss stations combine earlier skills.",
-          "Passing a boss unlocks the next world.",
-          "Review explanations to prepare for retry."
-        ]
+          "ATP is the cell’s energy currency; ATP → ADP releases usable energy.",
+          "Photosynthesis stores energy in sugars (light reactions + Calvin cycle).",
+          "Cellular respiration releases energy from glucose to make ATP (glycolysis → Krebs → ETC).",
+          "Fermentation helps keep glycolysis running without oxygen but yields less ATP.",
+          "Enzymes speed reactions by lowering activation energy; temperature and pH affect them.",
+          "Redox reactions transfer electrons; oxygen is the final electron acceptor in aerobic respiration."
+        ],
+        "imageAsset": "assets/branding/bioquest_quizpath_icon.png"
       },
       "questions": [
         {
           "type": "mcq",
           "id": "omega_q1",
-          "prompt": "Passing the boss unlocks:",
-          "difficulty": "hard",
-          "topic": "Boss",
-          "subtopic": "Unlocking",
+          "prompt": "ATP is often called the cell’s:",
+          "difficulty": "easy",
+          "topic": "Bioenergetics",
+          "subtopic": "ATP",
           "cognitive": "recall",
           "options": [
-            "The next world",
-            "Unlimited retries",
-            "Online leaderboards",
-            "Special badges"
+            "Energy currency",
+            "Genetic blueprint",
+            "Waste product",
+            "Cell wall"
           ],
           "answerIndex": 0,
-          "hint": "Bosses gate entry to the next world.",
-          "explanation": "Boss completion unlocks the next offline world."
+          "hint": "It powers cellular work like a rechargeable energy token.",
+          "explanation": "ATP is considered the energy currency because it provides easily usable energy for cellular processes."
         },
         {
           "type": "msq",
           "id": "omega_q2",
-          "prompt": "Select the core BioQuest values.",
-          "difficulty": "hard",
-          "topic": "Boss",
-          "subtopic": "Values",
+          "prompt": "Which are major classes of biological macromolecules?",
+          "difficulty": "medium",
+          "topic": "Biomolecules",
+          "subtopic": "Macromolecules",
+          "cognitive": "recall",
+          "options": [
+            "Carbohydrates",
+            "Lipids",
+            "Proteins",
+            "Nucleic acids",
+            "Minerals"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hint": "Pick the four big molecule groups found in most biology textbooks.",
+          "explanation": "The major macromolecule classes are carbohydrates, lipids, proteins, and nucleic acids."
+        },
+        {
+          "type": "mcq",
+          "id": "omega_q3",
+          "prompt": "Enzymes speed up reactions mainly by lowering:",
+          "difficulty": "medium",
+          "topic": "Enzymes",
+          "subtopic": "How Enzymes Work",
           "cognitive": "understand",
           "options": [
-            "Progression",
-            "Instant gratification",
-            "Feedback",
-            "Cloud sync"
+            "Activation energy",
+            "Temperature",
+            "The number of atoms in reactants",
+            "The amount of oxygen in the air"
           ],
-          "answerIndices": [0, 2],
-          "hint": "Think about progression and feedback, not cloud features.",
-          "explanation": "Focus on progression with feedback while avoiding cloud dependencies."
+          "answerIndex": 0,
+          "hint": "Think of enzymes as making the 'hill' smaller for a reaction.",
+          "explanation": "Enzymes lower activation energy, allowing reactions to proceed faster under cellular conditions."
+        },
+        {
+          "type": "tf",
+          "id": "omega_q4",
+          "prompt": "The oxygen released during photosynthesis comes from splitting water molecules in the light reactions.",
+          "difficulty": "medium",
+          "topic": "Photosynthesis",
+          "subtopic": "Light Reactions",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Oxygen is released when water is split to replace electrons.",
+          "explanation": "In photosynthesis, water is split during the light reactions, producing oxygen as a byproduct."
+        },
+        {
+          "type": "mcq",
+          "id": "omega_q5",
+          "prompt": "In aerobic respiration, oxygen’s main role is to:",
+          "difficulty": "hard",
+          "topic": "Cellular Respiration",
+          "subtopic": "Oxygen Role",
+          "cognitive": "understand",
+          "options": [
+            "Act as the final electron acceptor in electron transport",
+            "Provide carbon atoms to build glucose",
+            "Break down ATP into ADP",
+            "Turn sunlight into chemical energy"
+          ],
+          "answerIndex": 0,
+          "hint": "Oxygen helps keep electron flow moving at the end of the chain.",
+          "explanation": "Oxygen accepts electrons at the end of the electron transport chain, allowing continued ATP production."
+        },
+        {
+          "type": "mcq",
+          "id": "omega_q6",
+          "prompt": "The main purpose of fermentation in cells is to:",
+          "difficulty": "medium",
+          "topic": "Cellular Respiration",
+          "subtopic": "Fermentation",
+          "cognitive": "understand",
+          "options": [
+            "Regenerate electron carriers so glycolysis can continue without oxygen",
+            "Produce large amounts of ATP directly",
+            "Create oxygen for the cell",
+            "Build proteins in ribosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Fermentation keeps glycolysis running when oxygen is limited.",
+          "explanation": "Fermentation mainly regenerates carriers (like NAD+) to allow glycolysis to continue producing small amounts of ATP."
         }
       ]
     }

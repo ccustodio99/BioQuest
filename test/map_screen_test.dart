@@ -137,7 +137,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byType(StationNodeIcon), findsOneWidget);
-    expect(find.byIcon(Icons.bug_report), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (widget) => widget is CustomPaint && widget.painter is MapPathPainter,

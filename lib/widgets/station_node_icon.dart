@@ -12,12 +12,14 @@ class StationNodeIcon extends StatefulWidget {
     required this.state,
     this.size,
     this.highlighted = false,
+    this.enableIdleAnimations = true,
     this.badge,
   });
 
   final StationNodeState state;
   final double? size;
   final bool highlighted;
+  final bool enableIdleAnimations;
   final StationNodeBadge? badge;
 
   @override
@@ -32,6 +34,8 @@ class _StationNodeIconState extends State<StationNodeIcon>
   late final Animation<double> _completionPulse;
   late final Animation<double> _sparkleOpacity;
   late final Animation<double> _sparkleScale;
+  late final AnimationController _floatController;
+  late final Animation<double> _floatAnimation;
   int _remainingPulses = 0;
   static const int _maxPulseCycles = 3;
   static const int _completionDurationMs = 820;
@@ -99,19 +103,32 @@ class _StationNodeIconState extends State<StationNodeIcon>
         weight: 50,
       ),
     ]).animate(_completionController);
-    if (widget.highlighted) {
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+    _floatAnimation = Tween<double>(begin: -1.0, end: 1.0).animate(
+      CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
+    );
+    if (widget.highlighted && _allowIdleAnimation()) {
       _startPulse();
+      _startFloat();
     }
   }
 
   @override
   void didUpdateWidget(covariant StationNodeIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.highlighted != oldWidget.highlighted) {
-      if (widget.highlighted) {
+    if (widget.highlighted != oldWidget.highlighted ||
+        widget.enableIdleAnimations != oldWidget.enableIdleAnimations) {
+      if (widget.highlighted && _allowIdleAnimation()) {
         _startPulse();
+        _startFloat();
       } else {
         _pulseController
+          ..stop()
+          ..value = 0.0;
+        _floatController
           ..stop()
           ..value = 0.0;
       }
@@ -131,6 +148,7 @@ class _StationNodeIconState extends State<StationNodeIcon>
   void dispose() {
     _pulseController.dispose();
     _completionController.dispose();
+    _floatController.dispose();
     super.dispose();
   }
 
@@ -140,6 +158,30 @@ class _StationNodeIconState extends State<StationNodeIcon>
       ..stop()
       ..value = 0.0
       ..forward();
+  }
+
+  void _startFloat() {
+    if (!_allowIdleAnimation()) {
+      return;
+    }
+    _floatController
+      ..stop()
+      ..value = 0.0
+      ..repeat(reverse: true);
+  }
+
+  bool _allowIdleAnimation() {
+    return widget.enableIdleAnimations && !_isTestEnvironment();
+  }
+
+  // Keep idle animations off in widget tests so pumpAndSettle can complete.
+  bool _isTestEnvironment() {
+    var isTest = false;
+    assert(() {
+      isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+      return true;
+    }());
+    return isTest;
   }
 
   void _handlePulseStatus(AnimationStatus status) {
@@ -207,7 +249,11 @@ class _StationNodeIconState extends State<StationNodeIcon>
       label: _stateLabel(widget.state),
       image: true,
       child: AnimatedBuilder(
-        animation: Listenable.merge([_pulseController, _completionController]),
+        animation: Listenable.merge([
+          _pulseController,
+          _completionController,
+          _floatController,
+        ]),
         builder: (context, child) {
           final highlightScale = widget.highlighted
               ? _pulseAnimation.value
@@ -215,80 +261,94 @@ class _StationNodeIconState extends State<StationNodeIcon>
           final completionScale = _completionPulse.value;
           final sparkleOpacity = _sparkleOpacity.value;
           final sparkleScale = _sparkleScale.value;
+          final floatOffset = widget.highlighted
+              ? _floatAnimation.value * (resolvedSize * 0.035)
+              : 0.0;
           return Transform.scale(
             scale: highlightScale * completionScale,
-            child: SizedBox(
-              width: resolvedSize,
-              height: resolvedSize,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  if (widget.highlighted)
-                    Container(
-                      width: resolvedSize * 0.95,
-                      height: resolvedSize * 0.95,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.03),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            blurRadius: 20,
-                            spreadRadius: 2,
+            child: Transform.translate(
+              offset: Offset(0, floatOffset),
+              child: SizedBox(
+                width: resolvedSize,
+                height: resolvedSize,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    if (widget.highlighted)
+                      Container(
+                        width: resolvedSize * 1.05,
+                        height: resolvedSize * 1.05,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              Colors.white.withValues(alpha: 0.18),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.2, 1.0],
                           ),
-                        ],
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.white.withValues(alpha: 0.28),
+                              blurRadius: 24,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
                       ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.transparent,
+                        shape: BoxShape.circle,
+                        boxShadow: [dropShadow, glowShadow],
+                      ),
+                      child: imageWidget,
                     ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      shape: BoxShape.circle,
-                      boxShadow: [dropShadow, glowShadow],
-                    ),
-                    child: imageWidget,
-                  ),
-                  if (sparkleOpacity > 0.02)
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: Opacity(
-                          opacity: sparkleOpacity,
-                          child: Transform.scale(
-                            scale: sparkleScale,
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  top: resolvedSize * 0.04,
-                                  left: resolvedSize * 0.1,
-                                  child: _SparkleIcon(
-                                    size: resolvedSize * 0.13,
+                    if (sparkleOpacity > 0.02)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: Opacity(
+                            opacity: sparkleOpacity,
+                            child: Transform.scale(
+                              scale: sparkleScale,
+                              child: Stack(
+                                children: [
+                                  Positioned(
+                                    top: resolvedSize * 0.04,
+                                    left: resolvedSize * 0.1,
+                                    child: _SparkleIcon(
+                                      size: resolvedSize * 0.13,
+                                    ),
                                   ),
-                                ),
-                                Positioned(
-                                  top: resolvedSize * 0.18,
-                                  right: resolvedSize * 0.08,
-                                  child: _SparkleIcon(
-                                    size: resolvedSize * 0.12,
+                                  Positioned(
+                                    top: resolvedSize * 0.18,
+                                    right: resolvedSize * 0.08,
+                                    child: _SparkleIcon(
+                                      size: resolvedSize * 0.12,
+                                    ),
                                   ),
-                                ),
-                                Positioned(
-                                  bottom: resolvedSize * 0.1,
-                                  left: resolvedSize * 0.22,
-                                  child: _SparkleIcon(size: resolvedSize * 0.1),
-                                ),
-                              ],
+                                  Positioned(
+                                    bottom: resolvedSize * 0.1,
+                                    left: resolvedSize * 0.22,
+                                    child: _SparkleIcon(
+                                      size: resolvedSize * 0.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  if (widget.badge != null)
-                    _NodeBadge(
-                      badge: widget.badge!,
-                      size: resolvedSize,
-                      subdued: isLocked,
-                    ),
-                ],
+                    if (widget.badge != null)
+                      _NodeBadge(
+                        badge: widget.badge!,
+                        size: resolvedSize,
+                        subdued: isLocked,
+                      ),
+                  ],
+                ),
               ),
             ),
           );
