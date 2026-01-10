@@ -118,12 +118,7 @@ class LevelPopupBubble extends StatelessWidget {
               showBestStars: showBestStars,
             )
           else
-            const _ProgressHighlights(
-              bestPercentLabel: 'New',
-              bestStars: 0,
-              showBestScore: true,
-              showBestStars: false,
-            ),
+            const _NewStateBanner(),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -259,6 +254,59 @@ class _ProgressHighlights extends StatelessWidget {
         if (showBestScore && showBestStars) const SizedBox(width: 12),
         if (showBestStars) _StatBlock(value: '$bestStars★', label: 'Stars'),
       ],
+    );
+  }
+}
+
+class _NewStateBanner extends StatelessWidget {
+  const _NewStateBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: AppTheme.candyPulseGradient,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.bubble_chart, color: Colors.white, size: 18),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'New',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'No best yet',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
