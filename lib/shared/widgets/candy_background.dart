@@ -3,10 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 
 class CandyBackground extends StatelessWidget {
-  const CandyBackground({super.key, required this.child, this.gradient});
+  const CandyBackground({
+    super.key,
+    required this.child,
+    this.gradient,
+    this.tileAsset,
+    this.tileOpacity = 0.18,
+  });
 
   final Widget child;
   final Gradient? gradient;
+  final String? tileAsset;
+  final double tileOpacity;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +25,17 @@ class CandyBackground extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          if (tileAsset != null)
+            Positioned.fill(
+              child: Opacity(
+                opacity: tileOpacity.clamp(0.0, 1.0),
+                child: Image.asset(
+                  tileAsset!,
+                  repeat: ImageRepeat.repeat,
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
+            ),
           const PositionedGlowingOrb(
             alignment: Alignment(-0.9, -0.95),
             size: 140,

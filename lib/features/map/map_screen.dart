@@ -78,6 +78,8 @@ class MapScreen extends ConsumerWidget {
         ],
       ),
       body: CandyBackground(
+        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
+        tileOpacity: 0.22,
         child: SafeArea(
           child: worldAsync.when(
             data: (world) => progressAsync.when(

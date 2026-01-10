@@ -31,6 +31,7 @@ class StationNodeIcon extends StatelessWidget {
       width: resolvedSize * 0.75,
       height: resolvedSize * 0.75,
       fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     );
 
     final imageWidget = state == StationNodeState.locked
