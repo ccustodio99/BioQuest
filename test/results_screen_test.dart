@@ -13,6 +13,7 @@ import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
 import 'package:bioquest/features/content/domain/question_difficulty.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/results/results_screen.dart';
+import 'package:bioquest/shared/widgets/candy_action_button.dart';
 
 class _TestContentRepository implements ContentRepository {
   _TestContentRepository(this.world);
@@ -150,6 +151,6 @@ void main() {
     expect(find.text('Pass'), findsOneWidget);
     expect(find.text('Correct answer: Option B'), findsOneWidget);
     expect(find.text('Continue to Station Two'), findsOneWidget);
-    expect(find.byType(ElevatedButton), findsWidgets);
+    expect(find.byType(CandyActionButton), findsWidgets);
   });
 }

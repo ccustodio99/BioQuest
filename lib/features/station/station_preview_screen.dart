@@ -96,21 +96,29 @@ class _StationPreviewContent extends StatelessWidget {
           _buildStationHeader(context, station, unlocked),
           const SizedBox(height: 24),
           MicroLessonCard(microLesson: station.microLesson),
-          const SizedBox(height: 20),
-          Text(
-            '${station.questionCount} questions',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _StationStatCard(
+                  label: 'Questions',
+                  value: '${station.questionCount}',
+                  icon: Icons.science,
+                  gradient: AppTheme.worldInfoGradient,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StationStatCard(
+                  label: 'Pass',
+                  value: '${station.passPercent.toStringAsFixed(0)}%',
+                  icon: Icons.biotech,
+                  gradient: AppTheme.unlockedStationGradient,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          BioBadge(
-            label: 'Pass target',
-            icon: Icons.flag,
-            value: '${station.passPercent.toStringAsFixed(0)}%',
-            gradient: AppTheme.worldInfoGradient,
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           if (requirementMessage != null) ...[
             Container(
               width: double.infinity,
@@ -118,14 +126,16 @@ class _StationPreviewContent extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.redAccent.withOpacity(0.2),
-                    Colors.redAccent.withOpacity(0.05),
+                    Colors.redAccent.withValues(alpha: 0.24),
+                    Colors.redAccent.withValues(alpha: 0.08),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.redAccent.withOpacity(0.6)),
+                border: Border.all(
+                  color: Colors.redAccent.withValues(alpha: 0.7),
+                ),
               ),
               child: Row(
                 children: [
@@ -148,8 +158,8 @@ class _StationPreviewContent extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: CandyButton(
-              label: 'Start Quiz',
-              icon: Icons.auto_awesome,
+              label: 'Start',
+              icon: Icons.play_arrow,
               onPressed: unlocked
                   ? () {
                       final session = QuizSession.fromStation(
@@ -188,69 +198,184 @@ class _StationPreviewContent extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.35),
-            blurRadius: 24,
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 26,
             offset: const Offset(0, 12),
+          ),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(-2, -4),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -24,
+              right: -32,
+              child: Container(
+                width: 120,
+                height: 120,
                 decoration: BoxDecoration(
-                  gradient: AppTheme.worldInfoGradient,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(icon, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  station.title,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+                  gradient: AppTheme.unlockedStationGradient,
+                  shape: BoxShape.circle,
                 ),
               ),
-            ],
+            ),
+            Positioned(
+              bottom: -40,
+              left: -20,
+              child: Container(
+                width: 140,
+                height: 140,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.worldInfoGradient,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 10,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Icon(icon, color: Colors.white, size: 28),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          station.title,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    description,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      BioBadge(
+                        label: station.isCheckpoint ? 'Checkpoint' : 'Station',
+                        icon: Icons.science,
+                        gradient: AppTheme.worldInfoGradient,
+                      ),
+                      if (station.isBoss)
+                        const BioBadge(
+                          label: 'Boss',
+                          icon: Icons.local_fire_department,
+                        ),
+                      BioBadge(
+                        label: unlocked ? 'Unlocked' : 'Locked',
+                        icon: unlocked ? Icons.lock_open : Icons.lock,
+                        gradient: unlocked
+                            ? AppTheme.candyPulseGradient
+                            : AppTheme.lockedStationGradient,
+                        inverse: !unlocked,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StationStatCard extends StatelessWidget {
+  const _StationStatCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.gradient,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final Gradient gradient;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 8),
           ),
-          const SizedBox(height: 12),
-          Text(
-            description,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
           ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              BioBadge(
-                label: station.isCheckpoint ? 'Checkpoint' : 'Station',
-                icon: Icons.track_changes,
-                gradient: AppTheme.worldInfoGradient,
-              ),
-              if (station.isBoss)
-                const BioBadge(
-                  label: 'Boss',
-                  icon: Icons.local_fire_department,
+              Text(
+                value,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
                 ),
-              BioBadge(
-                label: unlocked ? 'Unlocked' : 'Locked',
-                icon: unlocked ? Icons.lock_open : Icons.lock,
-                gradient: unlocked
-                    ? AppTheme.candyPulseGradient
-                    : AppTheme.lockedStationGradient,
-                inverse: !unlocked,
+              ),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

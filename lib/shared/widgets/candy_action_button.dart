@@ -18,49 +18,67 @@ class CandyActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
+    final borderRadius = BorderRadius.circular(tokens.pillRadius);
     final decoration = BoxDecoration(
       gradient: enabled ? AppTheme.candyPulseGradient : null,
       color: enabled ? null : Colors.white12,
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: borderRadius,
       border: Border.all(color: Colors.white24),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(enabled ? 0.35 : 0.2),
-          blurRadius: enabled ? 22 : 10,
-          offset: const Offset(0, 10),
-        ),
+      boxShadow: enabled ? tokens.buttonShadows : null,
+    );
+    final highlightGradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withValues(alpha: enabled ? 0.28 : 0.16),
+        Colors.white.withValues(alpha: 0.0),
       ],
     );
 
-    return DecoratedBox(
-      decoration: decoration,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          shadowColor: Colors.transparent,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(32),
-          ),
-          foregroundColor: enabled ? Colors.white : Colors.white70,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, color: Colors.white),
-              const SizedBox(width: 8),
-            ],
-            Text(
-              label,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: borderRadius,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: borderRadius,
+        child: Ink(
+          decoration: decoration,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: borderRadius,
+                      gradient: highlightGradient,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, color: Colors.white),
+                      const SizedBox(width: 8),
+                    ],
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

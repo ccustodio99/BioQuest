@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bioquest/features/quiz/application/quiz_controller.dart';
 import 'package:bioquest/features/content/domain/questions.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
+import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
 import 'package:bioquest/features/results/results_screen.dart';
 import 'package:bioquest/features/quiz/widgets/mcq_question.dart';
 import 'package:bioquest/features/quiz/widgets/msq_question.dart';
@@ -11,6 +12,7 @@ import 'package:bioquest/features/quiz/widgets/tf_question.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_badge.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 import 'package:bioquest/shared/widgets/candy_action_button.dart';
 
@@ -55,6 +57,9 @@ class _QuizBody extends ConsumerWidget {
     final progressState = ref.watch(progressControllerProvider);
     final progress = progressState.asData?.value ?? ProgressState.empty;
     final question = quizState.currentQuestion;
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
 
     Widget questionWidget;
     if (question is McqQuestion) {
@@ -100,40 +105,54 @@ class _QuizBody extends ConsumerWidget {
       children: [
         const SizedBox(height: 6),
         Text(
-          'Question ${quizState.questionIndex + 1} of $questionCount',
+          'Question',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
+            color: Colors.white70,
+            letterSpacing: 0.4,
           ),
         ),
         const SizedBox(height: 4),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              'Pass ${session.passPercent.toStringAsFixed(0)}%',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+              'Q${quizState.questionIndex + 1}',
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                height: 0.9,
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
-              '$questionCount questions',
+              'of $questionCount',
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+              ).textTheme.titleMedium?.copyWith(color: Colors.white70),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            BioBadge(
+              label: 'Pass',
+              icon: Icons.biotech,
+              value: '${session.passPercent.toStringAsFixed(0)}%',
+              gradient: AppTheme.worldInfoGradient,
+            ),
+            BioBadge(
+              label: 'Questions',
+              icon: Icons.science,
+              value: '$questionCount',
+              gradient: AppTheme.unlockedStationGradient,
             ),
           ],
         ),
         const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: LinearProgressIndicator(
-            value: (quizState.questionIndex + 1) / questionCount,
-            minHeight: 8,
-            backgroundColor: Colors.white24,
-            color: Colors.white,
-          ),
-        ),
+        _CandyProgressBar(value: (quizState.questionIndex + 1) / questionCount),
         const SizedBox(height: 16),
         Wrap(
           spacing: 10,
@@ -185,52 +204,72 @@ class _QuizBody extends ConsumerWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(tokens.cardRadius + 2),
+              border: Border.all(color: Colors.white24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
+                  color: Colors.black.withValues(alpha: 0.25),
                   blurRadius: 25,
                   offset: const Offset(0, 12),
                 ),
               ],
             ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  top: -30,
-                  right: -20,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.unlockedStationGradient,
-                      shape: BoxShape.circle,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(tokens.cardRadius + 2),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    top: -30,
+                    right: -20,
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.unlockedStationGradient,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
-                ),
-                Positioned(
-                  bottom: -28,
-                  left: -24,
-                  child: Container(
-                    width: 140,
-                    height: 140,
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.pageGradient,
-                      shape: BoxShape.circle,
+                  Positioned(
+                    bottom: -28,
+                    left: -24,
+                    child: Container(
+                      width: 140,
+                      height: 140,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.pageGradient,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
-                ),
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: DefaultTextStyle(
-                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.2),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    child: questionWidget,
                   ),
-                ),
-              ],
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: DefaultTextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                      child: questionWidget,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -241,12 +280,13 @@ class _QuizBody extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: AppTheme.worldInfoGradient,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -269,50 +309,11 @@ class _QuizBody extends ConsumerWidget {
         ],
         if (quizState.submitted && quizState.latestResult != null) ...[
           const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: quizState.latestResult!.correct
-                    ? [
-                        Colors.greenAccent.withOpacity(0.6),
-                        Colors.greenAccent.withOpacity(0.25),
-                      ]
-                    : [
-                        Colors.redAccent.withOpacity(0.8),
-                        Colors.redAccent.withOpacity(0.35),
-                      ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+          _ResultFeedbackCard(
+            key: ValueKey(
+              'feedback-${quizState.questionIndex}-${quizState.latestResult!.correct}',
             ),
-            child: Row(
-              children: [
-                Icon(
-                  quizState.latestResult!.correct
-                      ? Icons.check_circle
-                      : Icons.cancel,
-                  color: Colors.white,
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  quizState.latestResult!.correct ? 'Correct' : 'Incorrect',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
+            result: quizState.latestResult!,
           ),
           const SizedBox(height: 8),
           Text(
@@ -380,6 +381,14 @@ class _CandyBoosterButton extends StatelessWidget {
             color: enabled ? null : Colors.white24,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: Colors.white24),
+            boxShadow: [
+              if (enabled)
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 6),
+                ),
+            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -396,6 +405,116 @@ class _CandyBoosterButton extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CandyProgressBar extends StatelessWidget {
+  const _CandyProgressBar({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = value.clamp(0.0, 1.0);
+    return Container(
+      height: 10,
+      decoration: BoxDecoration(
+        color: Colors.white24,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: FractionallySizedBox(
+        alignment: Alignment.centerLeft,
+        widthFactor: clamped,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: AppTheme.candyPulseGradient,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.white.withValues(alpha: 0.35),
+                blurRadius: 8,
+                spreadRadius: 0.5,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultFeedbackCard extends StatelessWidget {
+  const _ResultFeedbackCard({super.key, required this.result});
+
+  final QuestionResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final isCorrect = result.correct;
+    final glowColor = isCorrect ? Colors.greenAccent : Colors.redAccent;
+    final gradient = LinearGradient(
+      colors: isCorrect
+          ? [
+              Colors.greenAccent.withValues(alpha: 0.55),
+              Colors.greenAccent.withValues(alpha: 0.22),
+            ]
+          : [
+              Colors.redAccent.withValues(alpha: 0.7),
+              Colors.redAccent.withValues(alpha: 0.3),
+            ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.92, end: 1.0),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) {
+        return Transform.scale(
+          scale: value,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: gradient,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white24),
+              boxShadow: [
+                BoxShadow(
+                  color: glowColor.withValues(alpha: 0.35 * value),
+                  blurRadius: 18 * value,
+                  spreadRadius: 1.2 * value,
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: Row(
+        children: [
+          Icon(
+            isCorrect ? Icons.check_circle : Icons.cancel,
+            color: Colors.white,
+          ),
+          const SizedBox(width: 12),
+          Text(
+            isCorrect ? 'Correct' : 'Incorrect',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }

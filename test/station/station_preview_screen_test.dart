@@ -168,6 +168,7 @@ void main() {
     );
     expect(buttonInkWell.onTap, isNotNull);
     expect(find.text('Station One'), findsOneWidget);
-    expect(find.text('1 questions'), findsOneWidget);
+    expect(find.text('Questions'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 }

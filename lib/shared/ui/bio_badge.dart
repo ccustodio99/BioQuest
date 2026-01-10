@@ -33,14 +33,22 @@ class BioBadge extends StatelessWidget {
       color: Colors.white,
       fontWeight: FontWeight.w600,
     );
+    final highlightGradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withValues(alpha: 0.28),
+        Colors.white.withValues(alpha: 0.0),
+      ],
+    );
 
     return Semantics(
       label: value == null ? label : '$label $value',
       child: Container(
-        padding: padding,
         decoration: BoxDecoration(
           gradient: baseGradient,
           borderRadius: BorderRadius.circular(tokens.chipRadius),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
           boxShadow: const [
             BoxShadow(
               color: Color(0x47000000),
@@ -49,23 +57,44 @@ class BioBadge extends StatelessWidget {
             ),
           ],
         ),
-        child: DefaultTextStyle(
-          style: labelStyle ?? const TextStyle(color: Colors.white),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(tokens.chipRadius),
+          child: Stack(
             children: [
-              if (icon != null) ...[
-                Icon(icon, color: Colors.white, size: 16),
-                const SizedBox(width: 6),
-              ],
-              Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-              if (value != null) ...[
-                const SizedBox(width: 6),
-                Text(
-                  value!,
-                  style: labelStyle?.copyWith(fontWeight: FontWeight.w700),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(gradient: highlightGradient),
+                  ),
                 ),
-              ],
+              ),
+              Padding(
+                padding: padding,
+                child: DefaultTextStyle(
+                  style: labelStyle ?? const TextStyle(color: Colors.white),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, color: Colors.white, size: 16),
+                        const SizedBox(width: 6),
+                      ],
+                      Flexible(
+                        child: Text(label, overflow: TextOverflow.ellipsis),
+                      ),
+                      if (value != null) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          value!,
+                          style: labelStyle?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

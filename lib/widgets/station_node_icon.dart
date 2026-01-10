@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:bioquest/shared/theme/app_theme.dart';
-import 'package:bioquest/shared/ui/glossy_overlay.dart';
 
 enum StationNodeState { unlocked, locked, completed1, completed2, completed3 }
 
@@ -94,21 +93,12 @@ class _StationNodeIconState extends State<StationNodeIcon>
   Widget build(BuildContext context) {
     final resolvedSize = widget.size ?? _responsiveSize(context);
     final isLocked = widget.state == StationNodeState.locked;
-    final isCompleted = _isCompleted(widget.state);
-    final gradient = isLocked
-        ? AppTheme.lockedStationGradient
-        : AppTheme.candyPulseGradient;
-
-    final borderColor = widget.highlighted
-        ? Colors.white
-        : isLocked
-        ? Colors.white30
-        : Colors.white54;
     final assetPath = _nodeAssets[widget.state]!;
+    final imageSize = resolvedSize * 0.95;
     final baseImage = Image.asset(
       assetPath,
-      width: resolvedSize * 0.75,
-      height: resolvedSize * 0.75,
+      width: imageSize,
+      height: imageSize,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
       errorBuilder: (context, error, stackTrace) => Icon(
@@ -119,14 +109,14 @@ class _StationNodeIconState extends State<StationNodeIcon>
     );
 
     final imageWidget = isLocked
-        ? Opacity(
-            opacity: 0.55,
-            child: ColorFiltered(
-              colorFilter: const ColorFilter.matrix(_grayscaleMatrix),
-              child: baseImage,
-            ),
-          )
+        ? Opacity(opacity: 0.82, child: baseImage)
         : baseImage;
+
+    final dropShadow = BoxShadow(
+      color: Colors.black.withValues(alpha: widget.highlighted ? 0.28 : 0.2),
+      blurRadius: widget.highlighted ? 15 : 9,
+      offset: const Offset(0, 4),
+    );
 
     return Semantics(
       label: _stateLabel(widget.state),
@@ -135,62 +125,37 @@ class _StationNodeIconState extends State<StationNodeIcon>
         scale: widget.highlighted
             ? _pulseAnimation
             : const AlwaysStoppedAnimation(1.0),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 420),
-          curve: Curves.easeInOut,
+        child: SizedBox(
           width: resolvedSize,
           height: resolvedSize,
-          decoration: BoxDecoration(
-            gradient: gradient,
-            shape: BoxShape.circle,
-            border: Border.all(color: borderColor, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(
-                  widget.highlighted ? 0.55 : 0.35,
-                ),
-                blurRadius: widget.highlighted ? 26 : 14,
-                offset: const Offset(0, 8),
-              ),
-              if (isCompleted)
-                BoxShadow(
-                  color: Colors.amberAccent.withOpacity(0.24),
-                  blurRadius: 24,
-                  spreadRadius: 1.2,
-                ),
-              if (widget.highlighted)
-                BoxShadow(
-                  color: Colors.white.withOpacity(0.32),
-                  blurRadius: 28,
-                  spreadRadius: 2.4,
-                ),
-            ],
-          ),
           child: Stack(
+            clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              imageWidget,
-              Opacity(
-                opacity: isLocked ? 0.2 : 0.4,
-                child: const ClipOval(child: GlossyOverlay()),
-              ),
-              if (_isCompleted(widget.state))
-                Positioned(
-                  bottom: 6,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List.generate(
-                      3,
-                      (index) => Icon(
-                        index < _starsForState(widget.state)
-                            ? Icons.star
-                            : Icons.star_border,
-                        size: 12,
-                        color: Colors.amberAccent,
+              if (widget.highlighted)
+                Container(
+                  width: resolvedSize * 0.95,
+                  height: resolvedSize * 0.95,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.035),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.white.withValues(alpha: 0.28),
+                        blurRadius: 22,
+                        spreadRadius: 2,
                       ),
-                    ),
+                    ],
                   ),
                 ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  shape: BoxShape.circle,
+                  boxShadow: [dropShadow],
+                ),
+                child: imageWidget,
+              ),
               if (widget.badge != null)
                 _NodeBadge(
                   badge: widget.badge!,
@@ -212,19 +177,6 @@ class _StationNodeIconState extends State<StationNodeIcon>
     return 68;
   }
 
-  int _starsForState(StationNodeState state) {
-    switch (state) {
-      case StationNodeState.completed1:
-        return 1;
-      case StationNodeState.completed2:
-        return 2;
-      case StationNodeState.completed3:
-        return 3;
-      default:
-        return 0;
-    }
-  }
-
   String _stateLabel(StationNodeState state) {
     switch (state) {
       case StationNodeState.unlocked:
@@ -239,12 +191,6 @@ class _StationNodeIconState extends State<StationNodeIcon>
         return 'Station completed with 3 stars';
     }
   }
-}
-
-bool _isCompleted(StationNodeState state) {
-  return state == StationNodeState.completed1 ||
-      state == StationNodeState.completed2 ||
-      state == StationNodeState.completed3;
 }
 
 class _NodeBadge extends StatelessWidget {
@@ -281,7 +227,7 @@ class _NodeBadge extends StatelessWidget {
             border: Border.all(color: Colors.white70, width: 1.2),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.35),
+                color: Colors.black.withValues(alpha: 0.35),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -293,29 +239,6 @@ class _NodeBadge extends StatelessWidget {
     );
   }
 }
-
-const List<double> _grayscaleMatrix = [
-  0.33,
-  0.33,
-  0.33,
-  0,
-  0,
-  0.33,
-  0.33,
-  0.33,
-  0,
-  0,
-  0.33,
-  0.33,
-  0.33,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-];
 
 const Map<StationNodeState, String> _nodeAssets = {
   StationNodeState.unlocked: 'assets/map_nodes/station_unlocked.png',

@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
-import 'package:bioquest/features/map/widgets/level_popup_sheet.dart';
+import 'package:bioquest/features/map/widgets/locked_tooltip_bubble.dart';
+import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
@@ -13,6 +14,7 @@ import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/features/worlds/world_select_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/candy_icon_button.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
@@ -33,21 +35,7 @@ class MapScreen extends ConsumerWidget {
         leadingWidth: 64,
         leading: Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppTheme.unlockedStationGradient,
-            ),
-            child: Image.asset(
-              'assets/branding/bioquest_quizpath_icon.png',
-              width: 40,
-              height: 40,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.biotech, color: Colors.white, size: 28),
-            ),
-          ),
+          child: _brandIcon(context),
         ),
         title: Text(
           'BioQuest Map',
@@ -57,24 +45,31 @@ class MapScreen extends ConsumerWidget {
           ),
         ),
         actions: [
-          IconButton(
-            icon: _actionIcon(Icons.eco),
+          CandyIconButton(
+            icon: Icons.eco,
             tooltip: 'Select world',
+            gradient: AppTheme.unlockedStationGradient,
             onPressed: () =>
                 Navigator.of(context).pushNamed(WorldSelectScreen.routeName),
           ),
-          IconButton(
-            icon: _actionIcon(Icons.science),
+          const SizedBox(width: 8),
+          CandyIconButton(
+            icon: Icons.science,
             tooltip: 'Daily challenge',
+            gradient: AppTheme.worldInfoGradient,
+            showBadge: true,
             onPressed: () =>
                 Navigator.of(context).pushNamed(DailyChallengeScreen.routeName),
           ),
-          IconButton(
-            icon: _actionIcon(Icons.bug_report),
+          const SizedBox(width: 8),
+          CandyIconButton(
+            icon: Icons.bug_report,
             tooltip: 'Settings',
+            gradient: AppTheme.stationCardGradient,
             onPressed: () =>
                 Navigator.of(context).pushNamed(SettingsScreen.routeName),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Container(
@@ -118,15 +113,69 @@ class MapScreen extends ConsumerWidget {
     );
   }
 
-  Widget _actionIcon(IconData icon) {
+  Widget _brandIcon(BuildContext context) {
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
+    const size = 52.0;
+    final highlight = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Colors.white.withValues(alpha: 0.55),
+        Colors.white.withValues(alpha: 0.0),
+      ],
+    );
+
     return Container(
-      padding: const EdgeInsets.all(6),
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        color: Colors.white24,
+        gradient: AppTheme.unlockedStationGradient,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.7),
+          width: 2,
+        ),
+        boxShadow: [
+          ...tokens.buttonShadows,
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.28),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
-      child: Icon(icon, color: Colors.white, size: 20),
+      child: ClipOval(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: size * 0.12,
+              left: size * 0.12,
+              child: Container(
+                width: size * 0.45,
+                height: size * 0.45,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: highlight,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(6),
+              child: Image.asset(
+                'assets/branding/bioquest_quizpath_icon.png',
+                width: 40,
+                height: 40,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.biotech, color: Colors.white, size: 28),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -246,6 +295,15 @@ class _MapPath extends StatelessWidget {
                     ),
                   ),
                 ),
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () {
+                      _LockedTooltipController.dismiss();
+                      _LevelPopupController.dismiss();
+                    },
+                  ),
+                ),
                 for (final placement in placements)
                   Positioned(
                     left: placement.center.dx - nodeSize / 2,
@@ -340,7 +398,7 @@ class _NodePlacement {
   final Offset center;
 }
 
-class _StationNodeButton extends StatelessWidget {
+class _StationNodeButton extends StatefulWidget {
   const _StationNodeButton({
     required this.station,
     required this.world,
@@ -356,37 +414,49 @@ class _StationNodeButton extends StatelessWidget {
   final double size;
 
   @override
+  State<_StationNodeButton> createState() => _StationNodeButtonState();
+}
+
+class _StationNodeButtonState extends State<_StationNodeButton> {
+  final LayerLink _layerLink = LayerLink();
+
+  @override
   Widget build(BuildContext context) {
-    final unlocked = progress.isStationUnlocked(world, station);
-    final progressRecord = progress.progressFor(world.worldId, station.id);
+    final unlocked = widget.progress.isStationUnlocked(
+      widget.world,
+      widget.station,
+    );
+    final progressRecord = widget.progress.progressFor(
+      widget.world.worldId,
+      widget.station.id,
+    );
     final bestStars = progressRecord?.bestStars ?? 0;
     final bestPercent = progressRecord?.bestPercent ?? 0;
     final nodeState = _resolveNodeState(unlocked, bestStars);
-    final message = _lockedMessage(world, station);
+    final message = _lockedMessage(widget.world, widget.station);
 
     void handleTap() {
+      _LockedTooltipController.dismiss();
+      _LevelPopupController.dismiss();
       if (!unlocked) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        _LockedTooltipController.show(
+          context: context,
+          link: _layerLink,
+          message: message,
+        );
         return;
       }
-      showModalBottomSheet<void>(
+      _LevelPopupController.show(
         context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        builder: (sheetContext) {
-          return LevelPopupSheet(
-            station: station,
-            bestPercent: bestPercent,
-            bestStars: bestStars,
-            onStart: () {
-              Navigator.of(sheetContext).pop();
-              Navigator.of(context).pushNamed(
-                StationPreviewScreen.routeName,
-                arguments: station.id,
-              );
-            },
+        link: _layerLink,
+        station: widget.station,
+        bestPercent: bestPercent,
+        bestStars: bestStars,
+        nodeSize: Size.square(widget.size),
+        onStart: () {
+          Navigator.of(context).pushNamed(
+            StationPreviewScreen.routeName,
+            arguments: widget.station.id,
           );
         },
       );
@@ -394,24 +464,350 @@ class _StationNodeButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: station.title,
+      label: widget.station.title,
       child: Material(
         color: Colors.transparent,
         child: InkResponse(
           onTap: handleTap,
-          radius: size * 0.65,
+          radius: widget.size * 0.65,
           containedInkWell: true,
           highlightShape: BoxShape.circle,
-          child: StationNodeIcon(
-            state: nodeState,
-            highlighted: highlighted,
-            size: size,
-            badge: _resolveNodeBadge(station),
+          child: CompositedTransformTarget(
+            link: _layerLink,
+            child: StationNodeIcon(
+              state: nodeState,
+              highlighted: widget.highlighted,
+              size: widget.size,
+              badge: _resolveNodeBadge(widget.station),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _LockedTooltipController {
+  static OverlayEntry? _entry;
+
+  static void show({
+    required BuildContext context,
+    required LayerLink link,
+    required String message,
+  }) {
+    dismiss();
+    final overlay = Overlay.of(context, rootOverlay: true);
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => Positioned.fill(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            CompositedTransformFollower(
+              link: link,
+              showWhenUnlinked: false,
+              targetAnchor: Alignment.topCenter,
+              followerAnchor: Alignment.bottomCenter,
+              offset: const Offset(0, -8),
+              child: LockedTooltipBubble(
+                message: message,
+                onDismissed: () => _dismissIfActive(entry),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    _entry = entry;
+    overlay.insert(entry);
+  }
+
+  static void _dismissIfActive(OverlayEntry entry) {
+    if (_entry == entry) {
+      dismiss();
+    }
+  }
+
+  static void dismiss() {
+    _entry?.remove();
+    _entry = null;
+  }
+}
+
+class _LevelPopupController {
+  static OverlayEntry? _entry;
+  static const double _bubbleMinWidth = 170;
+  static const double _bubbleMaxWidth = 250;
+  static const double _bubbleBaseHeight = 170;
+  static const double _bubbleProgressHeight = 32;
+  static const double _bubbleStarsHeight = 20;
+  static const double _pointerExtent = 10;
+  static const double _verticalGap = 8;
+  static const double _sideGap = 10;
+  static const double _edgePadding = 12;
+
+  static void show({
+    required BuildContext context,
+    required LayerLink link,
+    required Station station,
+    required double bestPercent,
+    required int bestStars,
+    required Size nodeSize,
+    required VoidCallback onStart,
+  }) {
+    dismiss();
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final renderObject = context.findRenderObject();
+    final renderBox = renderObject is RenderBox ? renderObject : null;
+    final nodeCenter = renderBox?.localToGlobal(
+      renderBox.size.center(Offset.zero),
+    );
+    final placement = _resolvePlacement(
+      context: context,
+      nodeCenter: nodeCenter,
+      nodeSize: renderBox?.size ?? nodeSize,
+      bestPercent: bestPercent,
+      bestStars: bestStars,
+    );
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => Positioned.fill(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            CompositedTransformFollower(
+              link: link,
+              showWhenUnlinked: false,
+              targetAnchor: placement.targetAnchor,
+              followerAnchor: placement.followerAnchor,
+              offset: placement.offset,
+              child: LevelPopupBubble(
+                station: station,
+                bestPercent: bestPercent,
+                bestStars: bestStars,
+                pointerDirection: placement.pointerDirection,
+                pointerOffset: placement.pointerOffset,
+                minWidth: _bubbleMinWidth,
+                maxWidth: _bubbleMaxWidth,
+                onStart: () {
+                  _dismissIfActive(entry);
+                  onStart();
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    _entry = entry;
+    overlay.insert(entry);
+  }
+
+  static void _dismissIfActive(OverlayEntry entry) {
+    if (_entry == entry) {
+      dismiss();
+    }
+  }
+
+  static void dismiss() {
+    _entry?.remove();
+    _entry = null;
+  }
+
+  static _PopupPlacement _resolvePlacement({
+    required BuildContext context,
+    required Offset? nodeCenter,
+    required Size nodeSize,
+    required double bestPercent,
+    required int bestStars,
+  }) {
+    final screenSize = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    final safeRect = Rect.fromLTWH(
+      padding.left + _edgePadding,
+      padding.top + _edgePadding,
+      screenSize.width - padding.left - padding.right - _edgePadding * 2,
+      screenSize.height - padding.top - padding.bottom - _edgePadding * 2,
+    );
+    final center = nodeCenter ?? safeRect.center;
+    final nodeTop = center.dy - nodeSize.height / 2;
+    final nodeBottom = center.dy + nodeSize.height / 2;
+    final spaceAbove = nodeTop - safeRect.top;
+    final spaceBelow = safeRect.bottom - nodeBottom;
+    final spaceLeft = center.dx - safeRect.left;
+    final spaceRight = safeRect.right - center.dx;
+    final bubbleHeight = _estimatedBubbleHeight(bestPercent, bestStars);
+    final fitsAbove =
+        spaceAbove >= bubbleHeight + _pointerExtent + _verticalGap;
+    final fitsBelow =
+        spaceBelow >= bubbleHeight + _pointerExtent + _verticalGap;
+    final desiredLeft = center.dx - _bubbleMaxWidth / 2;
+    final desiredRight = center.dx + _bubbleMaxWidth / 2;
+    final overflowLeft = safeRect.left - desiredLeft;
+    final overflowRight = desiredRight - safeRect.right;
+    final maxOverflow = math.max(overflowLeft, overflowRight);
+    final largeOverflow = maxOverflow > _bubbleMaxWidth * 0.25;
+
+    if (!fitsAbove && !fitsBelow) {
+      return _sidePlacement(
+        center: center,
+        bubbleHeight: bubbleHeight,
+        safeRect: safeRect,
+        spaceLeft: spaceLeft,
+        spaceRight: spaceRight,
+      );
+    }
+
+    if (largeOverflow &&
+        (spaceLeft >= _bubbleMaxWidth + _sideGap ||
+            spaceRight >= _bubbleMaxWidth + _sideGap)) {
+      return _sidePlacement(
+        center: center,
+        bubbleHeight: bubbleHeight,
+        safeRect: safeRect,
+        spaceLeft: spaceLeft,
+        spaceRight: spaceRight,
+      );
+    }
+
+    final useAbove = fitsAbove && (!fitsBelow || spaceAbove >= spaceBelow);
+    if (useAbove) {
+      final shiftX = _horizontalShift(
+        center: center,
+        bubbleWidth: _bubbleMaxWidth,
+        safeRect: safeRect,
+      );
+      final pointerShiftX = _pointerShift(
+        shift: -shiftX,
+        extent: _bubbleMaxWidth / 2 - 16,
+      );
+      return _PopupPlacement(
+        targetAnchor: Alignment.topCenter,
+        followerAnchor: Alignment.bottomCenter,
+        offset: Offset(shiftX, -_verticalGap),
+        pointerDirection: BubblePointerDirection.down,
+        pointerOffset: Offset(pointerShiftX, -1),
+      );
+    }
+
+    final shiftX = _horizontalShift(
+      center: center,
+      bubbleWidth: _bubbleMaxWidth,
+      safeRect: safeRect,
+    );
+    final pointerShiftX = _pointerShift(
+      shift: -shiftX,
+      extent: _bubbleMaxWidth / 2 - 16,
+    );
+    return _PopupPlacement(
+      targetAnchor: Alignment.bottomCenter,
+      followerAnchor: Alignment.topCenter,
+      offset: Offset(shiftX, _verticalGap),
+      pointerDirection: BubblePointerDirection.up,
+      pointerOffset: Offset(pointerShiftX, 1),
+    );
+  }
+
+  static _PopupPlacement _sidePlacement({
+    required Offset center,
+    required double bubbleHeight,
+    required Rect safeRect,
+    required double spaceLeft,
+    required double spaceRight,
+  }) {
+    final useRight = spaceRight >= spaceLeft;
+    final baseOffset = Offset(useRight ? _sideGap : -_sideGap, 0);
+    final shiftY = _verticalShift(
+      center: center,
+      bubbleHeight: bubbleHeight,
+      safeRect: safeRect,
+    );
+    final pointerShiftY = _pointerShift(
+      shift: -shiftY,
+      extent: bubbleHeight / 2 - 16,
+    );
+    return _PopupPlacement(
+      targetAnchor: useRight ? Alignment.centerRight : Alignment.centerLeft,
+      followerAnchor: useRight ? Alignment.centerLeft : Alignment.centerRight,
+      offset: baseOffset + Offset(0, shiftY),
+      pointerDirection: useRight
+          ? BubblePointerDirection.left
+          : BubblePointerDirection.right,
+      pointerOffset: Offset(useRight ? -1 : 1, pointerShiftY),
+    );
+  }
+
+  static double _estimatedBubbleHeight(double bestPercent, int bestStars) {
+    var height = _bubbleBaseHeight;
+    if (bestPercent > 0 || bestStars > 0) {
+      height += _bubbleProgressHeight;
+    }
+    if (bestStars > 0) {
+      height += _bubbleStarsHeight;
+    }
+    return height;
+  }
+
+  static double _horizontalShift({
+    required Offset center,
+    required double bubbleWidth,
+    required Rect safeRect,
+  }) {
+    final desiredLeft = center.dx - bubbleWidth / 2;
+    final desiredRight = center.dx + bubbleWidth / 2;
+    if (desiredLeft < safeRect.left) {
+      return safeRect.left - desiredLeft;
+    }
+    if (desiredRight > safeRect.right) {
+      return safeRect.right - desiredRight;
+    }
+    return 0;
+  }
+
+  static double _verticalShift({
+    required Offset center,
+    required double bubbleHeight,
+    required Rect safeRect,
+  }) {
+    final desiredTop = center.dy - bubbleHeight / 2;
+    final desiredBottom = center.dy + bubbleHeight / 2;
+    if (desiredTop < safeRect.top) {
+      return safeRect.top - desiredTop;
+    }
+    if (desiredBottom > safeRect.bottom) {
+      return safeRect.bottom - desiredBottom;
+    }
+    return 0;
+  }
+
+  static double _pointerShift({required double shift, required double extent}) {
+    if (extent <= 0) {
+      return 0;
+    }
+    if (shift > extent) {
+      return extent;
+    }
+    if (shift < -extent) {
+      return -extent;
+    }
+    return shift;
+  }
+}
+
+class _PopupPlacement {
+  const _PopupPlacement({
+    required this.targetAnchor,
+    required this.followerAnchor,
+    required this.offset,
+    required this.pointerDirection,
+    required this.pointerOffset,
+  });
+
+  final Alignment targetAnchor;
+  final Alignment followerAnchor;
+  final Offset offset;
+  final BubblePointerDirection pointerDirection;
+  final Offset pointerOffset;
 }
 
 class _EmptyMapState extends StatelessWidget {

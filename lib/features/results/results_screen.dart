@@ -89,7 +89,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                   'Review',
                   style: Theme.of(
                     context,
-                  ).textTheme.titleMedium?.copyWith(color: Colors.white),
+                  ).textTheme.headlineSmall?.copyWith(color: Colors.white),
                 ),
                 const SizedBox(height: 8),
                 if (wrongQuestions.isEmpty)
@@ -114,12 +114,13 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           gradient: AppTheme.worldInfoGradient,
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: Colors.white24),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.25),
-                              blurRadius: 16,
-                              offset: const Offset(0, 8),
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 18,
+                              offset: const Offset(0, 10),
                             ),
                           ],
                         ),
@@ -226,79 +227,96 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final theme = Theme.of(context);
     final passed = widget.attempt.percent >= widget.attempt.passPercent;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: AppTheme.stationCardGradient,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.35),
-            blurRadius: 30,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.attempt.sessionTitle,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.96, end: 1.0),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutBack,
+      builder: (context, value, child) {
+        return Transform.scale(scale: value, child: child);
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: AppTheme.stationCardGradient,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 30,
+              offset: const Offset(0, 14),
             ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${widget.attempt.percent.toStringAsFixed(1)}%',
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(-2, -4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.attempt.sessionTitle,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${widget.attempt.percent.toStringAsFixed(1)}%',
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const Spacer(),
-              Text(
-                passed ? 'Pass' : 'Fail',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: passed ? Colors.white : Colors.white70,
+                const Spacer(),
+                Text(
+                  passed ? 'Pass' : 'Fail',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: passed ? Colors.white : Colors.white70,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            StarRow(count: widget.attempt.stars, size: 20, animate: true),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                BioBadge(
+                  label: 'Result',
+                  icon: passed ? Icons.emoji_events : Icons.refresh,
+                  value: passed ? 'Success' : 'Retry',
+                  gradient: passed
+                      ? AppTheme.unlockedStationGradient
+                      : AppTheme.lockedStationGradient,
+                ),
+                BioBadge(
+                  label: '${widget.attempt.stars} Stars',
+                  icon: Icons.star,
+                  value: '${widget.attempt.stars}/3',
+                  gradient: AppTheme.worldInfoGradient,
+                  inverse: widget.attempt.stars == 0,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${widget.attempt.correctAnswers} of ${widget.attempt.totalQuestions} correct',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: Colors.white70,
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          StarRow(count: widget.attempt.stars),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: [
-              BioBadge(
-                label: 'Result',
-                icon: passed ? Icons.emoji_events : Icons.refresh,
-                value: passed ? 'Success' : 'Retry',
-                gradient: passed
-                    ? AppTheme.unlockedStationGradient
-                    : AppTheme.lockedStationGradient,
-              ),
-              BioBadge(
-                label: '${widget.attempt.stars} Stars',
-                icon: Icons.star,
-                value: '${widget.attempt.stars}/3',
-                gradient: AppTheme.worldInfoGradient,
-                inverse: widget.attempt.stars == 0,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${widget.attempt.correctAnswers} of ${widget.attempt.totalQuestions} correct',
-            style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
