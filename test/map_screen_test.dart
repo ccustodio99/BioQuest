@@ -135,6 +135,16 @@ void main() {
     expect(find.text('Test World'), findsOneWidget);
     expect(find.text('Station Alpha'), findsOneWidget);
     expect(find.text('Unlocked'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/backgrounds/bio_pattern_tile.png',
+      ),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.bug_report), findsOneWidget);
     expect(
       find.byWidgetPredicate(

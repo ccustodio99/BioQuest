@@ -63,6 +63,7 @@ flutter:
 
   assets:
     - assets/branding/
+    - assets/backgrounds/
     - assets/content/
     - assets/map_nodes/
 
