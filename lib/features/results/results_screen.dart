@@ -75,15 +75,15 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
       body: CandyBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildScoreCard(context),
-                const SizedBox(height: 18),
+                const SizedBox(height: 14),
                 if (station != null) ...[
                   MicroLessonCard(microLesson: station.microLesson),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                 ],
                 Text(
                   'Review',
@@ -91,7 +91,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     context,
                   ).textTheme.headlineSmall?.copyWith(color: Colors.white),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 if (wrongQuestions.isEmpty)
                   Center(
                     child: Text(
@@ -149,7 +149,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                       );
                     },
                   ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 if (worldState.hasError)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -209,7 +209,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 _buildContinueButton(
                   context: context,
                   worldState: worldState,
@@ -228,15 +228,15 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final passed = widget.attempt.percent >= widget.attempt.passPercent;
 
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.96, end: 1.0),
-      duration: const Duration(milliseconds: 600),
+      tween: Tween(begin: 0.94, end: 1.0),
+      duration: const Duration(milliseconds: 520),
       curve: Curves.easeOutBack,
       builder: (context, value, child) {
         return Transform.scale(scale: value, child: child);
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: AppTheme.stationCardGradient,
           borderRadius: BorderRadius.circular(30),
@@ -285,8 +285,13 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            StarRow(count: widget.attempt.stars, size: 20, animate: true),
+            const SizedBox(height: 10),
+            StarRow(
+              count: widget.attempt.stars,
+              size: 20,
+              spacing: 6,
+              animate: true,
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

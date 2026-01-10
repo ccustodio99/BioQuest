@@ -36,7 +36,7 @@ class QuizScreen extends ConsumerWidget {
       body: CandyBackground(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: _QuizBody(session: session),
           ),
         ),
@@ -103,7 +103,7 @@ class _QuizBody extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           'Question',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -132,7 +132,7 @@ class _QuizBody extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 10,
           runSpacing: 8,
@@ -145,15 +145,15 @@ class _QuizBody extends ConsumerWidget {
             ),
             BioBadge(
               label: 'Questions',
-              icon: Icons.science,
+              icon: Icons.bubble_chart,
               value: '$questionCount',
               gradient: AppTheme.unlockedStationGradient,
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _CandyProgressBar(value: (quizState.questionIndex + 1) / questionCount),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 10,
           runSpacing: 8,
@@ -192,7 +192,7 @@ class _QuizBody extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Expanded(
           child: Container(
             decoration: BoxDecoration(
@@ -274,7 +274,7 @@ class _QuizBody extends ConsumerWidget {
           ),
         ),
         if (quizState.hintText != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -308,7 +308,7 @@ class _QuizBody extends ConsumerWidget {
           ),
         ],
         if (quizState.submitted && quizState.latestResult != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _ResultFeedbackCard(
             key: ValueKey(
               'feedback-${quizState.questionIndex}-${quizState.latestResult!.correct}',
@@ -323,7 +323,7 @@ class _QuizBody extends ConsumerWidget {
             ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         SizedBox(
           width: double.infinity,
           child: CandyActionButton(
@@ -365,7 +365,7 @@ class _CandyBoosterButton extends StatelessWidget {
   final bool enabled;
   final VoidCallback? onPressed;
 
-  static const _chipPadding = EdgeInsets.symmetric(horizontal: 18, vertical: 8);
+  static const _chipPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 7);
 
   @override
   Widget build(BuildContext context) {
@@ -419,7 +419,7 @@ class _CandyProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final clamped = value.clamp(0.0, 1.0);
     return Container(
-      height: 10,
+      height: 8,
       decoration: BoxDecoration(
         color: Colors.white24,
         borderRadius: BorderRadius.circular(999),
@@ -470,8 +470,8 @@ class _ResultFeedbackCard extends StatelessWidget {
     );
 
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.92, end: 1.0),
-      duration: const Duration(milliseconds: 420),
+      tween: Tween(begin: 0.94, end: 1.0),
+      duration: const Duration(milliseconds: 360),
       curve: Curves.easeOutBack,
       builder: (context, value, child) {
         return Transform.scale(

@@ -90,7 +90,7 @@ class LevelPopupBubble extends StatelessWidget {
               BioBadge(
                 label: 'Questions',
                 value: '${station.questionCount}',
-                icon: Icons.science,
+                icon: Icons.bubble_chart,
                 gradient: AppTheme.worldInfoGradient,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,

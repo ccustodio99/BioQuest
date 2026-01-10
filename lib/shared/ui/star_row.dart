@@ -10,7 +10,7 @@ class StarRow extends StatelessWidget {
     this.size = 18,
     this.spacing = 8,
     this.animate = false,
-    this.animationDuration = const Duration(milliseconds: 900),
+    this.animationDuration = const Duration(milliseconds: 750),
   });
 
   final int count;
@@ -65,9 +65,9 @@ class StarRow extends StatelessWidget {
 
         Widget star = buildStar(1);
         if (animate) {
-          final start = (index * 0.12).clamp(0.0, 0.6);
+          final start = (index * 0.1).clamp(0.0, 0.5);
           star = TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.7, end: 1.0),
+            tween: Tween(begin: 0.78, end: 1.0),
             duration: animationDuration,
             curve: Interval(start, 1.0, curve: Curves.easeOutBack),
             builder: (context, value, child) =>

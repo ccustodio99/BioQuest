@@ -99,7 +99,7 @@ class StationNode extends StatelessWidget {
               ),
               BioBadge(
                 label: passed ? 'Mastered' : 'Pass target',
-                icon: Icons.flag,
+                icon: Icons.biotech,
                 value: '${station.passPercent.toStringAsFixed(0)}%',
                 inverse: !passed,
                 gradient: AppTheme.worldInfoGradient,
@@ -113,7 +113,7 @@ class StationNode extends StatelessWidget {
             children: [
               BioBadge(
                 label: station.isCheckpoint ? 'Checkpoint' : 'Station',
-                icon: Icons.track_changes,
+                icon: Icons.bubble_chart,
                 gradient: AppTheme.worldInfoGradient,
               ),
               if (station.isBoss)

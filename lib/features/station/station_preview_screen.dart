@@ -89,21 +89,21 @@ class _StationPreviewContent extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildStationHeader(context, station, unlocked),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           MicroLessonCard(microLesson: station.microLesson),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: _StationStatCard(
                   label: 'Questions',
                   value: '${station.questionCount}',
-                  icon: Icons.science,
+                  icon: Icons.bubble_chart,
                   gradient: AppTheme.worldInfoGradient,
                 ),
               ),
@@ -118,7 +118,7 @@ class _StationPreviewContent extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           if (requirementMessage != null) ...[
             Container(
               width: double.infinity,
@@ -188,7 +188,7 @@ class _StationPreviewContent extends StatelessWidget {
     final gradient = unlocked
         ? AppTheme.stationCardGradient
         : AppTheme.lockedStationGradient;
-    final icon = station.isBoss ? Icons.local_fire_department : Icons.biotech;
+    final icon = station.isBoss ? Icons.bug_report : Icons.biotech;
     final lessonTitle = station.microLesson.title.trim();
     final description = lessonTitle.isEmpty || lessonTitle == 'Micro-lesson'
         ? 'Master the checkpoint questions'
@@ -290,14 +290,11 @@ class _StationPreviewContent extends StatelessWidget {
                     children: [
                       BioBadge(
                         label: station.isCheckpoint ? 'Checkpoint' : 'Station',
-                        icon: Icons.science,
+                        icon: Icons.bubble_chart,
                         gradient: AppTheme.worldInfoGradient,
                       ),
                       if (station.isBoss)
-                        const BioBadge(
-                          label: 'Boss',
-                          icon: Icons.local_fire_department,
-                        ),
+                        const BioBadge(label: 'Boss', icon: Icons.bug_report),
                       BioBadge(
                         label: unlocked ? 'Unlocked' : 'Locked',
                         icon: unlocked ? Icons.lock_open : Icons.lock,
@@ -334,7 +331,7 @@ class _StationStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(22),
@@ -350,8 +347,8 @@ class _StationStatCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.18),
               shape: BoxShape.circle,
