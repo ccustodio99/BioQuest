@@ -12,6 +12,7 @@ import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
+import 'package:bioquest/widgets/station_node_icon.dart';
 
 final World _sampleWorld = World.fromJson({
   'worldId': 'test_world',
@@ -115,7 +116,7 @@ class _FakeProgressStore implements ProgressStore {
 }
 
 void main() {
-  testWidgets('MapScreen displays the loaded world', (
+  testWidgets('MapScreen renders nodes without overflow', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -132,19 +133,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Test World'), findsOneWidget);
-    expect(find.text('Station Alpha'), findsOneWidget);
-    expect(find.text('Unlocked'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/backgrounds/bio_pattern_tile.png',
-      ),
-      findsOneWidget,
-    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(StationNodeIcon), findsOneWidget);
     expect(find.byIcon(Icons.bug_report), findsOneWidget);
     expect(
       find.byWidgetPredicate(
@@ -196,8 +186,9 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Station Beta'));
-    await tester.tap(find.text('Station Beta'));
+    final lockedNode = find.byType(StationNodeIcon).at(1);
+    await tester.ensureVisible(lockedNode);
+    await tester.tap(lockedNode);
     await tester.pump(); // allow snackbar animation
 
     expect(

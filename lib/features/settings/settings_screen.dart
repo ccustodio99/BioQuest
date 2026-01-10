@@ -102,6 +102,11 @@ class _SettingsContent extends ConsumerWidget {
                     'assets/branding/bioquest_quizpath_icon.png',
                     width: 120,
                     height: 120,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.biotech,
+                      color: Colors.white,
+                      size: 88,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(

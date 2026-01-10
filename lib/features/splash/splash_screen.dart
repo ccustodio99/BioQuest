@@ -65,6 +65,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   width: 180,
                   height: 180,
                   fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.biotech, color: Colors.white, size: 140),
                 ),
               ),
               const SizedBox(height: 16),

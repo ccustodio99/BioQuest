@@ -7,12 +7,16 @@ class CandyBackground extends StatelessWidget {
     super.key,
     required this.child,
     this.gradient,
+    this.backgroundAsset,
+    this.backgroundOpacity = 0.4,
     this.tileAsset,
     this.tileOpacity = 0.18,
   });
 
   final Widget child;
   final Gradient? gradient;
+  final String? backgroundAsset;
+  final double backgroundOpacity;
   final String? tileAsset;
   final double tileOpacity;
 
@@ -25,6 +29,19 @@ class CandyBackground extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          if (backgroundAsset != null)
+            Positioned.fill(
+              child: Opacity(
+                opacity: backgroundOpacity.clamp(0.0, 1.0),
+                child: Image.asset(
+                  backgroundAsset!,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox.shrink(),
+                ),
+              ),
+            ),
           if (tileAsset != null)
             Positioned.fill(
               child: Opacity(
@@ -33,6 +50,8 @@ class CandyBackground extends StatelessWidget {
                   tileAsset!,
                   repeat: ImageRepeat.repeat,
                   filterQuality: FilterQuality.high,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox.shrink(),
                 ),
               ),
             ),

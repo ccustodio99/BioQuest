@@ -1,11 +1,11 @@
-import 'dart:math';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
-import 'package:bioquest/features/map/widgets/station_node.dart';
+import 'package:bioquest/features/map/widgets/level_popup_sheet.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
@@ -13,8 +13,6 @@ import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/features/worlds/world_select_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
-import 'package:bioquest/shared/widgets/candy_background.dart';
-import 'package:bioquest/shared/widgets/candy_chip.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
@@ -46,6 +44,8 @@ class MapScreen extends ConsumerWidget {
               width: 40,
               height: 40,
               fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.biotech, color: Colors.white, size: 28),
             ),
           ),
         ),
@@ -77,22 +77,41 @@ class MapScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: CandyBackground(
-        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
-        tileOpacity: 0.22,
-        child: SafeArea(
-          child: worldAsync.when(
-            data: (world) => progressAsync.when(
-              data: (progress) => _MapPath(world: world, progress: progress),
+      body: Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          image: DecorationImage(
+            image: const AssetImage('assets/backgrounds/background.jpg'),
+            fit: BoxFit.cover,
+            onError: (exception, stackTrace) {},
+          ),
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withOpacity(0.45),
+                Colors.black.withOpacity(0.2),
+                Colors.white.withOpacity(0.08),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: worldAsync.when(
+              data: (world) => progressAsync.when(
+                data: (progress) => _MapPath(world: world, progress: progress),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+                error: (error, _) => _MapError(ref: ref, error: error),
+              ),
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Colors.white),
               ),
               error: (error, _) => _MapError(ref: ref, error: error),
             ),
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
-            error: (error, _) => _MapError(ref: ref, error: error),
           ),
         ),
       ),
@@ -184,204 +203,66 @@ class _MapPath extends StatelessWidget {
   final World world;
   final ProgressState progress;
 
-  static const double _startTop = 80;
-  static const double _bottomPadding = 260;
+  static const double _topPadding = 140;
+  static const double _bottomPadding = 220;
 
   @override
   Widget build(BuildContext context) {
+    if (world.stations.isEmpty) {
+      return const _EmptyMapState();
+    }
+
     final currentIndex = _currentStationIndex();
-    final spacing = _responsiveSpacing(
-      MediaQuery.of(context).size.height,
-      world.stations.length,
-    );
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: _buildWorldHeader(context),
-          ),
-          const SizedBox(height: 28),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth;
-                final placements = _buildNodePlacements(
-                  count: world.stations.length,
-                  width: width,
-                  startTop: _startTop,
-                  spacing: spacing,
-                );
-                final stackHeight = max(
-                  420,
-                  _startTop +
-                      max(0, world.stations.length - 1) * spacing +
-                      _bottomPadding,
-                ).toDouble();
-                final pathPoints = _buildPathPoints(placements, spacing);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stationCount = world.stations.length;
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final baseSpacing = _baseSpacing(height, stationCount);
+        final contentHeight = _contentHeight(height, stationCount, baseSpacing);
+        final placements = _buildNodePlacements(
+          count: stationCount,
+          width: width,
+          spacing: baseSpacing,
+        );
+        final pathPoints = placements
+            .map((placement) => placement.center)
+            .toList(growable: false);
+        final nodeSize = _nodeSize(width);
 
-                return SizedBox(
-                  height: stackHeight,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: MapPathPainter(
-                            points: pathPoints,
-                            gradient: AppTheme.candyPulseGradient,
-                            thickness: 28,
-                          ),
-                        ),
-                      ),
-                      for (final placement in placements)
-                        ..._buildStationLayers(
-                          context,
-                          placement,
-                          width,
-                          highlighted: placement.index == currentIndex,
-                        ),
-                    ],
+        return SingleChildScrollView(
+          child: SizedBox(
+            height: contentHeight,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: MapPathPainter(
+                      points: pathPoints,
+                      gradient: AppTheme.candyPulseGradient,
+                      thickness: _pathThickness(width),
+                    ),
                   ),
-                );
-              },
+                ),
+                for (final placement in placements)
+                  Positioned(
+                    left: placement.center.dx - nodeSize / 2,
+                    top: placement.center.dy - nodeSize / 2,
+                    child: _StationNodeButton(
+                      station: world.stations[placement.index],
+                      world: world,
+                      progress: progress,
+                      highlighted: placement.index == currentIndex,
+                      size: nodeSize,
+                    ),
+                  ),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWorldHeader(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final boosters = progress.boosters;
-    final completedStations = world.stations.where((station) {
-      final best =
-          progress.progressFor(world.worldId, station.id)?.bestPercent ?? 0;
-      return best >= station.passPercent;
-    }).length;
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppTheme.unlockedStationGradient,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.35),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            world.title,
-            style: textTheme.headlineSmall?.copyWith(color: Colors.white),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            world.subtitle,
-            style: textTheme.bodyMedium?.copyWith(color: Colors.white70),
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            children: [
-              _InfoPill(
-                icon: Icons.map,
-                label: 'Stations',
-                value: '$completedStations/${world.stations.length}',
-              ),
-              _InfoPill(
-                icon: Icons.lightbulb,
-                label: 'Hints',
-                value: '${boosters.hints}',
-              ),
-              _InfoPill(
-                icon: Icons.filter_2,
-                label: '50/50',
-                value: '${boosters.fiftyFifty}',
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Iterable<Widget> _buildStationLayers(
-    BuildContext context,
-    _NodePlacement placement,
-    double width, {
-    required bool highlighted,
-  }) sync* {
-    final station = world.stations[placement.index];
-    final unlocked = progress.isStationUnlocked(world, station);
-    final progressRecord = progress.progressFor(world.worldId, station.id);
-    final bestStars = progressRecord?.bestStars ?? 0;
-    final bestPercent = progressRecord?.bestPercent ?? 0;
-    final nodeState = _resolveNodeState(unlocked, bestStars);
-    final message = _lockedMessage(world, station);
-
-    final double iconSize = width < 420
-        ? 52
-        : width < 600
-        ? 60
-        : 68;
-    final double iconTop = placement.center.dy - iconSize / 2;
-    final double iconLeft = placement.center.dx - iconSize / 2;
-    final double cardTop = placement.center.dy + iconSize / 2 + 12;
-    final double cardWidth = min(320, width * 0.6);
-    const double cardSpacing = 12;
-    double cardLeft;
-    if (placement.alignLeft) {
-      cardLeft = iconLeft + iconSize + cardSpacing;
-      cardLeft = min(cardLeft, width - cardWidth - 16);
-    } else {
-      cardLeft = iconLeft - cardWidth - cardSpacing;
-      cardLeft = max(cardLeft, 16);
-    }
-
-    void handleTap() {
-      if (!unlocked) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
-        return;
-      }
-      Navigator.of(
-        context,
-      ).pushNamed(StationPreviewScreen.routeName, arguments: station.id);
-    }
-
-    yield Positioned(
-      top: iconTop,
-      left: iconLeft,
-      child: StationNodeIcon(
-        state: nodeState,
-        highlighted: highlighted,
-        size: iconSize,
-      ),
-    );
-    yield Positioned(
-      top: cardTop,
-      left: cardLeft,
-      child: StationNode(
-        station: station,
-        unlocked: unlocked,
-        onTap: handleTap,
-        bestPercent: bestPercent,
-        highlighted: highlighted,
-        cardWidth: cardWidth,
-      ),
+        );
+      },
     );
   }
 
@@ -398,99 +279,207 @@ class _MapPath extends StatelessWidget {
     return world.stations.isEmpty ? -1 : world.stations.length - 1;
   }
 
-  StationNodeState _resolveNodeState(bool unlocked, int bestStars) {
-    if (!unlocked) {
-      return StationNodeState.locked;
-    }
-    if (bestStars <= 0) {
-      return StationNodeState.unlocked;
-    }
-    if (bestStars == 1) {
-      return StationNodeState.completed1;
-    }
-    if (bestStars == 2) {
-      return StationNodeState.completed2;
-    }
-    return StationNodeState.completed3;
+  double _baseSpacing(double height, int stationCount) {
+    final baseSpacing = height / (stationCount + 1);
+    return baseSpacing.clamp(110.0, 175.0);
   }
 
-  String _lockedMessage(World world, Station station) {
-    final index = world.stations.indexWhere((entry) => entry.id == station.id);
-    if (index <= 0) {
-      return 'This station is locked for now.';
-    }
-    final previous = world.stations[index - 1];
-    return 'Pass ${previous.title} (>= ${previous.passPercent.toStringAsFixed(0)}%) to unlock ${station.title}.';
+  double _contentHeight(double height, int stationCount, double spacing) {
+    final pathHeight =
+        _topPadding + math.max(0, stationCount - 1) * spacing + _bottomPadding;
+    return math.max(height, pathHeight);
   }
 
-  double _responsiveSpacing(double screenHeight, int stationCount) {
-    final baseSpacing = screenHeight / (max(1, stationCount) + 1);
-    return baseSpacing.clamp(110.0, 240.0);
+  double _nodeSize(double width) {
+    if (width < 360) {
+      return 72;
+    }
+    if (width < 420) {
+      return 76;
+    }
+    if (width < 600) {
+      return 82;
+    }
+    return 88;
+  }
+
+  double _pathThickness(double width) {
+    if (width < 360) {
+      return 18;
+    }
+    if (width < 420) {
+      return 20;
+    }
+    if (width < 600) {
+      return 24;
+    }
+    return 28;
   }
 
   List<_NodePlacement> _buildNodePlacements({
     required int count,
     required double width,
-    required double startTop,
     required double spacing,
   }) {
-    final leftX = width * 0.22;
-    final rightX = width * 0.75;
+    final leftX = width * 0.25;
+    final rightX = width * 0.72;
+    final wobble = width * 0.03;
     return List.generate(count, (index) {
-      final isLeft = index.isEven;
-      final dx = isLeft ? leftX : rightX;
-      final dy = startTop + index * spacing;
-      return _NodePlacement(
-        index: index,
-        center: Offset(dx, dy),
-        alignLeft: isLeft,
-      );
+      final baseX = index.isEven ? leftX : rightX;
+      final dx = baseX + math.sin(index * 1.15) * wobble;
+      final dy = _topPadding + index * spacing;
+      return _NodePlacement(index: index, center: Offset(dx, dy));
     });
-  }
-
-  List<Offset> _buildPathPoints(
-    List<_NodePlacement> placements,
-    double spacing,
-  ) {
-    if (placements.isEmpty) {
-      return const [];
-    }
-    final first = placements.first.center;
-    final last = placements.last.center;
-    return [
-      Offset(first.dx, max(0.0, first.dy - spacing * 0.6)),
-      ...placements.map((placement) => placement.center),
-      Offset(last.dx, last.dy + spacing * 0.6),
-    ];
   }
 }
 
 class _NodePlacement {
-  const _NodePlacement({
-    required this.index,
-    required this.center,
-    required this.alignLeft,
-  });
+  const _NodePlacement({required this.index, required this.center});
 
   final int index;
   final Offset center;
-  final bool alignLeft;
 }
 
-class _InfoPill extends StatelessWidget {
-  const _InfoPill({this.icon, required this.label, required this.value});
+class _StationNodeButton extends StatelessWidget {
+  const _StationNodeButton({
+    required this.station,
+    required this.world,
+    required this.progress,
+    required this.highlighted,
+    required this.size,
+  });
 
-  final IconData? icon;
-  final String label;
-  final String value;
+  final Station station;
+  final World world;
+  final ProgressState progress;
+  final bool highlighted;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return CandyChip(
-      icon: icon,
-      label: label,
-      value: value,
-      gradient: AppTheme.worldInfoGradient,
+    final unlocked = progress.isStationUnlocked(world, station);
+    final progressRecord = progress.progressFor(world.worldId, station.id);
+    final bestStars = progressRecord?.bestStars ?? 0;
+    final bestPercent = progressRecord?.bestPercent ?? 0;
+    final nodeState = _resolveNodeState(unlocked, bestStars);
+    final message = _lockedMessage(world, station);
+
+    void handleTap() {
+      if (!unlocked) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+        return;
+      }
+      showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: Colors.transparent,
+        isScrollControlled: true,
+        builder: (sheetContext) {
+          return LevelPopupSheet(
+            station: station,
+            bestPercent: bestPercent,
+            bestStars: bestStars,
+            onStart: () {
+              Navigator.of(sheetContext).pop();
+              Navigator.of(context).pushNamed(
+                StationPreviewScreen.routeName,
+                arguments: station.id,
+              );
+            },
+          );
+        },
+      );
+    }
+
+    return Semantics(
+      button: true,
+      label: station.title,
+      child: Material(
+        color: Colors.transparent,
+        child: InkResponse(
+          onTap: handleTap,
+          radius: size * 0.65,
+          containedInkWell: true,
+          highlightShape: BoxShape.circle,
+          child: StationNodeIcon(
+            state: nodeState,
+            highlighted: highlighted,
+            size: size,
+            badge: _resolveNodeBadge(station),
+          ),
+        ),
+      ),
     );
   }
+}
+
+class _EmptyMapState extends StatelessWidget {
+  const _EmptyMapState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.map_outlined, size: 48, color: Colors.white70),
+            const SizedBox(height: 12),
+            Text(
+              'No stations available yet.',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.white),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Check back soon for the next biology trail.',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+StationNodeState _resolveNodeState(bool unlocked, int bestStars) {
+  if (!unlocked) {
+    return StationNodeState.locked;
+  }
+  if (bestStars <= 0) {
+    return StationNodeState.unlocked;
+  }
+  if (bestStars == 1) {
+    return StationNodeState.completed1;
+  }
+  if (bestStars == 2) {
+    return StationNodeState.completed2;
+  }
+  return StationNodeState.completed3;
+}
+
+StationNodeBadge? _resolveNodeBadge(Station station) {
+  if (station.isBoss) {
+    return StationNodeBadge.boss;
+  }
+  if (station.isCheckpoint) {
+    return StationNodeBadge.checkpoint;
+  }
+  return null;
+}
+
+String _lockedMessage(World world, Station station) {
+  final index = world.stations.indexWhere((entry) => entry.id == station.id);
+  if (index <= 0) {
+    return 'This station is locked for now.';
+  }
+  final previous = world.stations[index - 1];
+  return 'Pass ${previous.title} (>= ${previous.passPercent.toStringAsFixed(0)}%) to unlock ${station.title}.';
 }
