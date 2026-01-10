@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
-import 'package:bioquest/shared/ui/candy_button.dart';
+import 'package:bioquest/shared/ui/candy_pill_button.dart';
 
 enum BubblePointerDirection { down, up, left, right }
 
-class LevelPopupBubble extends StatelessWidget {
+class LevelPopupBubble extends StatefulWidget {
   const LevelPopupBubble({
     super.key,
     required this.station,
@@ -18,8 +19,8 @@ class LevelPopupBubble extends StatelessWidget {
     this.showPointer = true,
     this.pointerDirection = BubblePointerDirection.down,
     this.pointerOffset = Offset.zero,
-    this.minWidth = 170,
-    this.maxWidth = 250,
+    this.minWidth = 160,
+    this.maxWidth = 230,
   });
 
   final Station station;
@@ -34,54 +35,74 @@ class LevelPopupBubble extends StatelessWidget {
   final double maxWidth;
 
   @override
+  State<LevelPopupBubble> createState() => _LevelPopupBubbleState();
+}
+
+class _LevelPopupBubbleState extends State<LevelPopupBubble>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _opacity;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+    );
+    _opacity = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _scale = Tween<double>(
+      begin: 0.95,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = theme.extension<BioCandyTokens>() ?? AppTheme.bioCandyTokens;
-    final passPercent = station.passPercent.toStringAsFixed(0);
-    final bestPercentLabel = bestPercent.toStringAsFixed(0);
-    final showBestScore = bestPercent > 0;
-    final showBestStars = bestStars > 0;
+    final passPercent = widget.station.passPercent.toStringAsFixed(0);
+    final bestPercentLabel = widget.bestPercent.toStringAsFixed(0);
+    final showBestScore = widget.bestPercent > 0;
+    final showBestStars = widget.bestStars > 0;
     final hasProgress = showBestScore || showBestStars;
-    final headerLabel = station.isBoss
+    final headerLabel = widget.station.isBoss
         ? 'Boss'
-        : station.isCheckpoint
+        : widget.station.isCheckpoint
         ? 'Checkpoint'
         : 'Station';
-    final surfaceColor = AppTheme.stationCardGradient.colors.first;
+    final surfaceColor = _gradientBaseColor(
+      tokens.panelGradient,
+      theme.colorScheme.surface,
+    );
 
-    Widget card = Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      decoration: BoxDecoration(
-        gradient: AppTheme.stationCardGradient,
-        borderRadius: BorderRadius.circular(tokens.cardRadius + 4),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.32),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.white.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(-2, -4),
-          ),
-        ],
-      ),
+    Widget card = BioCandyPanel(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      radius: tokens.panelRadius,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _HeaderChip(label: headerLabel),
           const SizedBox(height: 6),
           Text(
-            station.title,
+            widget.station.title,
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium?.copyWith(
               color: Colors.white,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 6,
@@ -89,54 +110,48 @@ class LevelPopupBubble extends StatelessWidget {
             children: [
               BioBadge(
                 label: 'Questions',
-                value: '${station.questionCount}',
+                value: '${widget.station.questionCount}',
                 icon: Icons.bubble_chart,
                 gradient: AppTheme.worldInfoGradient,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               ),
               BioBadge(
                 label: 'Pass',
                 value: '$passPercent%',
                 icon: Icons.biotech,
                 gradient: AppTheme.unlockedStationGradient,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           if (hasProgress)
             _ProgressHighlights(
               bestPercentLabel: bestPercentLabel,
-              bestStars: bestStars,
+              bestStars: widget.bestStars,
               showBestScore: showBestScore,
               showBestStars: showBestStars,
             )
           else
             const _NewStateBanner(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            child: CandyButton(
+            child: CandyPillButton(
               label: 'Start',
               icon: Icons.play_arrow,
-              onPressed: onStart,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-              gradient: AppTheme.candyPulseGradient,
+              onPressed: widget.onStart,
+              minHeight: 46,
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
             ),
           ),
-          if (onDetails != null) ...[
+          if (widget.onDetails != null) ...[
             const SizedBox(height: 6),
             GestureDetector(
-              onTap: onDetails,
+              onTap: widget.onDetails,
               child: Text(
                 'Details',
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: Colors.white70,
                   fontWeight: FontWeight.w600,
                 ),
@@ -148,19 +163,26 @@ class LevelPopupBubble extends StatelessWidget {
     );
 
     card = ConstrainedBox(
-      constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
+      constraints: BoxConstraints(
+        minWidth: widget.minWidth,
+        maxWidth: widget.maxWidth,
+      ),
       child: card,
     );
 
-    if (!showPointer) {
-      return card;
+    Widget bubble = card;
+    if (widget.showPointer) {
+      bubble = _PointerLayout(
+        direction: widget.pointerDirection,
+        pointerOffset: widget.pointerOffset,
+        pointerColor: surfaceColor,
+        child: card,
+      );
     }
 
-    return _PointerLayout(
-      direction: pointerDirection,
-      pointerOffset: pointerOffset,
-      pointerColor: surfaceColor,
-      child: card,
+    return FadeTransition(
+      opacity: _opacity,
+      child: ScaleTransition(scale: _scale, child: bubble),
     );
   }
 }
@@ -203,6 +225,19 @@ class _PointerLayout extends StatelessWidget {
         return Row(mainAxisSize: MainAxisSize.min, children: [child, pointer]);
     }
   }
+}
+
+Color _gradientBaseColor(Gradient gradient, Color fallback) {
+  if (gradient is LinearGradient && gradient.colors.isNotEmpty) {
+    return gradient.colors.first;
+  }
+  if (gradient is RadialGradient && gradient.colors.isNotEmpty) {
+    return gradient.colors.first;
+  }
+  if (gradient is SweepGradient && gradient.colors.isNotEmpty) {
+    return gradient.colors.first;
+  }
+  return fallback;
 }
 
 class _HeaderChip extends StatelessWidget {
@@ -252,7 +287,7 @@ class _ProgressHighlights extends StatelessWidget {
         if (showBestScore)
           _StatBlock(value: '$bestPercentLabel%', label: 'Best'),
         if (showBestScore && showBestStars) const SizedBox(width: 12),
-        if (showBestStars) _StatBlock(value: '$bestStars★', label: 'Stars'),
+        if (showBestStars) _StatBlock(value: '$bestStars/3', label: 'Stars'),
       ],
     );
   }
@@ -264,19 +299,14 @@ class _NewStateBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = theme.extension<BioCandyTokens>() ?? AppTheme.bioCandyTokens;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        gradient: AppTheme.candyPulseGradient,
-        borderRadius: BorderRadius.circular(18),
+        gradient: tokens.primaryCtaGradient,
+        borderRadius: BorderRadius.circular(tokens.chipRadius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        boxShadow: [tokens.softShadow],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -298,7 +328,7 @@ class _NewStateBanner extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'No best yet',
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: Colors.white70,
                   fontWeight: FontWeight.w600,
                 ),
@@ -324,7 +354,7 @@ class _StatBlock extends StatelessWidget {
       children: [
         Text(
           value,
-          style: theme.textTheme.headlineSmall?.copyWith(
+          style: theme.textTheme.titleMedium?.copyWith(
             color: Colors.white,
             fontWeight: FontWeight.w700,
             height: 1,

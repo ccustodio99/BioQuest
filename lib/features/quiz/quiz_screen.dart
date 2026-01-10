@@ -13,8 +13,9 @@ import 'package:bioquest/features/progress/application/progress_controller.dart'
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
+import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
-import 'package:bioquest/shared/widgets/candy_action_button.dart';
 
 class QuizScreen extends ConsumerWidget {
   const QuizScreen({super.key, required this.session});
@@ -57,9 +58,6 @@ class _QuizBody extends ConsumerWidget {
     final progressState = ref.watch(progressControllerProvider);
     final progress = progressState.asData?.value ?? ProgressState.empty;
     final question = quizState.currentQuestion;
-    final tokens =
-        Theme.of(context).extension<BioCandyTokens>() ??
-        AppTheme.bioCandyTokens;
 
     Widget questionWidget;
     if (question is McqQuestion) {
@@ -92,7 +90,6 @@ class _QuizBody extends ConsumerWidget {
       );
     }
 
-    final hasHint = progress.boosters.hints > 0;
     final hasFiftyFifty = progress.boosters.fiftyFifty > 0;
     final canUseFiftyFifty =
         question is McqQuestion &&
@@ -103,14 +100,6 @@ class _QuizBody extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 4),
-        Text(
-          'Question',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: Colors.white70,
-            letterSpacing: 0.4,
-          ),
-        ),
         const SizedBox(height: 4),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -133,163 +122,54 @@ class _QuizBody extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          children: [
-            BioBadge(
-              label: 'Pass',
-              icon: Icons.biotech,
-              value: '${session.passPercent.toStringAsFixed(0)}%',
-              gradient: AppTheme.worldInfoGradient,
-            ),
-            BioBadge(
-              label: 'Questions',
-              icon: Icons.bubble_chart,
-              value: '$questionCount',
-              gradient: AppTheme.unlockedStationGradient,
-            ),
-          ],
+        _CandyProgressBar(value: (quizState.questionIndex + 1) / questionCount),
+        const SizedBox(height: 10),
+        _QuizMetaRow(
+          passPercent: session.passPercent,
+          questionCount: questionCount,
         ),
         const SizedBox(height: 10),
-        _CandyProgressBar(value: (quizState.questionIndex + 1) / questionCount),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          children: [
-            _CandyBoosterButton(
-              icon: Icons.lightbulb_outline,
-              label: 'Hint',
-              count: progress.boosters.hints,
-              enabled: !quizState.hintUsed && hasHint,
-              onPressed: quizState.hintUsed || !hasHint
-                  ? null
-                  : () async {
-                      final spent = await ref
-                          .read(progressControllerProvider.notifier)
-                          .spendBooster(BoosterType.hint);
-                      if (spent) {
-                        controller.useHint();
-                      }
-                    },
-            ),
-            _CandyBoosterButton(
-              icon: Icons.filter_2,
-              label: '50/50',
-              count: progress.boosters.fiftyFifty,
-              enabled: canUseFiftyFifty,
-              onPressed: canUseFiftyFifty
-                  ? () async {
-                      final spent = await ref
-                          .read(progressControllerProvider.notifier)
-                          .spendBooster(BoosterType.fiftyFifty);
-                      if (spent) {
-                        controller.useFiftyFifty();
-                      }
-                    }
-                  : null,
-            ),
-          ],
+        _BoostersRow(
+          hintCount: progress.boosters.hints,
+          fiftyFiftyCount: progress.boosters.fiftyFifty,
+          hintUsed: quizState.hintUsed,
+          canUseFiftyFifty: canUseFiftyFifty,
+          onHint: () async {
+            final spent = await ref
+                .read(progressControllerProvider.notifier)
+                .spendBooster(BoosterType.hint);
+            if (spent) {
+              controller.useHint();
+            }
+          },
+          onFiftyFifty: () async {
+            final spent = await ref
+                .read(progressControllerProvider.notifier)
+                .spendBooster(BoosterType.fiftyFifty);
+            if (spent) {
+              controller.useFiftyFifty();
+            }
+          },
         ),
         const SizedBox(height: 14),
         Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Theme.of(context).colorScheme.surfaceContainerHighest,
-                  Theme.of(context).colorScheme.surfaceContainer,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(tokens.cardRadius + 2),
-              border: Border.all(color: Colors.white24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 25,
-                  offset: const Offset(0, 12),
+          child: BioCandyPanel(
+            padding: EdgeInsets.zero,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(tokens.cardRadius + 2),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    top: -30,
-                    right: -20,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.unlockedStationGradient,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: -28,
-                    left: -24,
-                    child: Container(
-                      width: 140,
-                      height: 140,
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.pageGradient,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.2),
-                              Colors.white.withValues(alpha: 0.0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: DefaultTextStyle(
-                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                      child: questionWidget,
-                    ),
-                  ),
-                ],
+                child: questionWidget,
               ),
             ),
           ),
         ),
         if (quizState.hintText != null) ...[
           const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
+          BioCandyPanel(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: AppTheme.worldInfoGradient,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -316,17 +196,20 @@ class _QuizBody extends ConsumerWidget {
             result: quizState.latestResult!,
           ),
           const SizedBox(height: 8),
-          Text(
-            quizState.latestResult!.explanation,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+          BioCandyPanel(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              quizState.latestResult!.explanation,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ),
           ),
         ],
         const SizedBox(height: 14),
         SizedBox(
           width: double.infinity,
-          child: CandyActionButton(
+          child: CandyPillButton(
             label: quizState.submitted
                 ? (quizState.isLastQuestion ? 'Finish' : 'Next Question')
                 : 'Submit',
@@ -365,46 +248,145 @@ class _CandyBoosterButton extends StatelessWidget {
   final bool enabled;
   final VoidCallback? onPressed;
 
-  static const _chipPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 7);
+  static const _chipPadding = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
 
   @override
   Widget build(BuildContext context) {
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
     return Opacity(
       opacity: enabled ? 1 : 0.6,
       child: InkWell(
         onTap: enabled ? onPressed : null,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
           padding: _chipPadding,
           decoration: BoxDecoration(
             gradient: enabled ? AppTheme.worldInfoGradient : null,
             color: enabled ? null : Colors.white24,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white24),
-            boxShadow: [
-              if (enabled)
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 10,
-                  offset: const Offset(0, 6),
-                ),
-            ],
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: enabled ? 0.4 : 0.2),
+              width: enabled ? 1.4 : 1.0,
+            ),
+            boxShadow: enabled ? [tokens.softShadow] : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: 18, color: Colors.white),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Text(
-                '$label ($count)',
+                '$label $count',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BoostersRow extends StatelessWidget {
+  const _BoostersRow({
+    required this.hintCount,
+    required this.fiftyFiftyCount,
+    required this.hintUsed,
+    required this.canUseFiftyFifty,
+    required this.onHint,
+    required this.onFiftyFifty,
+  });
+
+  final int hintCount;
+  final int fiftyFiftyCount;
+  final bool hintUsed;
+  final bool canUseFiftyFifty;
+  final VoidCallback onHint;
+  final VoidCallback onFiftyFifty;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BioCandyPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Text(
+            'Boosters',
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _CandyBoosterButton(
+                    icon: Icons.lightbulb_outline,
+                    label: 'Hint',
+                    count: hintCount,
+                    enabled: !hintUsed && hintCount > 0,
+                    onPressed: hintUsed || hintCount == 0 ? null : onHint,
+                  ),
+                  const SizedBox(width: 8),
+                  _CandyBoosterButton(
+                    icon: Icons.filter_2,
+                    label: '50/50',
+                    count: fiftyFiftyCount,
+                    enabled: canUseFiftyFifty,
+                    onPressed: canUseFiftyFifty ? onFiftyFifty : null,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuizMetaRow extends StatelessWidget {
+  const _QuizMetaRow({required this.passPercent, required this.questionCount});
+
+  final double passPercent;
+  final int questionCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return BioCandyPanel(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: BioBadge(
+              label: 'Pass',
+              icon: Icons.biotech,
+              value: '${passPercent.toStringAsFixed(0)}%',
+              gradient: AppTheme.worldInfoGradient,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: BioBadge(
+              label: 'Questions',
+              icon: Icons.bubble_chart,
+              value: '$questionCount',
+              gradient: AppTheme.unlockedStationGradient,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            ),
+          ),
+        ],
       ),
     );
   }

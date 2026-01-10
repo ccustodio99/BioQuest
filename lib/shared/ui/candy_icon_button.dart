@@ -29,7 +29,7 @@ class CandyIconButton extends StatelessWidget {
     final tokens =
         Theme.of(context).extension<BioCandyTokens>() ??
         AppTheme.bioCandyTokens;
-    final resolvedGradient = gradient ?? AppTheme.candyPulseGradient;
+    final resolvedGradient = gradient ?? tokens.primaryCtaGradient;
     final effectiveIconSize = iconSize ?? size * 0.46;
     final highlight = LinearGradient(
       begin: Alignment.topLeft,
@@ -50,14 +50,7 @@ class CandyIconButton extends StatelessWidget {
           color: Colors.white.withValues(alpha: 0.65),
           width: 2,
         ),
-        boxShadow: [
-          ...tokens.buttonShadows,
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: [tokens.softShadow, tokens.glowShadow],
       ),
       child: ClipOval(
         child: Stack(

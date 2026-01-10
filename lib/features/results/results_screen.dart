@@ -14,6 +14,7 @@ import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
 import 'package:bioquest/shared/ui/star_row.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
@@ -109,40 +110,41 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     itemCount: wrongQuestions.length,
                     itemBuilder: (context, index) {
                       final result = wrongQuestions[index];
-                      return Container(
+                      return BioCandyPanel(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.worldInfoGradient,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.white24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 18,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              result.prompt,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(color: Colors.white),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Correct answer: ${result.correctAnswer}',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: Colors.white70),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              result.explanation,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: Colors.white60),
+                            _ReviewCardScrim(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    result.prompt,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(color: Colors.white),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Correct answer: ${result.correctAnswer}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(color: Colors.white70),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    result.explanation,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(color: Colors.white60),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -157,7 +159,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                       'Unable to determine next station: ${worldState.error}.',
                       style: Theme.of(
                         context,
-                      ).textTheme.bodySmall?.copyWith(color: Colors.redAccent),
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.redAccent),
                     ),
                   ),
                 Row(
@@ -226,6 +228,11 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   Widget _buildScoreCard(BuildContext context) {
     final theme = Theme.of(context);
     final passed = widget.attempt.percent >= widget.attempt.passPercent;
+    final badgeGradient = passed
+        ? AppTheme.unlockedStationGradient
+        : const LinearGradient(colors: [Color(0xFFFF9A8A), Color(0xFFFF6B6B)]);
+    final badgeLabel = passed ? 'PASS' : 'FAIL';
+    final badgeIcon = passed ? Icons.verified : Icons.close;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.94, end: 1.0),
@@ -275,23 +282,16 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  passed ? 'Pass' : 'Fail',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: passed ? Colors.white : Colors.white70,
-                    fontWeight: FontWeight.w700,
-                  ),
+                const SizedBox(width: 12),
+                _PassFailBadge(
+                  label: badgeLabel,
+                  icon: badgeIcon,
+                  gradient: badgeGradient,
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            StarRow(
-              count: widget.attempt.stars,
-              size: 20,
-              spacing: 6,
-              animate: true,
-            ),
+            _StarCelebrationRow(stars: widget.attempt.stars, animate: true),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -369,6 +369,162 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _ReviewCardScrim extends StatelessWidget {
+  const _ReviewCardScrim({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _PassFailBadge extends StatelessWidget {
+  const _PassFailBadge({
+    required this.label,
+    required this.icon,
+    required this.gradient,
+  });
+
+  final String label;
+  final IconData icon;
+  final Gradient gradient;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: Colors.white),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StarCelebrationRow extends StatefulWidget {
+  const _StarCelebrationRow({required this.stars, required this.animate});
+
+  final int stars;
+  final bool animate;
+
+  @override
+  State<_StarCelebrationRow> createState() => _StarCelebrationRowState();
+}
+
+class _StarCelebrationRowState extends State<_StarCelebrationRow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+  late final Animation<double> _sparkleOpacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
+    _scale = Tween<double>(
+      begin: 0.92,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _sparkleOpacity = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    if (widget.animate && widget.stars > 0) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _StarCelebrationRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.animate && widget.stars > 0 && oldWidget.stars != widget.stars) {
+      _controller
+        ..stop()
+        ..value = 0.0
+        ..forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Stack(
+          alignment: Alignment.centerLeft,
+          children: [
+            Transform.scale(
+              scale: _scale.value,
+              child: StarRow(
+                count: widget.stars,
+                size: 28,
+                spacing: 8,
+                animate: widget.animate,
+              ),
+            ),
+            if (widget.stars > 0)
+              Positioned(
+                right: 6,
+                top: -4,
+                child: Opacity(
+                  opacity: _sparkleOpacity.value * 0.7,
+                  child: Icon(
+                    Icons.auto_awesome,
+                    size: 18,
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -25,11 +25,16 @@ class StationNodeIcon extends StatefulWidget {
 }
 
 class _StationNodeIconState extends State<StationNodeIcon>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
+  late final AnimationController _completionController;
+  late final Animation<double> _completionPulse;
+  late final Animation<double> _sparkleOpacity;
+  late final Animation<double> _sparkleScale;
   int _remainingPulses = 0;
   static const int _maxPulseCycles = 3;
+  static const int _completionDurationMs = 820;
 
   @override
   void initState() {
@@ -42,6 +47,58 @@ class _StationNodeIconState extends State<StationNodeIcon>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
     _pulseController.addStatusListener(_handlePulseStatus);
+    _completionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: _completionDurationMs),
+    );
+    _completionPulse = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.035,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 55,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.035,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 45,
+      ),
+    ]).animate(_completionController);
+    _sparkleOpacity = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.0,
+          end: 0.6,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 35,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.6,
+          end: 0.0,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 65,
+      ),
+    ]).animate(_completionController);
+    _sparkleScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.95,
+          end: 1.03,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 50,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.03,
+          end: 0.98,
+        ).chain(CurveTween(curve: Curves.easeIn)),
+        weight: 50,
+      ),
+    ]).animate(_completionController);
     if (widget.highlighted) {
       _startPulse();
     }
@@ -59,11 +116,21 @@ class _StationNodeIconState extends State<StationNodeIcon>
           ..value = 0.0;
       }
     }
+    final wasCompleted = _isCompletedState(oldWidget.state);
+    final isCompleted = _isCompletedState(widget.state);
+    if (!wasCompleted && isCompleted) {
+      _playCompletionEffect();
+    } else if (wasCompleted && !isCompleted) {
+      _completionController
+        ..stop()
+        ..value = 0.0;
+    }
   }
 
   @override
   void dispose() {
     _pulseController.dispose();
+    _completionController.dispose();
     super.dispose();
   }
 
@@ -87,6 +154,19 @@ class _StationNodeIconState extends State<StationNodeIcon>
         _pulseController.forward();
       }
     }
+  }
+
+  void _playCompletionEffect() {
+    _completionController
+      ..stop()
+      ..value = 0.0
+      ..forward();
+  }
+
+  bool _isCompletedState(StationNodeState state) {
+    return state == StationNodeState.completed1 ||
+        state == StationNodeState.completed2 ||
+        state == StationNodeState.completed3;
   }
 
   @override
@@ -113,58 +193,106 @@ class _StationNodeIconState extends State<StationNodeIcon>
         : baseImage;
 
     final dropShadow = BoxShadow(
-      color: Colors.black.withValues(alpha: widget.highlighted ? 0.28 : 0.2),
-      blurRadius: widget.highlighted ? 15 : 9,
-      offset: const Offset(0, 4),
+      color: Colors.black.withValues(alpha: 0.24),
+      blurRadius: 12,
+      offset: const Offset(0, 6),
+    );
+    final glowShadow = BoxShadow(
+      color: Colors.white.withValues(alpha: widget.highlighted ? 0.22 : 0.12),
+      blurRadius: widget.highlighted ? 18 : 10,
+      spreadRadius: widget.highlighted ? 1.5 : 0.5,
     );
 
     return Semantics(
       label: _stateLabel(widget.state),
       image: true,
-      child: ScaleTransition(
-        scale: widget.highlighted
-            ? _pulseAnimation
-            : const AlwaysStoppedAnimation(1.0),
-        child: SizedBox(
-          width: resolvedSize,
-          height: resolvedSize,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              if (widget.highlighted)
-                Container(
-                  width: resolvedSize * 0.95,
-                  height: resolvedSize * 0.95,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.035),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.white.withValues(alpha: 0.28),
-                        blurRadius: 22,
-                        spreadRadius: 2,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_pulseController, _completionController]),
+        builder: (context, child) {
+          final highlightScale = widget.highlighted
+              ? _pulseAnimation.value
+              : 1.0;
+          final completionScale = _completionPulse.value;
+          final sparkleOpacity = _sparkleOpacity.value;
+          final sparkleScale = _sparkleScale.value;
+          return Transform.scale(
+            scale: highlightScale * completionScale,
+            child: SizedBox(
+              width: resolvedSize,
+              height: resolvedSize,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (widget.highlighted)
+                    Container(
+                      width: resolvedSize * 0.95,
+                      height: resolvedSize * 0.95,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.03),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            blurRadius: 20,
+                            spreadRadius: 2,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      shape: BoxShape.circle,
+                      boxShadow: [dropShadow, glowShadow],
+                    ),
+                    child: imageWidget,
                   ),
-                ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  shape: BoxShape.circle,
-                  boxShadow: [dropShadow],
-                ),
-                child: imageWidget,
+                  if (sparkleOpacity > 0.02)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: sparkleOpacity,
+                          child: Transform.scale(
+                            scale: sparkleScale,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  top: resolvedSize * 0.04,
+                                  left: resolvedSize * 0.1,
+                                  child: _SparkleIcon(
+                                    size: resolvedSize * 0.13,
+                                  ),
+                                ),
+                                Positioned(
+                                  top: resolvedSize * 0.18,
+                                  right: resolvedSize * 0.08,
+                                  child: _SparkleIcon(
+                                    size: resolvedSize * 0.12,
+                                  ),
+                                ),
+                                Positioned(
+                                  bottom: resolvedSize * 0.1,
+                                  left: resolvedSize * 0.22,
+                                  child: _SparkleIcon(size: resolvedSize * 0.1),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (widget.badge != null)
+                    _NodeBadge(
+                      badge: widget.badge!,
+                      size: resolvedSize,
+                      subdued: isLocked,
+                    ),
+                ],
               ),
-              if (widget.badge != null)
-                _NodeBadge(
-                  badge: widget.badge!,
-                  size: resolvedSize,
-                  subdued: isLocked,
-                ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -190,6 +318,27 @@ class _StationNodeIconState extends State<StationNodeIcon>
       case StationNodeState.completed3:
         return 'Station completed with 3 stars';
     }
+  }
+}
+
+class _SparkleIcon extends StatelessWidget {
+  const _SparkleIcon({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      Icons.auto_awesome,
+      size: size,
+      color: Colors.white.withValues(alpha: 0.7),
+      shadows: [
+        Shadow(
+          color: Colors.white.withValues(alpha: 0.22),
+          blurRadius: size * 0.6,
+        ),
+      ],
+    );
   }
 }
 

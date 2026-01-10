@@ -12,6 +12,7 @@ import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 
 class DailyChallengeScreen extends ConsumerWidget {
@@ -164,7 +165,8 @@ class DailyChallengeScreen extends ConsumerWidget {
                     const Spacer(),
                     SizedBox(
                       width: double.infinity,
-                      child: ElevatedButton(
+                      child: CandyPillButton(
+                        label: 'Start Daily Challenge',
                         onPressed: totalQuestions == 0
                             ? null
                             : () {
@@ -173,10 +175,6 @@ class DailyChallengeScreen extends ConsumerWidget {
                                   arguments: session,
                                 );
                               },
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
-                        child: const Text('Start Daily Challenge'),
                       ),
                     ),
                   ],

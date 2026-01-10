@@ -5,6 +5,8 @@ import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/settings/settings_store.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
+import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 
@@ -83,19 +85,9 @@ class _SettingsContent extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(
-            child: Container(
+            child: BioCandyPanel(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-              decoration: BoxDecoration(
-                gradient: AppTheme.unlockedStationGradient,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
+              gradient: AppTheme.unlockedStationGradient,
               child: Column(
                 children: [
                   Image.asset(
@@ -135,18 +127,16 @@ class _SettingsContent extends ConsumerWidget {
             ).textTheme.titleMedium?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 8),
-          SwitchListTile(
-            title: const Text('Sound & music'),
-            subtitle: const Text('Mute or unmute all in-app audio clips'),
-            value: settings.soundEnabled,
-            onChanged: (value) => ref
-                .read(settingsControllerProvider.notifier)
-                .toggleSound(value),
-            tileColor: Colors.white.withOpacity(0.08),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+          BioCandyPanel(
+            padding: EdgeInsets.zero,
+            child: _SettingsToggleTile(
+              title: 'Sound & music',
+              subtitle: 'Mute or unmute all in-app audio clips',
+              value: settings.soundEnabled,
+              onChanged: (value) => ref
+                  .read(settingsControllerProvider.notifier)
+                  .toggleSound(value),
             ),
-            activeColor: AppTheme.colorScheme.secondary,
           ),
           const SizedBox(height: 24),
           Text(
@@ -156,30 +146,26 @@ class _SettingsContent extends ConsumerWidget {
             ).textTheme.titleMedium?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 8),
-          Text(
-            'Resetting progress clears station masters and unlocks the first station again.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => _confirmReset(context, ref),
-              icon: const Icon(Icons.restore),
-              label: const Text('Reset progress'),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: Colors.white54),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                  horizontal: 12,
+          BioCandyPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Resetting progress clears all station scores and unlocks the first station again.',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: CandyPillButton(
+                    label: 'Reset progress',
+                    icon: Icons.restore,
+                    onPressed: () => _confirmReset(context, ref),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -194,7 +180,8 @@ class _SettingsContent extends ConsumerWidget {
         return AlertDialog(
           title: const Text('Reset progress'),
           content: const Text(
-            'This will erase all saved progress and unlock the first station again.',
+            'This clears all station progress, stars, boosters, and daily challenge streaks. '
+            'The first station will be unlocked again. This cannot be undone.',
           ),
           actions: [
             TextButton(
@@ -203,7 +190,7 @@ class _SettingsContent extends ConsumerWidget {
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Reset'),
+              child: const Text('Reset now'),
             ),
           ],
         );
@@ -221,5 +208,67 @@ class _SettingsContent extends ConsumerWidget {
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(MapScreen.routeName, (route) => false);
+  }
+}
+
+class _SettingsToggleTile extends StatelessWidget {
+  const _SettingsToggleTile({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => onChanged(!value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: value,
+                  onChanged: onChanged,
+                  activeColor: AppTheme.colorScheme.secondary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

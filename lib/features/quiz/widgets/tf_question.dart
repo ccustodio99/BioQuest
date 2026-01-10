@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:bioquest/features/content/domain/questions.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/shake_effect.dart';
 
 class TfQuestionWidget extends StatelessWidget {
   const TfQuestionWidget({
@@ -73,31 +74,87 @@ class TfQuestionWidget extends StatelessWidget {
     required bool submitted,
     required VoidCallback onTap,
   }) {
+    final showWrong = submitted && selected && !correct;
+    final showSelected = selected && !submitted;
     final gradient = correct
-        ? AppTheme.candyPulseGradient
-        : (selected ? AppTheme.worldInfoGradient : null);
+        ? AppTheme.unlockedStationGradient
+        : showWrong
+        ? const LinearGradient(colors: [Color(0xFFFF9A8A), Color(0xFFFF6B6B)])
+        : (showSelected ? AppTheme.worldInfoGradient : null);
     final colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      onTap: submitted ? null : onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          gradient: gradient,
-          color: gradient == null
-              ? colorScheme.surfaceVariant.withOpacity(0.7)
-              : null,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: colorScheme.onSurface.withOpacity(0.25)),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: gradient == null ? colorScheme.onSurface : Colors.white,
-              fontWeight: FontWeight.bold,
+    final borderColor = correct
+        ? const Color(0xFF7CF3D8)
+        : showWrong
+        ? const Color(0xFFFF6B6B)
+        : (showSelected
+              ? Colors.white.withValues(alpha: 0.7)
+              : Colors.white.withValues(alpha: 0.2));
+    final borderWidth = showSelected || correct || showWrong ? 1.6 : 1.1;
+    final icon = correct
+        ? Icons.check_circle
+        : showWrong
+        ? Icons.cancel
+        : (showSelected ? Icons.check_circle : Icons.circle_outlined);
+    final iconColor = correct || showWrong || showSelected
+        ? Colors.white
+        : colorScheme.onSurfaceVariant;
+    final boxShadows = correct
+        ? [
+            BoxShadow(
+              color: const Color(0xFF7CF3D8).withValues(alpha: 0.45),
+              blurRadius: 18,
+              spreadRadius: 1,
             ),
+          ]
+        : showWrong
+        ? [
+            BoxShadow(
+              color: const Color(0xFFFF6B6B).withValues(alpha: 0.45),
+              blurRadius: 16,
+            ),
+          ]
+        : (showSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null);
+
+    return ShakeEffect(
+      shake: showWrong,
+      child: InkWell(
+        onTap: submitted ? null : onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            gradient: gradient,
+            color: gradient == null
+                ? colorScheme.surfaceContainerHighest
+                : null,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: borderColor, width: borderWidth),
+            boxShadow: boxShadows,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: iconColor),
+              const SizedBox(width: 10),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: gradient == null
+                      ? colorScheme.onSurface
+                      : Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
       ),

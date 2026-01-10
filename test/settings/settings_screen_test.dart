@@ -9,6 +9,7 @@ import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
 import 'package:bioquest/features/settings/settings_store.dart';
+import 'package:bioquest/shared/ui/candy_pill_button.dart';
 
 class _TrackingProgressStore implements ProgressStore {
   ProgressState _state = ProgressState.empty;
@@ -38,10 +39,10 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    final switchTile = find.byType(SwitchListTile);
-    expect(switchTile, findsOneWidget);
+    final soundSwitch = find.byType(Switch);
+    expect(soundSwitch, findsOneWidget);
 
-    await tester.tap(switchTile);
+    await tester.tap(find.text('Sound & music'));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
@@ -69,12 +70,14 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Reset progress'));
+    final resetButton = find.widgetWithText(CandyPillButton, 'Reset progress');
+    await tester.scrollUntilVisible(resetButton, 200);
+    await tester.tap(resetButton);
     await tester.pumpAndSettle();
 
     expect(find.text('Reset progress'), findsWidgets);
 
-    await tester.tap(find.text('Reset').last);
+    await tester.tap(find.text('Reset now'));
     await tester.pumpAndSettle();
 
     expect(store.resetCalled, isTrue);

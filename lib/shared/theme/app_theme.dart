@@ -16,6 +16,20 @@ class AppTheme {
   static const Color _starlight = Color(0xFFFAF6FF);
   static const Color _blossom = Color(0xFFFFF1F8);
   static const Color _inkShadow = Color(0x6612002A);
+  static const Color _scrimInk = Color(0xFF0B041F);
+
+  static const BoxShadow softShadow = BoxShadow(
+    color: Color(0x33000000),
+    blurRadius: 24,
+    offset: Offset(0, 14),
+  );
+
+  static const BoxShadow glowShadow = BoxShadow(
+    color: Color(0x55FF8BD3),
+    blurRadius: 28,
+    spreadRadius: 1.5,
+    offset: Offset(0, 10),
+  );
 
   static const Gradient backgroundGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -28,6 +42,19 @@ class AppTheme {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [_bubblegum, _herbalMint, _aquaForest],
+  );
+
+  static const Gradient primaryCtaGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [_nectarine, _bubblegum, _aurora],
+    stops: [0.0, 0.55, 1.0],
+  );
+
+  static const Gradient panelSurfaceGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xCC170A37), Color(0xCC2A0E4E)],
   );
 
   static const Gradient stationCardGradient = LinearGradient(
@@ -114,30 +141,26 @@ class AppTheme {
   );
 
   static const BioCandyTokens bioCandyTokens = BioCandyTokens(
+    panelRadius: 24,
+    buttonRadius: 999,
     cardRadius: 26,
-    pillRadius: 32,
+    pillRadius: 999,
     chipRadius: 18,
     snackBarRadius: 20,
-    cardShadows: [
-      BoxShadow(
-        color: Color(0x1F000000),
-        blurRadius: 20,
-        offset: Offset(0, 12),
-      ),
-      BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, 4)),
-    ],
-    buttonShadows: [
-      BoxShadow(
-        color: Color(0x33000000),
-        blurRadius: 18,
-        offset: Offset(0, 10),
-      ),
-    ],
+    softShadow: softShadow,
+    glowShadow: glowShadow,
+    cardShadows: [softShadow, glowShadow],
+    buttonShadows: [softShadow, glowShadow],
     appBarGradient: appBarGradient,
     stationGradient: stationCardGradient,
     worldGradient: worldInfoGradient,
-    buttonGradient: candyPulseGradient,
+    buttonGradient: primaryCtaGradient,
+    primaryCtaGradient: primaryCtaGradient,
+    panelGradient: panelSurfaceGradient,
     disabledButtonGradient: buttonDisabledGradient,
+    scrimOpacity: 0.46,
+    vignetteOpacity: 0.62,
+    scrimColor: _scrimInk,
   );
 
   static ThemeData get light => ThemeData(
@@ -171,7 +194,7 @@ class AppTheme {
       elevation: 6,
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(bioCandyTokens.cardRadius),
+        borderRadius: BorderRadius.circular(bioCandyTokens.panelRadius),
       ),
       shadowColor: bioCandyTokens.cardShadows.first.color,
     ),
@@ -184,7 +207,7 @@ class AppTheme {
         ),
         shape: MaterialStateProperty.all(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(bioCandyTokens.pillRadius),
+            borderRadius: BorderRadius.circular(bioCandyTokens.buttonRadius),
           ),
         ),
         textStyle: MaterialStateProperty.all(
@@ -209,7 +232,7 @@ class AppTheme {
         ),
         shape: MaterialStateProperty.all(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(bioCandyTokens.pillRadius),
+            borderRadius: BorderRadius.circular(bioCandyTokens.buttonRadius),
           ),
         ),
         textStyle: MaterialStateProperty.all(
@@ -253,7 +276,7 @@ class AppTheme {
       foregroundColor: colorScheme.onSecondary,
       elevation: 14,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(bioCandyTokens.pillRadius),
+        borderRadius: BorderRadius.circular(bioCandyTokens.buttonRadius),
       ),
     ),
     dividerTheme: DividerThemeData(
@@ -265,59 +288,95 @@ class AppTheme {
 
 @immutable
 class BioCandyTokens extends ThemeExtension<BioCandyTokens> {
+  final double panelRadius;
+  final double buttonRadius;
   final double cardRadius;
   final double pillRadius;
   final double chipRadius;
   final double snackBarRadius;
+  final BoxShadow softShadow;
+  final BoxShadow glowShadow;
   final List<BoxShadow> cardShadows;
   final List<BoxShadow> buttonShadows;
   final Gradient appBarGradient;
   final Gradient stationGradient;
   final Gradient worldGradient;
   final Gradient buttonGradient;
+  final Gradient primaryCtaGradient;
+  final Gradient panelGradient;
   final Gradient disabledButtonGradient;
+  final double scrimOpacity;
+  final double vignetteOpacity;
+  final Color scrimColor;
 
   const BioCandyTokens({
+    required this.panelRadius,
+    required this.buttonRadius,
     required this.cardRadius,
     required this.pillRadius,
     required this.chipRadius,
     required this.snackBarRadius,
+    required this.softShadow,
+    required this.glowShadow,
     required this.cardShadows,
     required this.buttonShadows,
     required this.appBarGradient,
     required this.stationGradient,
     required this.worldGradient,
     required this.buttonGradient,
+    required this.primaryCtaGradient,
+    required this.panelGradient,
     required this.disabledButtonGradient,
+    required this.scrimOpacity,
+    required this.vignetteOpacity,
+    required this.scrimColor,
   });
 
   @override
   BioCandyTokens copyWith({
+    double? panelRadius,
+    double? buttonRadius,
     double? cardRadius,
     double? pillRadius,
     double? chipRadius,
     double? snackBarRadius,
+    BoxShadow? softShadow,
+    BoxShadow? glowShadow,
     List<BoxShadow>? cardShadows,
     List<BoxShadow>? buttonShadows,
     Gradient? appBarGradient,
     Gradient? stationGradient,
     Gradient? worldGradient,
     Gradient? buttonGradient,
+    Gradient? primaryCtaGradient,
+    Gradient? panelGradient,
     Gradient? disabledButtonGradient,
+    double? scrimOpacity,
+    double? vignetteOpacity,
+    Color? scrimColor,
   }) {
     return BioCandyTokens(
+      panelRadius: panelRadius ?? this.panelRadius,
+      buttonRadius: buttonRadius ?? this.buttonRadius,
       cardRadius: cardRadius ?? this.cardRadius,
       pillRadius: pillRadius ?? this.pillRadius,
       chipRadius: chipRadius ?? this.chipRadius,
       snackBarRadius: snackBarRadius ?? this.snackBarRadius,
+      softShadow: softShadow ?? this.softShadow,
+      glowShadow: glowShadow ?? this.glowShadow,
       cardShadows: cardShadows ?? this.cardShadows,
       buttonShadows: buttonShadows ?? this.buttonShadows,
       appBarGradient: appBarGradient ?? this.appBarGradient,
       stationGradient: stationGradient ?? this.stationGradient,
       worldGradient: worldGradient ?? this.worldGradient,
       buttonGradient: buttonGradient ?? this.buttonGradient,
+      primaryCtaGradient: primaryCtaGradient ?? this.primaryCtaGradient,
+      panelGradient: panelGradient ?? this.panelGradient,
       disabledButtonGradient:
           disabledButtonGradient ?? this.disabledButtonGradient,
+      scrimOpacity: scrimOpacity ?? this.scrimOpacity,
+      vignetteOpacity: vignetteOpacity ?? this.vignetteOpacity,
+      scrimColor: scrimColor ?? this.scrimColor,
     );
   }
 
@@ -325,10 +384,14 @@ class BioCandyTokens extends ThemeExtension<BioCandyTokens> {
   BioCandyTokens lerp(ThemeExtension<BioCandyTokens>? other, double t) {
     if (other is! BioCandyTokens) return this;
     return BioCandyTokens(
+      panelRadius: lerpDouble(panelRadius, other.panelRadius, t)!,
+      buttonRadius: lerpDouble(buttonRadius, other.buttonRadius, t)!,
       cardRadius: lerpDouble(cardRadius, other.cardRadius, t)!,
       pillRadius: lerpDouble(pillRadius, other.pillRadius, t)!,
       chipRadius: lerpDouble(chipRadius, other.chipRadius, t)!,
       snackBarRadius: lerpDouble(snackBarRadius, other.snackBarRadius, t)!,
+      softShadow: BoxShadow.lerp(softShadow, other.softShadow, t)!,
+      glowShadow: BoxShadow.lerp(glowShadow, other.glowShadow, t)!,
       cardShadows: _lerpShadows(cardShadows, other.cardShadows, t),
       buttonShadows: _lerpShadows(buttonShadows, other.buttonShadows, t),
       appBarGradient: Gradient.lerp(appBarGradient, other.appBarGradient, t)!,
@@ -339,11 +402,20 @@ class BioCandyTokens extends ThemeExtension<BioCandyTokens> {
       )!,
       worldGradient: Gradient.lerp(worldGradient, other.worldGradient, t)!,
       buttonGradient: Gradient.lerp(buttonGradient, other.buttonGradient, t)!,
+      primaryCtaGradient: Gradient.lerp(
+        primaryCtaGradient,
+        other.primaryCtaGradient,
+        t,
+      )!,
+      panelGradient: Gradient.lerp(panelGradient, other.panelGradient, t)!,
       disabledButtonGradient: Gradient.lerp(
         disabledButtonGradient,
         other.disabledButtonGradient,
         t,
       )!,
+      scrimOpacity: lerpDouble(scrimOpacity, other.scrimOpacity, t)!,
+      vignetteOpacity: lerpDouble(vignetteOpacity, other.vignetteOpacity, t)!,
+      scrimColor: Color.lerp(scrimColor, other.scrimColor, t)!,
     );
   }
 

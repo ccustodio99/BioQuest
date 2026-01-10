@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/widgets/background_scrim.dart';
 
 class CandyBackground extends StatelessWidget {
   const CandyBackground({
@@ -11,6 +12,9 @@ class CandyBackground extends StatelessWidget {
     this.backgroundOpacity = 0.4,
     this.tileAsset,
     this.tileOpacity = 0.18,
+    this.scrimOpacity,
+    this.vignetteOpacity,
+    this.showDecorations = true,
   });
 
   final Widget child;
@@ -19,78 +23,80 @@ class CandyBackground extends StatelessWidget {
   final double backgroundOpacity;
   final String? tileAsset;
   final double tileOpacity;
+  final double? scrimOpacity;
+  final double? vignetteOpacity;
+  final bool showDecorations;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: gradient ?? AppTheme.backgroundGradient,
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (backgroundAsset != null)
-            Positioned.fill(
-              child: Opacity(
-                opacity: backgroundOpacity.clamp(0.0, 1.0),
-                child: Image.asset(
-                  backgroundAsset!,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox.shrink(),
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
+
+    final decorations = (showDecorations || tileAsset != null)
+        ? Stack(
+            fit: StackFit.expand,
+            children: [
+              if (tileAsset != null)
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: tileOpacity.clamp(0.0, 1.0),
+                    child: Image.asset(
+                      tileAsset!,
+                      repeat: ImageRepeat.repeat,
+                      filterQuality: FilterQuality.high,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          if (tileAsset != null)
-            Positioned.fill(
-              child: Opacity(
-                opacity: tileOpacity.clamp(0.0, 1.0),
-                child: Image.asset(
-                  tileAsset!,
-                  repeat: ImageRepeat.repeat,
-                  filterQuality: FilterQuality.high,
-                  errorBuilder: (context, error, stackTrace) =>
-                      const SizedBox.shrink(),
+              if (showDecorations) ...[
+                const PositionedGlowingOrb(
+                  alignment: Alignment(-0.9, -0.95),
+                  size: 140,
+                  color: Color(0xFFE7B4FF),
+                  blur: 28,
                 ),
-              ),
-            ),
-          const PositionedGlowingOrb(
-            alignment: Alignment(-0.9, -0.95),
-            size: 140,
-            color: Color(0xFFE7B4FF),
-            blur: 28,
-          ),
-          const PositionedGlowingOrb(
-            alignment: Alignment(0.8, -0.6),
-            size: 120,
-            color: Color(0xFF6BF2CC),
-            blur: 32,
-          ),
-          const PositionedGlowingOrb(
-            alignment: Alignment(0.4, 0.7),
-            size: 180,
-            color: Color(0xFFFFC365),
-            blur: 38,
-          ),
-          const PositionedCandySpark(
-            alignment: Alignment(-0.2, -0.1),
-            size: 34,
-            opacity: 0.4,
-          ),
-          const PositionedCandySpark(
-            alignment: Alignment(0.6, 0.25),
-            size: 26,
-            opacity: 0.35,
-          ),
-          const PositionedCandySpark(
-            alignment: Alignment(0.1, 0.8),
-            size: 28,
-            opacity: 0.3,
-          ),
-          Padding(padding: const EdgeInsets.all(0), child: child),
-        ],
-      ),
+                const PositionedGlowingOrb(
+                  alignment: Alignment(0.8, -0.6),
+                  size: 120,
+                  color: Color(0xFF6BF2CC),
+                  blur: 32,
+                ),
+                const PositionedGlowingOrb(
+                  alignment: Alignment(0.4, 0.7),
+                  size: 180,
+                  color: Color(0xFFFFC365),
+                  blur: 38,
+                ),
+                const PositionedCandySpark(
+                  alignment: Alignment(-0.2, -0.1),
+                  size: 34,
+                  opacity: 0.4,
+                ),
+                const PositionedCandySpark(
+                  alignment: Alignment(0.6, 0.25),
+                  size: 26,
+                  opacity: 0.35,
+                ),
+                const PositionedCandySpark(
+                  alignment: Alignment(0.1, 0.8),
+                  size: 28,
+                  opacity: 0.3,
+                ),
+              ],
+            ],
+          )
+        : null;
+
+    return BackgroundScrim(
+      backgroundAsset: backgroundAsset ?? 'assets/backgrounds/background.png',
+      gradient: gradient ?? AppTheme.backgroundGradient,
+      backgroundOpacity: backgroundOpacity,
+      scrimOpacity: scrimOpacity ?? tokens.scrimOpacity,
+      vignetteOpacity: vignetteOpacity ?? tokens.vignetteOpacity,
+      decorations: decorations,
+      child: child,
     );
   }
 }

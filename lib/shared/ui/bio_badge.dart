@@ -27,8 +27,7 @@ class BioBadge extends StatelessWidget {
         Theme.of(context).extension<BioCandyTokens>() ??
         AppTheme.bioCandyTokens;
     final baseGradient =
-        gradient ??
-        (inverse ? AppTheme.lockedStationGradient : tokens.worldGradient);
+        gradient ?? (inverse ? tokens.panelGradient : tokens.worldGradient);
     final labelStyle = theme.textTheme.bodySmall?.copyWith(
       color: Colors.white,
       fontWeight: FontWeight.w600,
@@ -49,13 +48,7 @@ class BioBadge extends StatelessWidget {
           gradient: baseGradient,
           borderRadius: BorderRadius.circular(tokens.chipRadius),
           border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x47000000),
-              blurRadius: 12,
-              offset: Offset(0, 6),
-            ),
-          ],
+          boxShadow: [tokens.softShadow],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(tokens.chipRadius),

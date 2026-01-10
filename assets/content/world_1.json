@@ -40,14 +40,14 @@
         {
           "type": "tf",
           "id": "alpha_q2",
-          "prompt": "Devices must be online for BioQuest to show content.",
+          "prompt": "Content is available offline.",
           "difficulty": "easy",
           "topic": "BioQuest Basics",
           "subtopic": "Offline",
           "cognitive": "recall",
-          "answerBool": false,
-          "hint": "Content ships in the app, so it works without internet.",
-          "explanation": "Content ships inside the app, so offline use is supported."
+          "answerBool": true,
+          "hint": "Content is available offline.",
+          "explanation": "Content is available offline."
         }
       ]
     },

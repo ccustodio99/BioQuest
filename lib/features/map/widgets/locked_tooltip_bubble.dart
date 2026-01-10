@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:bioquest/shared/theme/app_theme.dart';
+
 class LockedTooltipBubble extends StatefulWidget {
   const LockedTooltipBubble({
     super.key,
@@ -64,9 +66,15 @@ class _LockedTooltipBubbleState extends State<LockedTooltipBubble>
 
   @override
   Widget build(BuildContext context) {
-    const bubbleColor = Color(0xFFFFF4D8);
-    final borderColor = const Color(0xFF6A4C2B).withValues(alpha: 0.18);
-    final shadowColor = Colors.black.withValues(alpha: 0.18);
+    final theme = Theme.of(context);
+    final tokens = theme.extension<BioCandyTokens>() ?? AppTheme.bioCandyTokens;
+    final bubbleGradient = tokens.panelGradient;
+    final pointerColor = _gradientBaseColor(
+      bubbleGradient,
+      theme.colorScheme.surface,
+    );
+    final borderColor = Colors.white.withValues(alpha: 0.18);
+    final shadowColor = tokens.softShadow.color;
 
     return FadeTransition(
       opacity: _opacity,
@@ -77,19 +85,13 @@ class _LockedTooltipBubbleState extends State<LockedTooltipBubble>
           children: [
             DecoratedBox(
               decoration: BoxDecoration(
-                color: bubbleColor,
-                borderRadius: BorderRadius.circular(12),
+                gradient: bubbleGradient,
+                borderRadius: BorderRadius.circular(tokens.chipRadius),
                 border: Border.all(color: borderColor, width: 1),
-                boxShadow: [
-                  BoxShadow(
-                    color: shadowColor,
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: [tokens.softShadow],
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 140, maxWidth: 240),
+                constraints: const BoxConstraints(minWidth: 140, maxWidth: 220),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -98,8 +100,8 @@ class _LockedTooltipBubbleState extends State<LockedTooltipBubble>
                   child: Text(
                     widget.message,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF3C2A16),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -111,7 +113,7 @@ class _LockedTooltipBubbleState extends State<LockedTooltipBubble>
               child: CustomPaint(
                 size: const Size(18, 10),
                 painter: _BubblePointerPainter(
-                  color: bubbleColor,
+                  color: pointerColor,
                   shadowColor: shadowColor,
                 ),
               ),
@@ -121,6 +123,19 @@ class _LockedTooltipBubbleState extends State<LockedTooltipBubble>
       ),
     );
   }
+}
+
+Color _gradientBaseColor(Gradient gradient, Color fallback) {
+  if (gradient is LinearGradient && gradient.colors.isNotEmpty) {
+    return gradient.colors.first;
+  }
+  if (gradient is RadialGradient && gradient.colors.isNotEmpty) {
+    return gradient.colors.first;
+  }
+  if (gradient is SweepGradient && gradient.colors.isNotEmpty) {
+    return gradient.colors.first;
+  }
+  return fallback;
 }
 
 class _BubblePointerPainter extends CustomPainter {

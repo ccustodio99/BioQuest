@@ -15,6 +15,8 @@ import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/features/worlds/world_select_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/candy_icon_button.dart';
+import 'package:bioquest/shared/ui/candy_pill_button.dart';
+import 'package:bioquest/shared/widgets/background_scrim.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
@@ -72,41 +74,21 @@ class MapScreen extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          image: DecorationImage(
-            image: const AssetImage('assets/backgrounds/background.jpg'),
-            fit: BoxFit.cover,
-            onError: (exception, stackTrace) {},
-          ),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.45),
-                Colors.black.withOpacity(0.2),
-                Colors.white.withOpacity(0.08),
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: worldAsync.when(
-              data: (world) => progressAsync.when(
-                data: (progress) => _MapPath(world: world, progress: progress),
-                loading: () => const Center(
-                  child: CircularProgressIndicator(color: Colors.white),
-                ),
-                error: (error, _) => _MapError(ref: ref, error: error),
-              ),
+      body: BackgroundScrim(
+        backgroundAsset: 'assets/backgrounds/background.png',
+        child: SafeArea(
+          child: worldAsync.when(
+            data: (world) => progressAsync.when(
+              data: (progress) => _MapPath(world: world, progress: progress),
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Colors.white),
               ),
               error: (error, _) => _MapError(ref: ref, error: error),
             ),
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
+            error: (error, _) => _MapError(ref: ref, error: error),
           ),
         ),
       ),
@@ -228,16 +210,16 @@ class _MapError extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.white60),
+                ).textTheme.bodyMedium?.copyWith(color: Colors.white60),
               ),
             ],
             const SizedBox(height: 16),
-            ElevatedButton(
+            CandyPillButton(
               onPressed: () {
                 ref.invalidate(worldProvider);
                 ref.invalidate(progressControllerProvider);
               },
-              child: const Text('Retry'),
+              label: 'Retry',
             ),
           ],
         ),
@@ -246,18 +228,37 @@ class _MapError extends StatelessWidget {
   }
 }
 
-class _MapPath extends StatelessWidget {
+class _MapPath extends StatefulWidget {
   const _MapPath({required this.world, required this.progress});
 
   final World world;
   final ProgressState progress;
 
+  @override
+  State<_MapPath> createState() => _MapPathState();
+}
+
+class _MapPathState extends State<_MapPath> {
   static const double _topPadding = 140;
   static const double _bottomPadding = 220;
 
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (world.stations.isEmpty) {
+    if (widget.world.stations.isEmpty) {
       return const _EmptyMapState();
     }
 
@@ -265,7 +266,7 @@ class _MapPath extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stationCount = world.stations.length;
+        final stationCount = widget.world.stations.length;
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
         final baseSpacing = _baseSpacing(height, stationCount);
@@ -281,6 +282,7 @@ class _MapPath extends StatelessWidget {
         final nodeSize = _nodeSize(width);
 
         return SingleChildScrollView(
+          controller: _scrollController,
           child: SizedBox(
             height: contentHeight,
             child: Stack(
@@ -309,11 +311,12 @@ class _MapPath extends StatelessWidget {
                     left: placement.center.dx - nodeSize / 2,
                     top: placement.center.dy - nodeSize / 2,
                     child: _StationNodeButton(
-                      station: world.stations[placement.index],
-                      world: world,
-                      progress: progress,
+                      station: widget.world.stations[placement.index],
+                      world: widget.world,
+                      progress: widget.progress,
                       highlighted: placement.index == currentIndex,
                       size: nodeSize,
+                      scrollController: _scrollController,
                     ),
                   ),
               ],
@@ -325,16 +328,21 @@ class _MapPath extends StatelessWidget {
   }
 
   int _currentStationIndex() {
-    for (var index = 0; index < world.stations.length; index++) {
-      final station = world.stations[index];
-      final unlocked = progress.isStationUnlocked(world, station);
+    for (var index = 0; index < widget.world.stations.length; index++) {
+      final station = widget.world.stations[index];
+      final unlocked = widget.progress.isStationUnlocked(widget.world, station);
       final bestStars =
-          progress.progressFor(world.worldId, station.id)?.bestStars ?? 0;
+          widget.progress
+              .progressFor(widget.world.worldId, station.id)
+              ?.bestStars ??
+          0;
       if (unlocked && bestStars == 0) {
         return index;
       }
     }
-    return world.stations.isEmpty ? -1 : world.stations.length - 1;
+    return widget.world.stations.isEmpty
+        ? -1
+        : widget.world.stations.length - 1;
   }
 
   double _baseSpacing(double height, int stationCount) {
@@ -405,6 +413,7 @@ class _StationNodeButton extends StatefulWidget {
     required this.progress,
     required this.highlighted,
     required this.size,
+    required this.scrollController,
   });
 
   final Station station;
@@ -412,6 +421,7 @@ class _StationNodeButton extends StatefulWidget {
   final ProgressState progress;
   final bool highlighted;
   final double size;
+  final ScrollController scrollController;
 
   @override
   State<_StationNodeButton> createState() => _StationNodeButtonState();
@@ -453,6 +463,7 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
         bestPercent: bestPercent,
         bestStars: bestStars,
         nodeSize: Size.square(widget.size),
+        scrollController: widget.scrollController,
         onStart: () {
           Navigator.of(context).pushNamed(
             StationPreviewScreen.routeName,
@@ -503,6 +514,12 @@ class _LockedTooltipController {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => _dismissIfActive(entry),
+              ),
+            ),
             CompositedTransformFollower(
               link: link,
               showWhenUnlinked: false,
@@ -536,15 +553,15 @@ class _LockedTooltipController {
 
 class _LevelPopupController {
   static OverlayEntry? _entry;
-  static const double _bubbleMinWidth = 170;
-  static const double _bubbleMaxWidth = 250;
-  static const double _bubbleBaseHeight = 170;
-  static const double _bubbleProgressHeight = 32;
-  static const double _bubbleStarsHeight = 20;
+  static const double _bubbleMinWidth = 160;
+  static const double _bubbleMaxWidth = 230;
+  static const double _bubbleBaseHeight = 160;
+  static const double _bubbleProgressHeight = 26;
+  static const double _bubbleStarsHeight = 18;
   static const double _pointerExtent = 10;
   static const double _verticalGap = 8;
   static const double _sideGap = 10;
-  static const double _edgePadding = 12;
+  static const double _edgePadding = 16;
 
   static void show({
     required BuildContext context,
@@ -553,28 +570,53 @@ class _LevelPopupController {
     required double bestPercent,
     required int bestStars,
     required Size nodeSize,
+    required ScrollController scrollController,
     required VoidCallback onStart,
   }) {
     dismiss();
     final overlay = Overlay.of(context, rootOverlay: true);
     final renderObject = context.findRenderObject();
     final renderBox = renderObject is RenderBox ? renderObject : null;
+    final resolvedNodeSize = renderBox?.size ?? nodeSize;
     final nodeCenter = renderBox?.localToGlobal(
-      renderBox.size.center(Offset.zero),
+      resolvedNodeSize.center(Offset.zero),
     );
     final placement = _resolvePlacement(
       context: context,
       nodeCenter: nodeCenter,
-      nodeSize: renderBox?.size ?? nodeSize,
+      nodeSize: resolvedNodeSize,
       bestPercent: bestPercent,
       bestStars: bestStars,
     );
+    if (nodeCenter != null && scrollController.hasClients) {
+      final nodeRect = Rect.fromCenter(
+        center: nodeCenter,
+        width: resolvedNodeSize.width,
+        height: resolvedNodeSize.height,
+      );
+      _autoPanIfNeeded(
+        context: context,
+        scrollController: scrollController,
+        nodeRect: nodeRect,
+        placement: placement,
+        bubbleSize: Size(
+          _bubbleMaxWidth,
+          _estimatedBubbleHeight(bestPercent, bestStars),
+        ),
+      );
+    }
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => Positioned.fill(
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => _dismissIfActive(entry),
+              ),
+            ),
             CompositedTransformFollower(
               link: link,
               showWhenUnlinked: false,
@@ -621,14 +663,7 @@ class _LevelPopupController {
     required double bestPercent,
     required int bestStars,
   }) {
-    final screenSize = MediaQuery.sizeOf(context);
-    final padding = MediaQuery.paddingOf(context);
-    final safeRect = Rect.fromLTWH(
-      padding.left + _edgePadding,
-      padding.top + _edgePadding,
-      screenSize.width - padding.left - padding.right - _edgePadding * 2,
-      screenSize.height - padding.top - padding.bottom - _edgePadding * 2,
-    );
+    final safeRect = _safeRect(context);
     final center = nodeCenter ?? safeRect.center;
     final nodeTop = center.dy - nodeSize.height / 2;
     final nodeBottom = center.dy + nodeSize.height / 2;
@@ -706,6 +741,128 @@ class _LevelPopupController {
       pointerDirection: BubblePointerDirection.up,
       pointerOffset: Offset(pointerShiftX, 1),
     );
+  }
+
+  static void _autoPanIfNeeded({
+    required BuildContext context,
+    required ScrollController scrollController,
+    required Rect nodeRect,
+    required _PopupPlacement placement,
+    required Size bubbleSize,
+  }) {
+    final safeRect = _safeRect(context);
+    final bubbleRect = _bubbleRectForPlacement(
+      nodeRect: nodeRect,
+      placement: placement,
+      bubbleSize: bubbleSize,
+    );
+    final extendedBubbleRect = _extendForPointer(
+      bubbleRect,
+      placement.pointerDirection,
+    );
+    final combinedRect = nodeRect.expandToInclude(extendedBubbleRect);
+
+    double delta = 0.0;
+    if (combinedRect.top < safeRect.top) {
+      delta = combinedRect.top - safeRect.top;
+    } else if (combinedRect.bottom > safeRect.bottom) {
+      delta = combinedRect.bottom - safeRect.bottom;
+    }
+
+    if (delta.abs() < 1) {
+      return;
+    }
+
+    final position = scrollController.position;
+    final target = (position.pixels + delta)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if ((target - position.pixels).abs() < 1) {
+      return;
+    }
+
+    scrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  static Rect _safeRect(BuildContext context) {
+    final screenSize = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    return Rect.fromLTWH(
+      padding.left + _edgePadding,
+      padding.top + _edgePadding,
+      screenSize.width - padding.left - padding.right - _edgePadding * 2,
+      screenSize.height - padding.top - padding.bottom - _edgePadding * 2,
+    );
+  }
+
+  static Rect _bubbleRectForPlacement({
+    required Rect nodeRect,
+    required _PopupPlacement placement,
+    required Size bubbleSize,
+  }) {
+    final targetPoint = _anchorPoint(nodeRect, placement.targetAnchor);
+    final followerPoint = targetPoint + placement.offset;
+    final followerOffset = _alignmentOffset(
+      bubbleSize,
+      placement.followerAnchor,
+    );
+    return Rect.fromLTWH(
+      followerPoint.dx - followerOffset.dx,
+      followerPoint.dy - followerOffset.dy,
+      bubbleSize.width,
+      bubbleSize.height,
+    );
+  }
+
+  static Offset _anchorPoint(Rect rect, Alignment alignment) {
+    return Offset(
+      rect.left + (alignment.x + 1) * 0.5 * rect.width,
+      rect.top + (alignment.y + 1) * 0.5 * rect.height,
+    );
+  }
+
+  static Offset _alignmentOffset(Size size, Alignment alignment) {
+    return Offset(
+      (alignment.x + 1) * 0.5 * size.width,
+      (alignment.y + 1) * 0.5 * size.height,
+    );
+  }
+
+  static Rect _extendForPointer(Rect rect, BubblePointerDirection direction) {
+    switch (direction) {
+      case BubblePointerDirection.down:
+        return Rect.fromLTRB(
+          rect.left,
+          rect.top,
+          rect.right,
+          rect.bottom + _pointerExtent,
+        );
+      case BubblePointerDirection.up:
+        return Rect.fromLTRB(
+          rect.left,
+          rect.top - _pointerExtent,
+          rect.right,
+          rect.bottom,
+        );
+      case BubblePointerDirection.left:
+        return Rect.fromLTRB(
+          rect.left - _pointerExtent,
+          rect.top,
+          rect.right,
+          rect.bottom,
+        );
+      case BubblePointerDirection.right:
+        return Rect.fromLTRB(
+          rect.left,
+          rect.top,
+          rect.right + _pointerExtent,
+          rect.bottom,
+        );
+    }
   }
 
   static _PopupPlacement _sidePlacement({

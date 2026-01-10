@@ -20,22 +20,20 @@ class CandyChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
     final textColor = Colors.white;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        gradient: inverse ? null : (gradient ?? AppTheme.candyPulseGradient),
+        gradient: inverse ? null : (gradient ?? tokens.primaryCtaGradient),
         color: inverse ? Colors.white12 : null,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(tokens.chipRadius),
         border: Border.all(color: Colors.white24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25),
-            blurRadius: 14,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: [tokens.softShadow],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -46,7 +44,7 @@ class CandyChip extends StatelessWidget {
           ],
           Text(
             label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.bodySmall?.copyWith(
               color: textColor,
               fontWeight: FontWeight.w600,
             ),
@@ -55,7 +53,7 @@ class CandyChip extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               value!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              style: theme.textTheme.bodySmall?.copyWith(
                 color: textColor.withOpacity(0.9),
                 fontWeight: FontWeight.w500,
               ),

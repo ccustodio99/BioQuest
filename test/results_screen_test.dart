@@ -148,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Station One'), findsOneWidget);
-    expect(find.text('Pass'), findsOneWidget);
+    expect(find.text('PASS'), findsOneWidget);
     expect(find.text('Correct answer: Option B'), findsOneWidget);
     expect(find.text('Continue to Station Two'), findsOneWidget);
     expect(find.byType(CandyActionButton), findsWidgets);

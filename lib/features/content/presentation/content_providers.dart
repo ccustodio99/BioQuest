@@ -124,6 +124,56 @@ final worldProvider = FutureProvider<World>((ref) async {
   return repository.loadWorld(summary.assetPath);
 });
 
+class WorldProgressSummary {
+  const WorldProgressSummary({
+    required this.stationsCleared,
+    required this.stationCount,
+    required this.starsEarned,
+    required this.maxStars,
+  });
+
+  final int stationsCleared;
+  final int stationCount;
+  final int starsEarned;
+  final int maxStars;
+}
+
+final worldProgressSummaryProvider =
+    FutureProvider<Map<String, WorldProgressSummary>>((ref) async {
+      final repository = ref.watch(contentRepositoryProvider);
+      final index = await ref.watch(worldIndexProvider.future);
+      final progress = await ref.watch(progressControllerProvider.future);
+
+      final summaries = <String, WorldProgressSummary>{};
+
+      for (final summary in index.worlds) {
+        final world = await repository.loadWorld(summary.assetPath);
+        final stationCount = world.stations.length;
+        var cleared = 0;
+        var stars = 0;
+        for (final station in world.stations) {
+          final stationProgress = progress.progressFor(
+            world.worldId,
+            station.id,
+          );
+          if (stationProgress != null) {
+            stars += stationProgress.bestStars;
+            if (stationProgress.bestPercent >= station.passPercent) {
+              cleared += 1;
+            }
+          }
+        }
+        summaries[summary.worldId] = WorldProgressSummary(
+          stationsCleared: cleared,
+          stationCount: stationCount,
+          starsEarned: stars,
+          maxStars: stationCount * 3,
+        );
+      }
+
+      return summaries;
+    });
+
 bool _isWorldCompleted(ProgressState progress, World world) {
   if (world.stations.isEmpty) {
     return true;

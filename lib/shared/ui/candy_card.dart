@@ -30,7 +30,7 @@ class CandyCard extends StatelessWidget {
     final decorationGradient = gradient ?? tokens.stationGradient;
     final effectiveBorderColor =
         borderColor ?? Colors.white.withOpacity(highlighted ? 0.45 : 0.25);
-    final borderRadius = BorderRadius.circular(tokens.cardRadius);
+    final borderRadius = BorderRadius.circular(tokens.panelRadius);
 
     final cardContent = Material(
       color: Colors.transparent,
@@ -43,7 +43,7 @@ class CandyCard extends StatelessWidget {
             gradient: decorationGradient,
             borderRadius: borderRadius,
             border: Border.all(color: effectiveBorderColor),
-            boxShadow: tokens.cardShadows,
+            boxShadow: [tokens.softShadow, tokens.glowShadow],
           ),
           child: Padding(padding: padding, child: child),
         ),

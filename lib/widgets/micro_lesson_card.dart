@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:bioquest/features/content/domain/micro_lesson.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/widgets/candy_chip.dart';
 
 class MicroLessonCard extends StatelessWidget {
@@ -16,19 +17,8 @@ class MicroLessonCard extends StatelessWidget {
         microLesson.title != 'Micro-lesson';
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: AppTheme.stationCardGradient,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25),
-            blurRadius: 25,
-            offset: const Offset(0, 14),
-          ),
-        ],
-      ),
+    return BioCandyPanel(
+      gradient: AppTheme.stationCardGradient,
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
