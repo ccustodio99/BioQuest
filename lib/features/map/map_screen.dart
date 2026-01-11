@@ -336,6 +336,14 @@ class _MapPathState extends State<_MapPath>
               children: [
                 Positioned.fill(
                   child: CustomPaint(
+                    painter: MapDepthPainter(
+                      points: pathPoints,
+                      thickness: _pathThickness(width),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: CustomPaint(
                     painter: MapPathPainter(
                       points: pathPoints,
                       gradient: AppTheme.candyPulseGradient,
