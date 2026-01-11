@@ -66,6 +66,10 @@ flutter:
     - assets/backgrounds/
     - assets/content/
     - assets/map_nodes/
+    - assets/sprites/
+    - assets/sprites/unit_cells/
+    - assets/sprites/unit_membranes/
+    - assets/sprites/unit_metabolism/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

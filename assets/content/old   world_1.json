@@ -1,0 +1,4472 @@
+{
+  "worldId": "world_1",
+  "title": "General Biology 1: BioQuest Stations",
+  "subtitle": "Cells to Energy Pathway (Grade 11 STEM)",
+  "stations": [
+    {
+      "id": "station_01_cell_theory",
+      "title": "Cell Theory",
+      "passPercent": 80,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Why Cells Matter",
+        "bullets": [
+          "All living things are made of one or more cells.",
+          "The cell is the basic unit of structure and function.",
+          "New cells arise from pre-existing cells through cell division."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s01_q1",
+          "prompt": "Which statement is part of the Cell Theory?",
+          "difficulty": "easy",
+          "topic": "Cell Theory",
+          "subtopic": "Core statements",
+          "cognitive": "recall",
+          "options": [
+            "All organisms are made of cells",
+            "All cells have a cell wall",
+            "All cells use chloroplasts",
+            "All organisms reproduce sexually"
+          ],
+          "answerIndex": 0,
+          "hint": "Pick the statement that applies to all living things.",
+          "explanation": "Cell theory states that organisms are composed of one or more cells."
+        },
+        {
+          "type": "tf",
+          "id": "s01_q2",
+          "prompt": "All cells come from pre-existing cells.",
+          "difficulty": "easy",
+          "topic": "Cell Theory",
+          "subtopic": "Core statements",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Think about how new cells form.",
+          "explanation": "Cells form by division of existing cells."
+        },
+        {
+          "type": "mcq",
+          "id": "s01_q3",
+          "prompt": "The smallest unit that can perform all life functions is the:",
+          "difficulty": "easy",
+          "topic": "Cell Theory",
+          "subtopic": "Basic unit",
+          "cognitive": "recall",
+          "options": [
+            "cell",
+            "tissue",
+            "organ",
+            "organ system"
+          ],
+          "answerIndex": 0,
+          "hint": "Choose the most basic living unit.",
+          "explanation": "A cell is the basic unit of structure and function."
+        },
+        {
+          "type": "msq",
+          "id": "s01_q4",
+          "prompt": "Which processes are explained by cells dividing?",
+          "difficulty": "easy",
+          "topic": "Cell Theory",
+          "subtopic": "Applications",
+          "cognitive": "understand",
+          "options": [
+            "Growth",
+            "Wound repair",
+            "Spontaneous generation",
+            "Tissue replacement"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Select processes that require making new cells.",
+          "explanation": "Growth, repair, and replacement depend on cell division."
+        },
+        {
+          "type": "mcq",
+          "id": "s01_q5",
+          "prompt": "A cut on the skin heals mainly because:",
+          "difficulty": "easy",
+          "topic": "Cell Theory",
+          "subtopic": "Applications",
+          "cognitive": "apply",
+          "options": [
+            "Nearby cells divide to replace damaged cells",
+            "Cells appear from nonliving matter",
+            "Skin cells turn into bacteria",
+            "DNA disappears at the wound"
+          ],
+          "answerIndex": 0,
+          "hint": "Healing requires making new cells.",
+          "explanation": "Healing involves cell division and replacement of damaged cells."
+        },
+        {
+          "type": "mcq",
+          "id": "s01_q6",
+          "prompt": "Rudolf Virchow is linked to which Cell Theory idea?",
+          "difficulty": "medium",
+          "topic": "Cell Theory",
+          "subtopic": "History",
+          "cognitive": "recall",
+          "options": [
+            "Cells come from pre-existing cells",
+            "Cells have chloroplasts",
+            "All organisms are multicellular",
+            "Cells are always spherical"
+          ],
+          "answerIndex": 0,
+          "hint": "Think 'new cells from old cells'.",
+          "explanation": "Virchow emphasized that cells arise from existing cells."
+        },
+        {
+          "type": "msq",
+          "id": "s01_q7",
+          "prompt": "Which scientists contributed to developing Cell Theory?",
+          "difficulty": "hard",
+          "topic": "Cell Theory",
+          "subtopic": "History",
+          "cognitive": "recall",
+          "options": [
+            "Schleiden",
+            "Schwann",
+            "Virchow",
+            "Mendel"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Mendel is genetics; the others are cell theory figures.",
+          "explanation": "Schleiden, Schwann, and Virchow are key contributors to Cell Theory."
+        },
+        {
+          "type": "tf",
+          "id": "s01_q8",
+          "prompt": "Cell Theory states that every cell has a nucleus.",
+          "difficulty": "medium",
+          "topic": "Cell Theory",
+          "subtopic": "Limits",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "Prokaryotes exist.",
+          "explanation": "Prokaryotic cells lack a nucleus, so this cannot be a Cell Theory statement."
+        }
+      ]
+    },
+    {
+      "id": "station_02_organelles_eukaryotes",
+      "title": "Organelles (Eukaryotes)",
+      "passPercent": 65,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "The Cell as a Tiny City",
+        "bullets": [
+          "Organelles divide labor: each structure has a specific job.",
+          "Nucleus stores DNA; ribosomes build proteins; mitochondria supply ATP.",
+          "ER and Golgi help process and ship proteins; lysosomes recycle wastes."
+        ],
+        "imageAsset": "assets/world_1/cell_diagram_clean.png"
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s02_q1",
+          "prompt": "Which organelle produces most ATP in eukaryotic cells?",
+          "difficulty": "easy",
+          "topic": "Organelles",
+          "subtopic": "Energy",
+          "cognitive": "recall",
+          "options": [
+            "Mitochondrion",
+            "Golgi apparatus",
+            "Lysosome",
+            "Nucleus"
+          ],
+          "answerIndex": 0,
+          "hint": "Think 'powerhouse'.",
+          "explanation": "Mitochondria generate ATP during cellular respiration."
+        },
+        {
+          "type": "mcq",
+          "id": "s02_q2",
+          "prompt": "The organelle that stores most DNA is the:",
+          "difficulty": "easy",
+          "topic": "Organelles",
+          "subtopic": "Genetic control",
+          "cognitive": "recall",
+          "options": [
+            "Nucleus",
+            "Ribosome",
+            "Smooth ER",
+            "Vacuole"
+          ],
+          "answerIndex": 0,
+          "hint": "Where are chromosomes located?",
+          "explanation": "The nucleus contains most of the cell’s DNA."
+        },
+        {
+          "type": "tf",
+          "id": "s02_q3",
+          "prompt": "Ribosomes are the sites of protein synthesis.",
+          "difficulty": "easy",
+          "topic": "Organelles",
+          "subtopic": "Protein synthesis",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Ribosomes build polypeptides.",
+          "explanation": "Ribosomes translate mRNA into proteins."
+        },
+        {
+          "type": "msq",
+          "id": "s02_q4",
+          "prompt": "Which are part of the protein secretion pathway?",
+          "difficulty": "medium",
+          "topic": "Organelles",
+          "subtopic": "Protein trafficking",
+          "cognitive": "understand",
+          "options": [
+            "Rough ER",
+            "Golgi apparatus",
+            "Transport vesicles",
+            "Mitochondrion"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Follow the 'make → modify → ship' route.",
+          "explanation": "Secreted proteins typically go RER → Golgi → vesicles → membrane."
+        },
+        {
+          "type": "mcq",
+          "id": "s02_q5",
+          "prompt": "A cell that detoxifies drugs most likely has abundant:",
+          "difficulty": "medium",
+          "topic": "Organelles",
+          "subtopic": "Detox",
+          "cognitive": "apply",
+          "options": [
+            "Smooth ER",
+            "Chloroplasts",
+            "Centrioles",
+            "Ribosomal RNA"
+          ],
+          "answerIndex": 0,
+          "hint": "Detox enzymes are often in a membrane network.",
+          "explanation": "Smooth ER is important for lipid synthesis and detoxification."
+        },
+        {
+          "type": "mcq",
+          "id": "s02_q6",
+          "prompt": "Which organelle modifies and packages proteins for shipping?",
+          "difficulty": "easy",
+          "topic": "Organelles",
+          "subtopic": "Golgi",
+          "cognitive": "recall",
+          "options": [
+            "Golgi apparatus",
+            "Nucleolus",
+            "Cell wall",
+            "Cytoskeleton"
+          ],
+          "answerIndex": 0,
+          "hint": "Think 'post office'.",
+          "explanation": "The Golgi modifies, sorts, and packages proteins."
+        },
+        {
+          "type": "tf",
+          "id": "s02_q7",
+          "prompt": "Lysosomes contain enzymes that break down cellular waste.",
+          "difficulty": "medium",
+          "topic": "Organelles",
+          "subtopic": "Lysosomes",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "They digest and recycle.",
+          "explanation": "Lysosomes are digestion/recycling organelles."
+        },
+        {
+          "type": "mcq",
+          "id": "s02_q8",
+          "prompt": "The organelle most associated with photosynthesis is the:",
+          "difficulty": "easy",
+          "topic": "Organelles",
+          "subtopic": "Plant organelles",
+          "cognitive": "recall",
+          "options": [
+            "Chloroplast",
+            "Mitochondrion",
+            "Ribosome",
+            "Centrosome"
+          ],
+          "answerIndex": 0,
+          "hint": "Plants use a green organelle.",
+          "explanation": "Chloroplasts carry out photosynthesis."
+        }
+      ]
+    },
+    {
+      "id": "station_03_prok_vs_euk",
+      "title": "Prokaryotic vs Eukaryotic Cells",
+      "passPercent": 65,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Two Cell Blueprints",
+        "bullets": [
+          "Prokaryotes lack a nucleus and membrane-bound organelles.",
+          "Eukaryotes have a nucleus and many organelles (compartmentalization).",
+          "Both share essentials: membrane, cytoplasm, DNA, and ribosomes."
+        ],
+        "imageAsset": "assets/world_1/prok_vs_euk_clean.png"
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s03_q1",
+          "prompt": "A cell with DNA in a nucleoid region (no nucleus) is a:",
+          "difficulty": "easy",
+          "topic": "Cell Types",
+          "subtopic": "Prokaryotes vs Eukaryotes",
+          "cognitive": "recall",
+          "options": [
+            "Prokaryotic cell",
+            "Eukaryotic cell",
+            "Plant cell only",
+            "Animal cell only"
+          ],
+          "answerIndex": 0,
+          "hint": "No nucleus = ?",
+          "explanation": "Prokaryotes lack a membrane-bound nucleus."
+        },
+        {
+          "type": "tf",
+          "id": "s03_q2",
+          "prompt": "Both prokaryotic and eukaryotic cells have ribosomes.",
+          "difficulty": "easy",
+          "topic": "Cell Types",
+          "subtopic": "Shared features",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "All cells must make proteins.",
+          "explanation": "Ribosomes are found in all cells."
+        },
+        {
+          "type": "mcq",
+          "id": "s03_q3",
+          "prompt": "Typical cell division in bacteria is called:",
+          "difficulty": "easy",
+          "topic": "Cell Types",
+          "subtopic": "Reproduction",
+          "cognitive": "recall",
+          "options": [
+            "Binary fission",
+            "Mitosis",
+            "Meiosis",
+            "Budding with a nucleus"
+          ],
+          "answerIndex": 0,
+          "hint": "Bacteria split in two.",
+          "explanation": "Binary fission is common in prokaryotes."
+        },
+        {
+          "type": "msq",
+          "id": "s03_q4",
+          "prompt": "Which features are usually found in eukaryotic cells?",
+          "difficulty": "medium",
+          "topic": "Cell Types",
+          "subtopic": "Eukaryote traits",
+          "cognitive": "understand",
+          "options": [
+            "Nucleus",
+            "Mitochondria",
+            "Membrane-bound organelles",
+            "Nucleoid"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Choose traits linked to compartmentalization.",
+          "explanation": "Eukaryotes have a nucleus and membrane-bound organelles; nucleoid is prokaryotic."
+        },
+        {
+          "type": "mcq",
+          "id": "s03_q5",
+          "prompt": "A structure common in bacteria but absent in animal cells is the:",
+          "difficulty": "medium",
+          "topic": "Cell Types",
+          "subtopic": "Cell structures",
+          "cognitive": "understand",
+          "options": [
+            "Cell wall",
+            "Nucleus",
+            "Mitochondrion",
+            "Golgi apparatus"
+          ],
+          "answerIndex": 0,
+          "hint": "Think about rigid outer support.",
+          "explanation": "Animals lack cell walls; many bacteria have them."
+        },
+        {
+          "type": "mcq",
+          "id": "s03_q6",
+          "prompt": "Prokaryotic chromosomes are usually:",
+          "difficulty": "medium",
+          "topic": "Cell Types",
+          "subtopic": "DNA organization",
+          "cognitive": "recall",
+          "options": [
+            "Circular",
+            "Linear and paired",
+            "Inside a nucleus",
+            "Made of cellulose"
+          ],
+          "answerIndex": 0,
+          "hint": "Most bacteria have one circular chromosome.",
+          "explanation": "Prokaryotes commonly have circular DNA."
+        },
+        {
+          "type": "tf",
+          "id": "s03_q7",
+          "prompt": "All eukaryotes are multicellular.",
+          "difficulty": "easy",
+          "topic": "Cell Types",
+          "subtopic": "Diversity",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "Many protists and yeasts are single-celled.",
+          "explanation": "Some eukaryotes are unicellular."
+        },
+        {
+          "type": "msq",
+          "id": "s03_q8",
+          "prompt": "Which features are shared by all cells?",
+          "difficulty": "medium",
+          "topic": "Cell Types",
+          "subtopic": "Shared features",
+          "cognitive": "recall",
+          "options": [
+            "Plasma membrane",
+            "Cytoplasm",
+            "DNA",
+            "Mitochondria"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Mitochondria are only in eukaryotes.",
+          "explanation": "All cells have membranes, cytoplasm, and genetic material."
+        }
+      ]
+    },
+    {
+      "id": "station_04_cell_types_tissues",
+      "title": "Cell Types and Tissue Specialization",
+      "passPercent": 65,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Same DNA, Different Jobs",
+        "bullets": [
+          "Cells specialize by turning different genes on and off (differentiation).",
+          "Animal tissues: epithelial, connective, muscle, nervous.",
+          "Plant tissues: dermal, vascular, ground."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s04_q1",
+          "prompt": "The process where cells become specialized is called:",
+          "difficulty": "easy",
+          "topic": "Cell Specialization",
+          "subtopic": "Differentiation",
+          "cognitive": "recall",
+          "options": [
+            "Differentiation",
+            "Diffusion",
+            "Fermentation",
+            "Replication"
+          ],
+          "answerIndex": 0,
+          "hint": "Specialization has a specific term.",
+          "explanation": "Differentiation produces specialized cell types."
+        },
+        {
+          "type": "msq",
+          "id": "s04_q2",
+          "prompt": "Which are major animal tissue types?",
+          "difficulty": "easy",
+          "topic": "Cell Specialization",
+          "subtopic": "Animal tissues",
+          "cognitive": "recall",
+          "options": [
+            "Epithelial",
+            "Connective",
+            "Muscle",
+            "Nervous"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hint": "These are the four classic animal tissues.",
+          "explanation": "Animals have epithelial, connective, muscle, and nervous tissues."
+        },
+        {
+          "type": "mcq",
+          "id": "s04_q3",
+          "prompt": "Plant tissue responsible for transport (xylem/phloem) is:",
+          "difficulty": "easy",
+          "topic": "Cell Specialization",
+          "subtopic": "Plant tissues",
+          "cognitive": "recall",
+          "options": [
+            "Vascular tissue",
+            "Dermal tissue",
+            "Ground tissue",
+            "Epithelial tissue"
+          ],
+          "answerIndex": 0,
+          "hint": "Xylem and phloem belong together.",
+          "explanation": "Vascular tissue transports water and sugars."
+        },
+        {
+          "type": "tf",
+          "id": "s04_q4",
+          "prompt": "Most specialized cells have the same DNA but express different genes.",
+          "difficulty": "medium",
+          "topic": "Cell Specialization",
+          "subtopic": "Gene expression",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Think 'same book, different chapters read'.",
+          "explanation": "Different gene expression patterns create different cell structures and functions."
+        },
+        {
+          "type": "mcq",
+          "id": "s04_q5",
+          "prompt": "A red blood cell lacks a nucleus mainly to:",
+          "difficulty": "medium",
+          "topic": "Cell Specialization",
+          "subtopic": "Examples",
+          "cognitive": "apply",
+          "options": [
+            "Make more room for hemoglobin",
+            "Make more mitochondria",
+            "Increase DNA replication",
+            "Perform photosynthesis"
+          ],
+          "answerIndex": 0,
+          "hint": "Which option improves oxygen transport?",
+          "explanation": "Removing the nucleus increases space for hemoglobin."
+        },
+        {
+          "type": "mcq",
+          "id": "s04_q6",
+          "prompt": "Cells specialized to transmit electrical signals are:",
+          "difficulty": "easy",
+          "topic": "Cell Specialization",
+          "subtopic": "Animal tissues",
+          "cognitive": "recall",
+          "options": [
+            "Neurons",
+            "Adipocytes",
+            "Chondrocytes",
+            "Erythrocytes"
+          ],
+          "answerIndex": 0,
+          "hint": "Think nervous system.",
+          "explanation": "Neurons carry electrical impulses."
+        },
+        {
+          "type": "mcq",
+          "id": "s04_q7",
+          "prompt": "A major function of plant ground tissue is:",
+          "difficulty": "medium",
+          "topic": "Cell Specialization",
+          "subtopic": "Plant tissues",
+          "cognitive": "understand",
+          "options": [
+            "Photosynthesis and storage",
+            "Moving blood cells",
+            "Producing antibodies",
+            "Separating chromosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Ground tissue does a lot of 'everyday' work.",
+          "explanation": "Ground tissue includes photosynthetic and storage tissues."
+        },
+        {
+          "type": "tf",
+          "id": "s04_q8",
+          "prompt": "Many muscle cells contain numerous mitochondria because they need lots of ATP.",
+          "difficulty": "medium",
+          "topic": "Cell Specialization",
+          "subtopic": "Energy demand",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "More energy demand = more mitochondria.",
+          "explanation": "Muscle contraction requires ATP, so mitochondria are abundant."
+        }
+      ]
+    },
+    {
+      "id": "station_05_cell_modifications",
+      "title": "Cell Modifications and Adaptations",
+      "passPercent": 65,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Upgrades for Efficiency",
+        "bullets": [
+          "Microvilli and root hairs increase surface area for absorption.",
+          "Cilia move fluid; flagella move cells.",
+          "High surface area-to-volume ratio improves exchange of materials."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s05_q1",
+          "prompt": "Microvilli mainly function to:",
+          "difficulty": "easy",
+          "topic": "Cell Modifications",
+          "subtopic": "Surface area",
+          "cognitive": "recall",
+          "options": [
+            "Increase surface area for absorption",
+            "Store DNA",
+            "Make ATP",
+            "Move the whole cell"
+          ],
+          "answerIndex": 0,
+          "hint": "Think of finger-like folds.",
+          "explanation": "Microvilli increase surface area to absorb more nutrients."
+        },
+        {
+          "type": "tf",
+          "id": "s05_q2",
+          "prompt": "When a cell gets larger, its volume increases faster than its surface area.",
+          "difficulty": "easy",
+          "topic": "Cell Modifications",
+          "subtopic": "SA:V ratio",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Compare cubes: volume grows faster.",
+          "explanation": "SA:V ratio decreases as size increases, reducing exchange efficiency."
+        },
+        {
+          "type": "mcq",
+          "id": "s05_q3",
+          "prompt": "The structure that helps sperm cells swim is a:",
+          "difficulty": "easy",
+          "topic": "Cell Modifications",
+          "subtopic": "Movement",
+          "cognitive": "recall",
+          "options": [
+            "Flagellum",
+            "Microvillus",
+            "Vacuole",
+            "Cell wall"
+          ],
+          "answerIndex": 0,
+          "hint": "It’s a tail-like structure.",
+          "explanation": "Flagella propel cells through fluid."
+        },
+        {
+          "type": "msq",
+          "id": "s05_q4",
+          "prompt": "Which structures primarily increase surface area for absorption?",
+          "difficulty": "medium",
+          "topic": "Cell Modifications",
+          "subtopic": "Absorption",
+          "cognitive": "understand",
+          "options": [
+            "Microvilli",
+            "Root hairs",
+            "Large cell size",
+            "Membrane folds"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Pick the options that add more 'contact area'.",
+          "explanation": "Microvilli, root hairs, and membrane folding increase surface area."
+        },
+        {
+          "type": "mcq",
+          "id": "s05_q5",
+          "prompt": "Root hair cells help plants mainly by:",
+          "difficulty": "medium",
+          "topic": "Cell Modifications",
+          "subtopic": "Plant adaptation",
+          "cognitive": "apply",
+          "options": [
+            "Increasing water and mineral uptake",
+            "Producing oxygen directly",
+            "Performing mitosis faster",
+            "Digesting proteins"
+          ],
+          "answerIndex": 0,
+          "hint": "Roots absorb from soil.",
+          "explanation": "Root hairs increase surface area for absorption from soil."
+        },
+        {
+          "type": "mcq",
+          "id": "s05_q6",
+          "prompt": "Compared with flagella, cilia are usually:",
+          "difficulty": "medium",
+          "topic": "Cell Modifications",
+          "subtopic": "Cilia vs flagella",
+          "cognitive": "understand",
+          "options": [
+            "Shorter and more numerous",
+            "Longer and fewer",
+            "Made of DNA",
+            "Used only for photosynthesis"
+          ],
+          "answerIndex": 0,
+          "hint": "Cilia are like tiny oars.",
+          "explanation": "Cilia are typically shorter and present in large numbers."
+        },
+        {
+          "type": "tf",
+          "id": "s05_q7",
+          "prompt": "Microvilli beat like cilia to move mucus.",
+          "difficulty": "medium",
+          "topic": "Cell Modifications",
+          "subtopic": "Microvilli vs cilia",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "Microvilli increase surface area; cilia move fluid.",
+          "explanation": "Microvilli are non-motile folds for absorption."
+        },
+        {
+          "type": "mcq",
+          "id": "s05_q8",
+          "prompt": "A biconcave red blood cell shape helps by:",
+          "difficulty": "hard",
+          "topic": "Cell Modifications",
+          "subtopic": "RBC adaptation",
+          "cognitive": "understand",
+          "options": [
+            "Increasing surface area for gas exchange",
+            "Adding a nucleus",
+            "Producing chlorophyll",
+            "Blocking diffusion"
+          ],
+          "answerIndex": 0,
+          "hint": "More surface area improves exchange.",
+          "explanation": "The biconcave shape increases surface area and flexibility."
+        }
+      ]
+    },
+    {
+      "id": "station_06_cell_cycle_checkpoints",
+      "title": "Cell Cycle + Checkpoints",
+      "passPercent": 70,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "The Cell’s Schedule and Quality Control",
+        "bullets": [
+          "Interphase: G1 (growth), S (DNA replication), G2 (prep).",
+          "M phase: mitosis (nuclear division) + cytokinesis (cell split).",
+          "Checkpoints pause the cycle if DNA is damaged or division setup is incorrect."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s06_q1",
+          "prompt": "DNA replication occurs during:",
+          "difficulty": "easy",
+          "topic": "Cell Cycle",
+          "subtopic": "Phases",
+          "cognitive": "recall",
+          "options": [
+            "S phase",
+            "G1",
+            "G2",
+            "M phase"
+          ],
+          "answerIndex": 0,
+          "hint": "S stands for synthesis of DNA.",
+          "explanation": "S phase is when DNA is replicated."
+        },
+        {
+          "type": "mcq",
+          "id": "s06_q2",
+          "prompt": "Which phase includes mitosis and cytokinesis?",
+          "difficulty": "easy",
+          "topic": "Cell Cycle",
+          "subtopic": "Phases",
+          "cognitive": "recall",
+          "options": [
+            "M phase",
+            "G1",
+            "S phase",
+            "G2"
+          ],
+          "answerIndex": 0,
+          "hint": "Think 'M for mitosis'.",
+          "explanation": "M phase includes mitosis and cytokinesis."
+        },
+        {
+          "type": "tf",
+          "id": "s06_q3",
+          "prompt": "Cell-cycle checkpoints help prevent damaged DNA from being passed on.",
+          "difficulty": "medium",
+          "topic": "Cell Cycle",
+          "subtopic": "Checkpoints",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "They act like quality control.",
+          "explanation": "Checkpoints pause the cycle if problems are detected."
+        },
+        {
+          "type": "msq",
+          "id": "s06_q4",
+          "prompt": "Which are parts of interphase?",
+          "difficulty": "easy",
+          "topic": "Cell Cycle",
+          "subtopic": "Interphase",
+          "cognitive": "recall",
+          "options": [
+            "G1",
+            "S",
+            "G2",
+            "Anaphase"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Interphase is everything before M phase.",
+          "explanation": "Interphase consists of G1, S, and G2."
+        },
+        {
+          "type": "mcq",
+          "id": "s06_q5",
+          "prompt": "A checkpoint that stops the cycle when DNA is damaged is most like:",
+          "difficulty": "medium",
+          "topic": "Cell Cycle",
+          "subtopic": "Analogy",
+          "cognitive": "apply",
+          "options": [
+            "Quality control before production continues",
+            "A random timer",
+            "A cell wall",
+            "A pigment"
+          ],
+          "answerIndex": 0,
+          "hint": "Think factory inspection.",
+          "explanation": "Checkpoints act as quality control to prevent errors from spreading."
+        },
+        {
+          "type": "mcq",
+          "id": "s06_q6",
+          "prompt": "The G1 checkpoint mainly checks:",
+          "difficulty": "medium",
+          "topic": "Cell Cycle",
+          "subtopic": "Checkpoints",
+          "cognitive": "understand",
+          "options": [
+            "Cell size and DNA damage before S phase",
+            "Whether chromatids separated",
+            "Whether oxygen is present",
+            "Whether chlorophyll is active"
+          ],
+          "answerIndex": 0,
+          "hint": "G1 decides if the cell should commit to DNA replication.",
+          "explanation": "G1 checkpoint assesses readiness to enter S phase."
+        },
+        {
+          "type": "mcq",
+          "id": "s06_q7",
+          "prompt": "A cell in G0 is best described as:",
+          "difficulty": "medium",
+          "topic": "Cell Cycle",
+          "subtopic": "G0",
+          "cognitive": "understand",
+          "options": [
+            "Not actively dividing",
+            "Duplicating DNA",
+            "Separating chromatids",
+            "Performing crossing over"
+          ],
+          "answerIndex": 0,
+          "hint": "G0 is a resting/non-dividing state.",
+          "explanation": "Many cells exit the cycle into G0 and do normal functions."
+        },
+        {
+          "type": "tf",
+          "id": "s06_q8",
+          "prompt": "Cytokinesis occurs during interphase.",
+          "difficulty": "easy",
+          "topic": "Cell Cycle",
+          "subtopic": "Phases",
+          "cognitive": "recall",
+          "answerBool": false,
+          "hint": "Cytokinesis happens in M phase.",
+          "explanation": "Cytokinesis is part of the M phase."
+        }
+      ]
+    },
+    {
+      "id": "station_07_mitosis_2n6",
+      "title": "Mitosis (2n=6 chromosome accounting)",
+      "passPercent": 70,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Making Identical Body Cells",
+        "bullets": [
+          "Mitosis produces two genetically identical diploid cells.",
+          "After S phase, chromosomes are duplicated into sister chromatids.",
+          "For a cell with 2n=6, each daughter cell ends mitosis with 6 chromosomes."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s07_q1",
+          "prompt": "Mitosis produces daughter cells that are usually:",
+          "difficulty": "easy",
+          "topic": "Mitosis",
+          "subtopic": "Outcome",
+          "cognitive": "recall",
+          "options": [
+            "Genetically identical to the parent cell",
+            "Haploid and genetically unique",
+            "Always mutated",
+            "Half the size and half the DNA"
+          ],
+          "answerIndex": 0,
+          "hint": "Mitosis is for growth/repair.",
+          "explanation": "Mitosis produces identical diploid cells (in most contexts)."
+        },
+        {
+          "type": "mcq",
+          "id": "s07_q2",
+          "prompt": "In a species with 2n=6, a somatic cell after mitosis will have:",
+          "difficulty": "medium",
+          "topic": "Mitosis",
+          "subtopic": "Chromosome number",
+          "cognitive": "apply",
+          "options": [
+            "6 chromosomes",
+            "3 chromosomes",
+            "12 chromosomes",
+            "18 chromosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Mitosis preserves chromosome number.",
+          "explanation": "Mitosis keeps the diploid number the same."
+        },
+        {
+          "type": "tf",
+          "id": "s07_q3",
+          "prompt": "During anaphase of mitosis, sister chromatids separate.",
+          "difficulty": "easy",
+          "topic": "Mitosis",
+          "subtopic": "Stages",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Anaphase = separation.",
+          "explanation": "Sister chromatids are pulled to opposite poles in anaphase."
+        },
+        {
+          "type": "msq",
+          "id": "s07_q4",
+          "prompt": "Which stages occur in mitosis?",
+          "difficulty": "easy",
+          "topic": "Mitosis",
+          "subtopic": "Stages",
+          "cognitive": "recall",
+          "options": [
+            "Prophase",
+            "Metaphase",
+            "Anaphase",
+            "Telophase"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "hint": "PMAT is the mnemonic.",
+          "explanation": "Mitosis is commonly summarized as PMAT."
+        },
+        {
+          "type": "mcq",
+          "id": "s07_q5",
+          "prompt": "After S phase in a 2n=6 cell, the cell has:",
+          "difficulty": "medium",
+          "topic": "Mitosis",
+          "subtopic": "DNA replication",
+          "cognitive": "understand",
+          "options": [
+            "6 chromosomes made of 12 chromatids",
+            "12 chromosomes made of 12 chromatids",
+            "3 chromosomes made of 6 chromatids",
+            "6 chromosomes made of 6 chromatids"
+          ],
+          "answerIndex": 0,
+          "hint": "Chromosome count stays the same; chromatids double.",
+          "explanation": "DNA replication duplicates chromatids but does not double chromosome number."
+        },
+        {
+          "type": "mcq",
+          "id": "s07_q6",
+          "prompt": "During metaphase, chromosomes line up at the:",
+          "difficulty": "easy",
+          "topic": "Mitosis",
+          "subtopic": "Stages",
+          "cognitive": "recall",
+          "options": [
+            "Metaphase plate",
+            "Nucleolus",
+            "Cell wall",
+            "Thylakoid membrane"
+          ],
+          "answerIndex": 0,
+          "hint": "Meta = middle.",
+          "explanation": "Chromosomes align at the cell’s equator (metaphase plate)."
+        },
+        {
+          "type": "mcq",
+          "id": "s07_q7",
+          "prompt": "In a 2n=6 cell during anaphase of mitosis, how many chromosomes move toward ONE pole?",
+          "difficulty": "hard",
+          "topic": "Mitosis",
+          "subtopic": "2n=6 accounting",
+          "cognitive": "apply",
+          "options": [
+            "6",
+            "3",
+            "12",
+            "18"
+          ],
+          "answerIndex": 0,
+          "hint": "After chromatids separate, each becomes a chromosome.",
+          "explanation": "Each pole receives 6 chromosomes (one from each separated chromatid pair)."
+        },
+        {
+          "type": "tf",
+          "id": "s07_q8",
+          "prompt": "Mitosis is the process that produces gametes (sperm/egg cells).",
+          "difficulty": "easy",
+          "topic": "Mitosis",
+          "subtopic": "Purpose",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "Gametes are made by meiosis.",
+          "explanation": "Mitosis is for growth/repair; meiosis makes gametes."
+        }
+      ]
+    },
+    {
+      "id": "station_08_meiosis_2n6",
+      "title": "Meiosis (2n=6; crossing over/variation)",
+      "passPercent": 70,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Making Gametes + Creating Variation",
+        "bullets": [
+          "Meiosis reduces chromosome number: 2n → n (diploid to haploid).",
+          "Crossing over (prophase I) and independent assortment create variation.",
+          "For 2n=6, gametes are n=3 and are genetically unique."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s08_q1",
+          "prompt": "Meiosis produces cells that are:",
+          "difficulty": "easy",
+          "topic": "Meiosis",
+          "subtopic": "Outcome",
+          "cognitive": "recall",
+          "options": [
+            "Haploid",
+            "Diploid",
+            "Always identical",
+            "Always somatic"
+          ],
+          "answerIndex": 0,
+          "hint": "Gametes have half the number.",
+          "explanation": "Meiosis produces haploid cells."
+        },
+        {
+          "type": "mcq",
+          "id": "s08_q2",
+          "prompt": "If 2n=6, then the haploid number n is:",
+          "difficulty": "easy",
+          "topic": "Meiosis",
+          "subtopic": "Chromosome number",
+          "cognitive": "apply",
+          "options": [
+            "3",
+            "6",
+            "12",
+            "2"
+          ],
+          "answerIndex": 0,
+          "hint": "Half of 6 is 3.",
+          "explanation": "Haploid number is half the diploid number."
+        },
+        {
+          "type": "tf",
+          "id": "s08_q3",
+          "prompt": "Crossing over happens during prophase I of meiosis.",
+          "difficulty": "medium",
+          "topic": "Meiosis",
+          "subtopic": "Variation",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "It’s an early Meiosis I event.",
+          "explanation": "Crossing over occurs when homologous chromosomes pair in prophase I."
+        },
+        {
+          "type": "msq",
+          "id": "s08_q4",
+          "prompt": "Which processes increase genetic variation in meiosis?",
+          "difficulty": "medium",
+          "topic": "Meiosis",
+          "subtopic": "Variation",
+          "cognitive": "understand",
+          "options": [
+            "Crossing over",
+            "Independent assortment",
+            "Binary fission",
+            "Random fertilization"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Pick variation sources connected to sexual reproduction.",
+          "explanation": "Meiosis shuffles genes via crossing over and assortment; fertilization adds more randomness."
+        },
+        {
+          "type": "mcq",
+          "id": "s08_q5",
+          "prompt": "The main event of meiosis I is separation of:",
+          "difficulty": "medium",
+          "topic": "Meiosis",
+          "subtopic": "Meiosis I vs II",
+          "cognitive": "understand",
+          "options": [
+            "Homologous chromosomes",
+            "Sister chromatids",
+            "Ribosomes",
+            "Amino acids"
+          ],
+          "answerIndex": 0,
+          "hint": "Meiosis I is the reduction division.",
+          "explanation": "Meiosis I separates homologous chromosome pairs."
+        },
+        {
+          "type": "mcq",
+          "id": "s08_q6",
+          "prompt": "In meiosis, homologous chromosome pairs align during:",
+          "difficulty": "medium",
+          "topic": "Meiosis",
+          "subtopic": "Meiosis I",
+          "cognitive": "understand",
+          "options": [
+            "Metaphase I",
+            "Metaphase II",
+            "Anaphase II",
+            "Telophase II"
+          ],
+          "answerIndex": 0,
+          "hint": "Pairs line up in the first division.",
+          "explanation": "Homologous pairs align in metaphase I."
+        },
+        {
+          "type": "mcq",
+          "id": "s08_q7",
+          "prompt": "Sister chromatids separate during:",
+          "difficulty": "medium",
+          "topic": "Meiosis",
+          "subtopic": "Meiosis II",
+          "cognitive": "understand",
+          "options": [
+            "Anaphase II",
+            "Anaphase I",
+            "Prophase I",
+            "Metaphase I"
+          ],
+          "answerIndex": 0,
+          "hint": "Meiosis II resembles mitosis.",
+          "explanation": "Sister chromatids separate in anaphase II."
+        },
+        {
+          "type": "mcq",
+          "id": "s08_q8",
+          "prompt": "Crossing over occurs between:",
+          "difficulty": "hard",
+          "topic": "Meiosis",
+          "subtopic": "Crossing over",
+          "cognitive": "understand",
+          "options": [
+            "Non-sister chromatids of homologous chromosomes",
+            "Sister chromatids only",
+            "Ribosomes and ER",
+            "Mitochondria and chloroplasts"
+          ],
+          "answerIndex": 0,
+          "hint": "Exchange happens between homologs, not sisters.",
+          "explanation": "Crossing over exchanges DNA between non-sister chromatids in a homologous pair."
+        }
+      ]
+    },
+    {
+      "id": "station_09_cell_cycle_malfunction",
+      "title": "Cell Cycle Malfunction (nondisjunction/cancer concept)",
+      "passPercent": 80,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "When Division Goes Wrong",
+        "bullets": [
+          "Nondisjunction is failure of chromosomes to separate properly in meiosis.",
+          "Checkpoint failure can allow damaged cells to keep dividing (cancer concept).",
+          "DNA repair reduces the chance that damage becomes a permanent mutation."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s09_q1",
+          "prompt": "Nondisjunction is best described as:",
+          "difficulty": "medium",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Errors",
+          "cognitive": "recall",
+          "options": [
+            "Failure of chromosomes to separate properly",
+            "DNA replication in G1",
+            "Protein synthesis on ribosomes",
+            "Diffusion of water"
+          ],
+          "answerIndex": 0,
+          "hint": "It’s a separation error.",
+          "explanation": "Nondisjunction occurs when chromosomes do not separate correctly."
+        },
+        {
+          "type": "tf",
+          "id": "s09_q2",
+          "prompt": "Nondisjunction during meiosis can produce gametes with extra or missing chromosomes.",
+          "difficulty": "medium",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Aneuploidy",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Think 'too many or too few'.",
+          "explanation": "This can lead to abnormal chromosome numbers in offspring."
+        },
+        {
+          "type": "mcq",
+          "id": "s09_q3",
+          "prompt": "A key role of checkpoints is to:",
+          "difficulty": "easy",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Checkpoints",
+          "cognitive": "understand",
+          "options": [
+            "Prevent damaged cells from dividing",
+            "Increase mutation rate",
+            "Stop diffusion",
+            "Make chlorophyll"
+          ],
+          "answerIndex": 0,
+          "hint": "They protect the genome.",
+          "explanation": "Checkpoints reduce the spread of DNA errors."
+        },
+        {
+          "type": "msq",
+          "id": "s09_q4",
+          "prompt": "Which outcomes can result from loss of cell-cycle control?",
+          "difficulty": "hard",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Consequences",
+          "cognitive": "understand",
+          "options": [
+            "Uncontrolled cell division",
+            "Tumor formation",
+            "Better osmosis control",
+            "Increased cancer risk (concept)"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Think growth regulation failures.",
+          "explanation": "Loss of control can allow abnormal growth and increase cancer risk."
+        },
+        {
+          "type": "mcq",
+          "id": "s09_q5",
+          "prompt": "DNA repair is important because it can:",
+          "difficulty": "medium",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "DNA repair",
+          "cognitive": "apply",
+          "options": [
+            "Fix damage before it becomes a permanent mutation",
+            "Turn ATP into glucose",
+            "Create ribosomes",
+            "Stop all cell division forever"
+          ],
+          "answerIndex": 0,
+          "hint": "Repair happens before copying.",
+          "explanation": "Repair before replication prevents errors from being copied."
+        },
+        {
+          "type": "mcq",
+          "id": "s09_q6",
+          "prompt": "In simple terms, cancer involves:",
+          "difficulty": "easy",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Cancer concept",
+          "cognitive": "understand",
+          "options": [
+            "Uncontrolled cell division",
+            "Perfect checkpoint control",
+            "Reduced mutation rate",
+            "Only meiosis"
+          ],
+          "answerIndex": 0,
+          "hint": "Cancer is a control problem.",
+          "explanation": "Cancer can result from loss of normal division control."
+        },
+        {
+          "type": "tf",
+          "id": "s09_q7",
+          "prompt": "Nondisjunction happens only in mitosis and never in meiosis.",
+          "difficulty": "medium",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Nondisjunction",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "It is especially important in meiosis.",
+          "explanation": "Nondisjunction can occur in meiosis and lead to abnormal gametes."
+        },
+        {
+          "type": "mcq",
+          "id": "s09_q8",
+          "prompt": "A gamete with an abnormal chromosome number is an example of:",
+          "difficulty": "hard",
+          "topic": "Cell Cycle Malfunction",
+          "subtopic": "Aneuploidy",
+          "cognitive": "recall",
+          "options": [
+            "Aneuploidy",
+            "Osmosis",
+            "Photosynthesis",
+            "Binary fission"
+          ],
+          "answerIndex": 0,
+          "hint": "Think abnormal chromosome counts.",
+          "explanation": "Aneuploidy means abnormal number of chromosomes."
+        }
+      ]
+    },
+    {
+      "id": "station_10_membrane_structure",
+      "title": "Membrane Structure (Fluid Mosaic)",
+      "passPercent": 70,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Fluid Mosaic Membrane",
+        "bullets": [
+          "Phospholipids form a bilayer: hydrophilic heads out, hydrophobic tails in.",
+          "Proteins act as channels, carriers, receptors, and enzymes.",
+          "Membranes are selective: some substances cross easily, others need help."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s10_q1",
+          "prompt": "A phospholipid bilayer forms because phospholipids are:",
+          "difficulty": "medium",
+          "topic": "Membrane Structure",
+          "subtopic": "Phospholipids",
+          "cognitive": "understand",
+          "options": [
+            "Amphipathic (both hydrophilic and hydrophobic)",
+            "Fully hydrophobic",
+            "Fully hydrophilic",
+            "Pure proteins"
+          ],
+          "answerIndex": 0,
+          "hint": "Heads like water; tails do not.",
+          "explanation": "Phospholipids have hydrophilic heads and hydrophobic tails."
+        },
+        {
+          "type": "tf",
+          "id": "s10_q2",
+          "prompt": "The term 'fluid mosaic' suggests membranes are rigid and unchanging.",
+          "difficulty": "easy",
+          "topic": "Membrane Structure",
+          "subtopic": "Model",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "Fluid means components can move.",
+          "explanation": "Membranes are dynamic and proteins/lipids can move laterally."
+        },
+        {
+          "type": "mcq",
+          "id": "s10_q3",
+          "prompt": "Which crosses the membrane most easily by simple diffusion?",
+          "difficulty": "easy",
+          "topic": "Membrane Structure",
+          "subtopic": "Permeability",
+          "cognitive": "apply",
+          "options": [
+            "Oxygen (O₂)",
+            "Sodium ion (Na⁺)",
+            "Glucose",
+            "Starch"
+          ],
+          "answerIndex": 0,
+          "hint": "Small and nonpolar crosses best.",
+          "explanation": "Small nonpolar molecules diffuse through the lipid core."
+        },
+        {
+          "type": "msq",
+          "id": "s10_q4",
+          "prompt": "Membrane proteins can function as:",
+          "difficulty": "easy",
+          "topic": "Membrane Structure",
+          "subtopic": "Protein roles",
+          "cognitive": "recall",
+          "options": [
+            "Transporters",
+            "Receptors",
+            "Enzymes",
+            "DNA storage"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Pick jobs done by proteins in membranes.",
+          "explanation": "Proteins can transport, signal (receptors), and catalyze reactions; DNA is mainly in nucleus/nucleoid."
+        },
+        {
+          "type": "mcq",
+          "id": "s10_q5",
+          "prompt": "Cholesterol in animal membranes mainly helps:",
+          "difficulty": "medium",
+          "topic": "Membrane Structure",
+          "subtopic": "Fluidity",
+          "cognitive": "understand",
+          "options": [
+            "Regulate membrane fluidity",
+            "Make ATP",
+            "Copy DNA",
+            "Perform photosynthesis"
+          ],
+          "answerIndex": 0,
+          "hint": "Think 'stability and flexibility'.",
+          "explanation": "Cholesterol buffers membrane fluidity and stability."
+        },
+        {
+          "type": "mcq",
+          "id": "s10_q6",
+          "prompt": "A protein that forms a pore for ions is typically a:",
+          "difficulty": "medium",
+          "topic": "Membrane Structure",
+          "subtopic": "Proteins",
+          "cognitive": "understand",
+          "options": [
+            "Channel protein",
+            "Storage protein",
+            "Chromosome",
+            "Microvillus"
+          ],
+          "answerIndex": 0,
+          "hint": "Channels provide a passageway.",
+          "explanation": "Channel proteins allow specific ions to cross."
+        },
+        {
+          "type": "tf",
+          "id": "s10_q7",
+          "prompt": "In a phospholipid bilayer, hydrophobic tails face inward away from water.",
+          "difficulty": "easy",
+          "topic": "Membrane Structure",
+          "subtopic": "Bilayer",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Tails avoid water.",
+          "explanation": "Hydrophobic tails cluster inward; heads face aqueous environments."
+        },
+        {
+          "type": "mcq",
+          "id": "s10_q8",
+          "prompt": "Which substance is least likely to cross the membrane by simple diffusion?",
+          "difficulty": "hard",
+          "topic": "Membrane Structure",
+          "subtopic": "Permeability",
+          "cognitive": "apply",
+          "options": [
+            "Glucose",
+            "Oxygen",
+            "Carbon dioxide",
+            "Steroid hormone"
+          ],
+          "answerIndex": 0,
+          "hint": "Big and polar needs help.",
+          "explanation": "Glucose is large and polar, so it needs a transporter."
+        }
+      ]
+    },
+    {
+      "id": "station_11_passive_transport",
+      "title": "Passive Transport (diffusion/osmosis/facilitated diffusion)",
+      "passPercent": 70,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Passive Transport: No ATP Needed",
+        "bullets": [
+          "Diffusion moves substances down a concentration gradient.",
+          "Osmosis is diffusion of water across a selectively permeable membrane.",
+          "Facilitated diffusion uses proteins but still moves down a gradient."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s11_q1",
+          "prompt": "Diffusion is the net movement of particles from:",
+          "difficulty": "easy",
+          "topic": "Passive Transport",
+          "subtopic": "Diffusion",
+          "cognitive": "recall",
+          "options": [
+            "High concentration to low concentration",
+            "Low concentration to high concentration",
+            "Inside to nucleus",
+            "Golgi to ER"
+          ],
+          "answerIndex": 0,
+          "hint": "Down the gradient.",
+          "explanation": "Diffusion moves down a concentration gradient."
+        },
+        {
+          "type": "tf",
+          "id": "s11_q2",
+          "prompt": "Osmosis is diffusion of water across a selectively permeable membrane.",
+          "difficulty": "easy",
+          "topic": "Passive Transport",
+          "subtopic": "Osmosis",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Water movement has its own term.",
+          "explanation": "Osmosis describes water diffusion across membranes."
+        },
+        {
+          "type": "mcq",
+          "id": "s11_q3",
+          "prompt": "Facilitated diffusion requires:",
+          "difficulty": "medium",
+          "topic": "Passive Transport",
+          "subtopic": "Facilitated diffusion",
+          "cognitive": "understand",
+          "options": [
+            "A membrane protein",
+            "ATP",
+            "Ribosomes",
+            "Cell wall breakdown"
+          ],
+          "answerIndex": 0,
+          "hint": "It uses a helper but no energy.",
+          "explanation": "Proteins help substances move down gradient without ATP."
+        },
+        {
+          "type": "msq",
+          "id": "s11_q4",
+          "prompt": "Which solutions can change animal cell volume by osmosis?",
+          "difficulty": "medium",
+          "topic": "Passive Transport",
+          "subtopic": "Tonicity",
+          "cognitive": "understand",
+          "options": [
+            "Hypotonic",
+            "Hypertonic",
+            "Isotonic",
+            "Vacuum"
+          ],
+          "answerIndices": [
+            0,
+            1
+          ],
+          "hint": "Pick the ones that cause water gain or loss.",
+          "explanation": "Hypotonic causes swelling; hypertonic causes shrinking; isotonic causes no net change."
+        },
+        {
+          "type": "mcq",
+          "id": "s11_q5",
+          "prompt": "A red blood cell placed in a hypertonic solution will:",
+          "difficulty": "medium",
+          "topic": "Passive Transport",
+          "subtopic": "Tonicity",
+          "cognitive": "apply",
+          "options": [
+            "Shrink",
+            "Burst",
+            "Stay the same size always",
+            "Start photosynthesis"
+          ],
+          "answerIndex": 0,
+          "hint": "Water leaves the cell.",
+          "explanation": "In hypertonic solution, water exits the cell causing it to shrink."
+        },
+        {
+          "type": "mcq",
+          "id": "s11_q6",
+          "prompt": "In an isotonic solution, an animal cell will:",
+          "difficulty": "medium",
+          "topic": "Passive Transport",
+          "subtopic": "Tonicity",
+          "cognitive": "understand",
+          "options": [
+            "Stay about the same size",
+            "Shrink rapidly",
+            "Burst rapidly",
+            "Lose all membrane proteins"
+          ],
+          "answerIndex": 0,
+          "hint": "No net water movement.",
+          "explanation": "Isotonic solutions cause no net water gain/loss."
+        },
+        {
+          "type": "tf",
+          "id": "s11_q7",
+          "prompt": "Facilitated diffusion can move molecules against their concentration gradient.",
+          "difficulty": "medium",
+          "topic": "Passive Transport",
+          "subtopic": "Facilitated diffusion",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "It is still passive.",
+          "explanation": "Facilitated diffusion moves down a gradient; active transport is needed to go up."
+        },
+        {
+          "type": "msq",
+          "id": "s11_q8",
+          "prompt": "Which are passive transport processes?",
+          "difficulty": "easy",
+          "topic": "Passive Transport",
+          "subtopic": "Passive types",
+          "cognitive": "recall",
+          "options": [
+            "Diffusion",
+            "Osmosis",
+            "Facilitated diffusion",
+            "Sodium-potassium pump"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Passive means no ATP use.",
+          "explanation": "Diffusion, osmosis, and facilitated diffusion are passive; the pump is active."
+        }
+      ]
+    },
+    {
+      "id": "station_12_active_bulk_transport",
+      "title": "Active + Bulk Transport (endo/exocytosis)",
+      "passPercent": 80,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Active and Bulk Transport",
+        "bullets": [
+          "Active transport moves substances against a gradient and requires energy.",
+          "Endocytosis brings materials in using vesicles; exocytosis releases them.",
+          "Bulk transport handles large particles and high-volume movement."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s12_q1",
+          "prompt": "Active transport differs from passive transport because active transport:",
+          "difficulty": "easy",
+          "topic": "Active Transport",
+          "subtopic": "Active vs passive",
+          "cognitive": "understand",
+          "options": [
+            "Uses energy to move against a gradient",
+            "Moves only water",
+            "Never uses proteins",
+            "Always moves down a gradient"
+          ],
+          "answerIndex": 0,
+          "hint": "Against gradient requires energy.",
+          "explanation": "Active transport uses energy to move substances uphill."
+        },
+        {
+          "type": "tf",
+          "id": "s12_q2",
+          "prompt": "Endocytosis brings substances into the cell using vesicles.",
+          "difficulty": "easy",
+          "topic": "Active Transport",
+          "subtopic": "Bulk transport",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Endo = in.",
+          "explanation": "Endocytosis forms vesicles to bring material into the cell."
+        },
+        {
+          "type": "mcq",
+          "id": "s12_q3",
+          "prompt": "Exocytosis is best described as:",
+          "difficulty": "easy",
+          "topic": "Active Transport",
+          "subtopic": "Bulk transport",
+          "cognitive": "recall",
+          "options": [
+            "Vesicles fusing with the membrane to release contents",
+            "Water moving through aquaporins",
+            "DNA replication",
+            "Diffusion of oxygen"
+          ],
+          "answerIndex": 0,
+          "hint": "Exo = out.",
+          "explanation": "Exocytosis exports materials out of the cell."
+        },
+        {
+          "type": "msq",
+          "id": "s12_q4",
+          "prompt": "Which are types of endocytosis?",
+          "difficulty": "medium",
+          "topic": "Active Transport",
+          "subtopic": "Endocytosis types",
+          "cognitive": "recall",
+          "options": [
+            "Phagocytosis",
+            "Pinocytosis",
+            "Receptor-mediated endocytosis",
+            "Glycolysis"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Three are 'bringing in' mechanisms.",
+          "explanation": "Phagocytosis, pinocytosis, and receptor-mediated endocytosis are endocytosis types."
+        },
+        {
+          "type": "mcq",
+          "id": "s12_q5",
+          "prompt": "A white blood cell engulfing a bacterium is an example of:",
+          "difficulty": "medium",
+          "topic": "Active Transport",
+          "subtopic": "Examples",
+          "cognitive": "apply",
+          "options": [
+            "Phagocytosis",
+            "Osmosis",
+            "Facilitated diffusion",
+            "Photosynthesis"
+          ],
+          "answerIndex": 0,
+          "hint": "Cell 'eating' large particles.",
+          "explanation": "Phagocytosis is engulfment of large particles/cells."
+        },
+        {
+          "type": "mcq",
+          "id": "s12_q6",
+          "prompt": "The sodium–potassium pump is an example of:",
+          "difficulty": "hard",
+          "topic": "Active Transport",
+          "subtopic": "Pumps",
+          "cognitive": "understand",
+          "options": [
+            "Primary active transport",
+            "Facilitated diffusion",
+            "Osmosis",
+            "Pinocytosis"
+          ],
+          "answerIndex": 0,
+          "hint": "It uses ATP directly.",
+          "explanation": "Primary active transport uses ATP to move ions against gradients."
+        },
+        {
+          "type": "tf",
+          "id": "s12_q7",
+          "prompt": "Exocytosis can add new membrane proteins to the plasma membrane.",
+          "difficulty": "medium",
+          "topic": "Active Transport",
+          "subtopic": "Exocytosis",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Vesicle fusion adds membrane components.",
+          "explanation": "Vesicles fuse with the membrane, inserting proteins and lipids."
+        },
+        {
+          "type": "mcq",
+          "id": "s12_q8",
+          "prompt": "Receptor-mediated endocytosis is best described as:",
+          "difficulty": "medium",
+          "topic": "Active Transport",
+          "subtopic": "Selectivity",
+          "cognitive": "understand",
+          "options": [
+            "Selective uptake using specific receptors",
+            "Random water intake only",
+            "ATP production in mitochondria",
+            "Chromosome pairing"
+          ],
+          "answerIndex": 0,
+          "hint": "Receptors make it selective.",
+          "explanation": "It concentrates specific molecules through receptor binding."
+        }
+      ]
+    },
+    {
+      "id": "station_13_macromolecules",
+      "title": "Biological Macromolecules",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "The Four Big Biomolecules",
+        "bullets": [
+          "Carbohydrates: quick energy and structural support.",
+          "Lipids: membranes, hormones, long-term energy storage.",
+          "Proteins: structure, transport, signaling, and enzymes; nucleic acids store information."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s13_q1",
+          "prompt": "Which macromolecule class includes enzymes?",
+          "difficulty": "easy",
+          "topic": "Macromolecules",
+          "subtopic": "Proteins",
+          "cognitive": "recall",
+          "options": [
+            "Proteins",
+            "Carbohydrates",
+            "Lipids",
+            "Nucleic acids"
+          ],
+          "answerIndex": 0,
+          "hint": "Enzymes are usually proteins.",
+          "explanation": "Most enzymes are proteins."
+        },
+        {
+          "type": "mcq",
+          "id": "s13_q2",
+          "prompt": "Phospholipids are most directly associated with:",
+          "difficulty": "easy",
+          "topic": "Macromolecules",
+          "subtopic": "Lipids",
+          "cognitive": "understand",
+          "options": [
+            "Cell membranes",
+            "DNA replication",
+            "Ribosome assembly",
+            "Chromosome separation"
+          ],
+          "answerIndex": 0,
+          "hint": "They form bilayers.",
+          "explanation": "Phospholipids are major components of membranes."
+        },
+        {
+          "type": "tf",
+          "id": "s13_q3",
+          "prompt": "DNA and RNA are nucleic acids.",
+          "difficulty": "easy",
+          "topic": "Macromolecules",
+          "subtopic": "Nucleic acids",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Both store/transfer genetic information.",
+          "explanation": "DNA and RNA are nucleic acids."
+        },
+        {
+          "type": "msq",
+          "id": "s13_q4",
+          "prompt": "Which are major functions of carbohydrates?",
+          "difficulty": "medium",
+          "topic": "Macromolecules",
+          "subtopic": "Carbohydrates",
+          "cognitive": "understand",
+          "options": [
+            "Quick energy",
+            "Energy storage",
+            "Structural support",
+            "Protein catalysis"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Carbs can store energy and provide structure.",
+          "explanation": "Carbohydrates provide energy and structure; enzymes are proteins."
+        },
+        {
+          "type": "mcq",
+          "id": "s13_q5",
+          "prompt": "A monomer of proteins is an:",
+          "difficulty": "easy",
+          "topic": "Macromolecules",
+          "subtopic": "Monomers",
+          "cognitive": "recall",
+          "options": [
+            "Amino acid",
+            "Nucleotide",
+            "Fatty acid",
+            "Monosaccharide"
+          ],
+          "answerIndex": 0,
+          "hint": "Proteins are made of amino acids.",
+          "explanation": "Amino acids link to form polypeptides."
+        },
+        {
+          "type": "mcq",
+          "id": "s13_q6",
+          "prompt": "The monomer (building block) of nucleic acids is a:",
+          "difficulty": "easy",
+          "topic": "Macromolecules",
+          "subtopic": "Monomers",
+          "cognitive": "recall",
+          "options": [
+            "Nucleotide",
+            "Amino acid",
+            "Fatty acid",
+            "Monosaccharide"
+          ],
+          "answerIndex": 0,
+          "hint": "DNA/RNA are polymers of nucleotides.",
+          "explanation": "Nucleotides link to form DNA and RNA."
+        },
+        {
+          "type": "msq",
+          "id": "s13_q7",
+          "prompt": "Which are common functions of lipids?",
+          "difficulty": "medium",
+          "topic": "Macromolecules",
+          "subtopic": "Lipids",
+          "cognitive": "understand",
+          "options": [
+            "Long-term energy storage",
+            "Membrane structure",
+            "Hormone signaling",
+            "Enzyme catalysis"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Catalysis is mainly proteins.",
+          "explanation": "Lipids store energy, build membranes, and form some hormones."
+        },
+        {
+          "type": "tf",
+          "id": "s13_q8",
+          "prompt": "Starch is a major storage carbohydrate in plants.",
+          "difficulty": "easy",
+          "topic": "Macromolecules",
+          "subtopic": "Carbohydrates",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Plants store glucose as starch.",
+          "explanation": "Starch is the plant storage polysaccharide."
+        }
+      ]
+    },
+    {
+      "id": "station_14_metabolism",
+      "title": "Metabolism (anabolic vs catabolic)",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Metabolism: Build and Break",
+        "bullets": [
+          "Catabolic pathways break molecules down and release energy.",
+          "Anabolic pathways build molecules and require energy input.",
+          "ATP links energy-releasing reactions to energy-requiring work."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s14_q1",
+          "prompt": "Catabolic pathways generally:",
+          "difficulty": "easy",
+          "topic": "Metabolism",
+          "subtopic": "Catabolic vs anabolic",
+          "cognitive": "understand",
+          "options": [
+            "Break molecules down and release energy",
+            "Build large molecules from small ones",
+            "Store DNA in the nucleus",
+            "Stop enzyme activity"
+          ],
+          "answerIndex": 0,
+          "hint": "Catabolic = breakdown.",
+          "explanation": "Catabolism breaks down molecules and often releases energy."
+        },
+        {
+          "type": "mcq",
+          "id": "s14_q2",
+          "prompt": "Anabolic pathways generally:",
+          "difficulty": "easy",
+          "topic": "Metabolism",
+          "subtopic": "Catabolic vs anabolic",
+          "cognitive": "understand",
+          "options": [
+            "Build molecules and require energy",
+            "Always release energy",
+            "Occur only in chloroplasts",
+            "Destroy ATP"
+          ],
+          "answerIndex": 0,
+          "hint": "Anabolic = build.",
+          "explanation": "Anabolism builds molecules and requires energy."
+        },
+        {
+          "type": "tf",
+          "id": "s14_q3",
+          "prompt": "ATP helps link energy-releasing reactions to energy-requiring work.",
+          "difficulty": "medium",
+          "topic": "Metabolism",
+          "subtopic": "Energy coupling",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "ATP is the 'middleman'.",
+          "explanation": "ATP couples exergonic and endergonic processes."
+        },
+        {
+          "type": "msq",
+          "id": "s14_q4",
+          "prompt": "Which are examples of anabolic processes?",
+          "difficulty": "medium",
+          "topic": "Metabolism",
+          "subtopic": "Examples",
+          "cognitive": "apply",
+          "options": [
+            "Protein synthesis",
+            "Glycogen formation",
+            "Glucose breakdown",
+            "Lipid synthesis"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Anabolic builds larger molecules.",
+          "explanation": "Building polymers and lipids is anabolic; glucose breakdown is catabolic."
+        },
+        {
+          "type": "mcq",
+          "id": "s14_q5",
+          "prompt": "Metabolism is best described as:",
+          "difficulty": "easy",
+          "topic": "Metabolism",
+          "subtopic": "Definition",
+          "cognitive": "recall",
+          "options": [
+            "All chemical reactions in a cell",
+            "Only digestion",
+            "Only photosynthesis",
+            "Only DNA replication"
+          ],
+          "answerIndex": 0,
+          "hint": "It’s the cell’s total chemistry.",
+          "explanation": "Metabolism includes all cellular chemical reactions."
+        },
+        {
+          "type": "mcq",
+          "id": "s14_q6",
+          "prompt": "Photosynthesis is mainly a(n) ______ process.",
+          "difficulty": "medium",
+          "topic": "Metabolism",
+          "subtopic": "Anabolism vs catabolism",
+          "cognitive": "understand",
+          "options": [
+            "Anabolic",
+            "Catabolic",
+            "Osmotic",
+            "Mitotic"
+          ],
+          "answerIndex": 0,
+          "hint": "It builds sugars.",
+          "explanation": "Photosynthesis builds carbohydrates, so it is anabolic."
+        },
+        {
+          "type": "mcq",
+          "id": "s14_q7",
+          "prompt": "Cellular respiration is mainly a(n) ______ process.",
+          "difficulty": "medium",
+          "topic": "Metabolism",
+          "subtopic": "Anabolism vs catabolism",
+          "cognitive": "understand",
+          "options": [
+            "Catabolic",
+            "Anabolic",
+            "Photosynthetic",
+            "Nuclear"
+          ],
+          "answerIndex": 0,
+          "hint": "It breaks fuels down.",
+          "explanation": "Respiration breaks down glucose, so it is catabolic."
+        },
+        {
+          "type": "tf",
+          "id": "s14_q8",
+          "prompt": "Anabolic reactions typically require an input of energy.",
+          "difficulty": "easy",
+          "topic": "Metabolism",
+          "subtopic": "Energy",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Building needs energy.",
+          "explanation": "Anabolism usually uses ATP or other energy sources."
+        }
+      ]
+    },
+    {
+      "id": "station_15_enzymes_specificity",
+      "title": "Enzymes: specificity + action",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Enzymes Speed Reactions",
+        "bullets": [
+          "Enzymes lower activation energy and speed up reactions.",
+          "Active sites bind specific substrates (lock-and-key/induced fit).",
+          "Enzymes are not consumed and can be reused."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s15_q1",
+          "prompt": "Enzymes speed up reactions mainly by lowering:",
+          "difficulty": "easy",
+          "topic": "Enzymes",
+          "subtopic": "How enzymes work",
+          "cognitive": "recall",
+          "options": [
+            "Activation energy",
+            "Temperature",
+            "pH",
+            "Substrate mass"
+          ],
+          "answerIndex": 0,
+          "hint": "Think energy barrier.",
+          "explanation": "Enzymes lower activation energy."
+        },
+        {
+          "type": "tf",
+          "id": "s15_q2",
+          "prompt": "Enzymes are consumed during the reactions they catalyze.",
+          "difficulty": "easy",
+          "topic": "Enzymes",
+          "subtopic": "Catalysts",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "Catalysts are reused.",
+          "explanation": "Enzymes are not used up and can catalyze repeatedly."
+        },
+        {
+          "type": "mcq",
+          "id": "s15_q3",
+          "prompt": "The region where a substrate binds an enzyme is the:",
+          "difficulty": "easy",
+          "topic": "Enzymes",
+          "subtopic": "Structure",
+          "cognitive": "recall",
+          "options": [
+            "Active site",
+            "Nucleoid",
+            "Cell wall",
+            "Centromere"
+          ],
+          "answerIndex": 0,
+          "hint": "Where binding happens.",
+          "explanation": "The active site binds the substrate."
+        },
+        {
+          "type": "msq",
+          "id": "s15_q4",
+          "prompt": "Which statements describe enzyme specificity?",
+          "difficulty": "medium",
+          "topic": "Enzymes",
+          "subtopic": "Specificity",
+          "cognitive": "understand",
+          "options": [
+            "Active site shape fits certain substrates",
+            "One enzyme can catalyze any reaction",
+            "Chemical properties matter",
+            "Different enzymes catalyze different reactions"
+          ],
+          "answerIndices": [
+            0,
+            2,
+            3
+          ],
+          "hint": "Pick statements that explain 'why only some substrates fit'.",
+          "explanation": "Specificity depends on active-site shape and chemistry; enzymes are not universal."
+        },
+        {
+          "type": "mcq",
+          "id": "s15_q5",
+          "prompt": "The induced-fit model suggests that:",
+          "difficulty": "hard",
+          "topic": "Enzymes",
+          "subtopic": "Models",
+          "cognitive": "understand",
+          "options": [
+            "Enzymes change shape slightly when binding a substrate",
+            "Enzymes never change shape",
+            "Substrates change enzymes into lipids",
+            "Only membranes can bind substrates"
+          ],
+          "answerIndex": 0,
+          "hint": "Binding can adjust the fit.",
+          "explanation": "Induced fit means binding causes a slight enzyme shape change that improves catalysis."
+        },
+        {
+          "type": "mcq",
+          "id": "s15_q6",
+          "prompt": "The molecules that enzymes act on are called:",
+          "difficulty": "easy",
+          "topic": "Enzymes",
+          "subtopic": "Vocabulary",
+          "cognitive": "recall",
+          "options": [
+            "Substrates",
+            "Chromatids",
+            "Lipids",
+            "Nucleoli"
+          ],
+          "answerIndex": 0,
+          "hint": "Substrate binds the enzyme.",
+          "explanation": "Substrates bind to enzymes and are converted to products."
+        },
+        {
+          "type": "tf",
+          "id": "s15_q7",
+          "prompt": "Competitive inhibitors often reduce enzyme activity by binding to the active site.",
+          "difficulty": "hard",
+          "topic": "Enzymes",
+          "subtopic": "Inhibition",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "They compete with substrates.",
+          "explanation": "Competitive inhibition blocks substrate access to the active site."
+        },
+        {
+          "type": "msq",
+          "id": "s15_q8",
+          "prompt": "Which statements are true about enzymes as catalysts?",
+          "difficulty": "medium",
+          "topic": "Enzymes",
+          "subtopic": "Catalysts",
+          "cognitive": "understand",
+          "options": [
+            "They speed up reactions",
+            "They are not consumed",
+            "They change the reaction’s equilibrium position",
+            "They can be reused"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Catalysts speed rate, not final equilibrium.",
+          "explanation": "Enzymes speed reactions and are reusable; they do not change equilibrium."
+        }
+      ]
+    },
+    {
+      "id": "station_16_redox_basics",
+      "title": "Redox basics",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Redox: Electron Transfer",
+        "bullets": [
+          "Oxidation is loss of electrons; reduction is gain (OIL RIG).",
+          "Electron carriers move energy between reactions.",
+          "Redox is central to photosynthesis and cellular respiration."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s16_q1",
+          "prompt": "Oxidation is defined as:",
+          "difficulty": "easy",
+          "topic": "Redox",
+          "subtopic": "Definitions",
+          "cognitive": "recall",
+          "options": [
+            "Loss of electrons",
+            "Gain of electrons",
+            "Gain of ATP",
+            "Loss of water"
+          ],
+          "answerIndex": 0,
+          "hint": "OIL = oxidation is loss.",
+          "explanation": "Oxidation is loss of electrons."
+        },
+        {
+          "type": "mcq",
+          "id": "s16_q2",
+          "prompt": "Reduction is defined as:",
+          "difficulty": "easy",
+          "topic": "Redox",
+          "subtopic": "Definitions",
+          "cognitive": "recall",
+          "options": [
+            "Gain of electrons",
+            "Loss of electrons",
+            "Loss of ATP",
+            "Gain of heat"
+          ],
+          "answerIndex": 0,
+          "hint": "RIG = reduction is gain.",
+          "explanation": "Reduction is gain of electrons."
+        },
+        {
+          "type": "tf",
+          "id": "s16_q3",
+          "prompt": "Redox reactions always involve both oxidation and reduction.",
+          "difficulty": "medium",
+          "topic": "Redox",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "If electrons leave one, they enter another.",
+          "explanation": "Electron transfer requires both a donor and acceptor."
+        },
+        {
+          "type": "msq",
+          "id": "s16_q4",
+          "prompt": "Which processes rely heavily on redox reactions?",
+          "difficulty": "medium",
+          "topic": "Redox",
+          "subtopic": "Biology links",
+          "cognitive": "understand",
+          "options": [
+            "Cellular respiration",
+            "Photosynthesis",
+            "Mitosis",
+            "Electron transport"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Think electron carriers and chains.",
+          "explanation": "Respiration and photosynthesis use electron transport and redox."
+        },
+        {
+          "type": "mcq",
+          "id": "s16_q5",
+          "prompt": "Electron carriers are useful because they:",
+          "difficulty": "medium",
+          "topic": "Redox",
+          "subtopic": "Electron carriers",
+          "cognitive": "understand",
+          "options": [
+            "Transfer electrons/energy between reactions",
+            "Store DNA",
+            "Build ribosomes",
+            "Stop diffusion"
+          ],
+          "answerIndex": 0,
+          "hint": "They shuttle electrons.",
+          "explanation": "Carriers move high-energy electrons through pathways."
+        },
+        {
+          "type": "mcq",
+          "id": "s16_q6",
+          "prompt": "In aerobic respiration overall, glucose is ______ and oxygen is ______.",
+          "difficulty": "hard",
+          "topic": "Redox",
+          "subtopic": "Respiration redox",
+          "cognitive": "understand",
+          "options": [
+            "Oxidized; reduced",
+            "Reduced; oxidized",
+            "Oxidized; oxidized",
+            "Reduced; reduced"
+          ],
+          "answerIndex": 0,
+          "hint": "Glucose loses electrons; oxygen gains them.",
+          "explanation": "Glucose is oxidized and oxygen is reduced to water."
+        },
+        {
+          "type": "tf",
+          "id": "s16_q7",
+          "prompt": "NAD⁺ becomes NADH when it gains electrons (is reduced).",
+          "difficulty": "medium",
+          "topic": "Redox",
+          "subtopic": "Electron carriers",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Gaining electrons = reduction.",
+          "explanation": "NAD⁺ is reduced to NADH when it accepts electrons."
+        },
+        {
+          "type": "mcq",
+          "id": "s16_q8",
+          "prompt": "A good memory aid for redox is:",
+          "difficulty": "easy",
+          "topic": "Redox",
+          "subtopic": "Mnemonic",
+          "cognitive": "recall",
+          "options": [
+            "OIL RIG",
+            "PMAT",
+            "G1-S-G2-M",
+            "LUG"
+          ],
+          "answerIndex": 0,
+          "hint": "Oxidation Is Loss; Reduction Is Gain.",
+          "explanation": "OIL RIG summarizes electron transfer definitions."
+        }
+      ]
+    },
+    {
+      "id": "station_17_enzyme_factors",
+      "title": "Factors affecting enzyme activity",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "What Changes Enzyme Speed?",
+        "bullets": [
+          "Temperature and pH affect enzyme shape and activity.",
+          "Substrate concentration increases rate until saturation.",
+          "Enzyme concentration increases rate when enough substrate is available."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s17_q1",
+          "prompt": "Enzyme activity usually increases with temperature until:",
+          "difficulty": "medium",
+          "topic": "Enzyme Factors",
+          "subtopic": "Temperature",
+          "cognitive": "understand",
+          "options": [
+            "The enzyme denatures",
+            "ATP runs out",
+            "DNA breaks",
+            "Osmosis stops"
+          ],
+          "answerIndex": 0,
+          "hint": "Too much heat disrupts shape.",
+          "explanation": "Beyond optimum temperature, enzymes can denature and lose function."
+        },
+        {
+          "type": "mcq",
+          "id": "s17_q2",
+          "prompt": "A change in pH can reduce enzyme activity because it:",
+          "difficulty": "medium",
+          "topic": "Enzyme Factors",
+          "subtopic": "pH",
+          "cognitive": "understand",
+          "options": [
+            "Alters charges and the active-site shape",
+            "Adds more ATP",
+            "Creates chlorophyll",
+            "Duplicates chromosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Shape and charge matter.",
+          "explanation": "pH affects ionization of amino acids and enzyme shape."
+        },
+        {
+          "type": "tf",
+          "id": "s17_q3",
+          "prompt": "Increasing substrate concentration increases reaction rate forever without limit.",
+          "difficulty": "medium",
+          "topic": "Enzyme Factors",
+          "subtopic": "Saturation",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "There is a maximum when enzymes are saturated.",
+          "explanation": "Rate plateaus at saturation when all active sites are occupied."
+        },
+        {
+          "type": "msq",
+          "id": "s17_q4",
+          "prompt": "Which factors commonly affect enzyme activity?",
+          "difficulty": "easy",
+          "topic": "Enzyme Factors",
+          "subtopic": "Key factors",
+          "cognitive": "recall",
+          "options": [
+            "Temperature",
+            "pH",
+            "Substrate concentration",
+            "Light wavelength (always)"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Pick the standard factors.",
+          "explanation": "Temperature, pH, and substrate concentration strongly influence enzyme activity."
+        },
+        {
+          "type": "mcq",
+          "id": "s17_q5",
+          "prompt": "When all enzyme active sites are occupied, the enzyme is:",
+          "difficulty": "medium",
+          "topic": "Enzyme Factors",
+          "subtopic": "Saturation",
+          "cognitive": "recall",
+          "options": [
+            "Saturated",
+            "Denatured",
+            "Reduced",
+            "Diffusing"
+          ],
+          "answerIndex": 0,
+          "hint": "No more open active sites.",
+          "explanation": "Saturation means all active sites are filled."
+        },
+        {
+          "type": "mcq",
+          "id": "s17_q6",
+          "prompt": "An enzyme’s optimal pH is best described as the pH where:",
+          "difficulty": "hard",
+          "topic": "Enzyme Factors",
+          "subtopic": "pH",
+          "cognitive": "understand",
+          "options": [
+            "It works fastest",
+            "It always denatures",
+            "It stops binding substrate",
+            "It stops existing"
+          ],
+          "answerIndex": 0,
+          "hint": "Optimum means maximum rate.",
+          "explanation": "Enzymes have pH ranges where their active sites function best."
+        },
+        {
+          "type": "tf",
+          "id": "s17_q7",
+          "prompt": "Increasing enzyme concentration can increase reaction rate if enough substrate is available.",
+          "difficulty": "medium",
+          "topic": "Enzyme Factors",
+          "subtopic": "Concentration",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "More enzymes = more active sites.",
+          "explanation": "With sufficient substrate, more enzyme increases reaction rate."
+        },
+        {
+          "type": "mcq",
+          "id": "s17_q8",
+          "prompt": "When pH is far from optimal, enzyme activity often decreases mainly because the enzyme:",
+          "difficulty": "hard",
+          "topic": "Enzyme Factors",
+          "subtopic": "Mechanism",
+          "cognitive": "understand",
+          "options": [
+            "Changes shape due to altered bonds/charges",
+            "Turns into a lipid",
+            "Becomes a chromosome",
+            "Gains chlorophyll"
+          ],
+          "answerIndex": 0,
+          "hint": "Shape drives function.",
+          "explanation": "pH can disrupt bonds and alter the active site."
+        }
+      ]
+    },
+    {
+      "id": "station_18_atp_adp_coupling",
+      "title": "ATP–ADP cycle and energy coupling",
+      "passPercent": 80,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "ATP: The Usable Energy Unit",
+        "bullets": [
+          "ATP hydrolysis releases energy for cellular work.",
+          "Cells recycle ATP: ADP + phosphate → ATP using energy from metabolism.",
+          "Energy coupling links exergonic reactions to endergonic processes."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s18_q1",
+          "prompt": "ATP hydrolysis usually produces:",
+          "difficulty": "easy",
+          "topic": "ATP & Coupling",
+          "subtopic": "ATP cycle",
+          "cognitive": "recall",
+          "options": [
+            "ADP + phosphate + energy",
+            "Glucose + oxygen",
+            "DNA + RNA",
+            "Amino acids + water"
+          ],
+          "answerIndex": 0,
+          "hint": "ATP loses a phosphate.",
+          "explanation": "Hydrolysis breaks ATP to ADP and phosphate, releasing energy."
+        },
+        {
+          "type": "tf",
+          "id": "s18_q2",
+          "prompt": "Cells can regenerate ATP from ADP.",
+          "difficulty": "easy",
+          "topic": "ATP & Coupling",
+          "subtopic": "ATP cycle",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "ATP is recycled.",
+          "explanation": "ATP is continually regenerated from ADP using energy."
+        },
+        {
+          "type": "mcq",
+          "id": "s18_q3",
+          "prompt": "Energy coupling refers to:",
+          "difficulty": "medium",
+          "topic": "ATP & Coupling",
+          "subtopic": "Coupling",
+          "cognitive": "understand",
+          "options": [
+            "Using energy from one reaction to drive another",
+            "Only storing energy in fats",
+            "Only breaking down glucose",
+            "Stopping metabolism"
+          ],
+          "answerIndex": 0,
+          "hint": "Linking exergonic to endergonic.",
+          "explanation": "Coupling links energy release to energy-requiring processes."
+        },
+        {
+          "type": "msq",
+          "id": "s18_q4",
+          "prompt": "Which cellular processes often require ATP?",
+          "difficulty": "easy",
+          "topic": "ATP & Coupling",
+          "subtopic": "ATP use",
+          "cognitive": "understand",
+          "options": [
+            "Active transport",
+            "Biosynthesis",
+            "Muscle contraction",
+            "Diffusion"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "ATP powers work; diffusion is passive.",
+          "explanation": "ATP drives active transport, building molecules, and movement."
+        },
+        {
+          "type": "mcq",
+          "id": "s18_q5",
+          "prompt": "ATP is often called the cell’s energy 'currency' because it:",
+          "difficulty": "medium",
+          "topic": "ATP & Coupling",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "options": [
+            "Transfers usable energy to many cellular processes",
+            "Stores DNA long-term",
+            "Works only in photosynthesis",
+            "Cannot be recycled"
+          ],
+          "answerIndex": 0,
+          "hint": "It’s the common spendable unit.",
+          "explanation": "ATP is a common, reusable energy unit used across pathways."
+        },
+        {
+          "type": "mcq",
+          "id": "s18_q6",
+          "prompt": "ATP is most directly used to power which of the following?",
+          "difficulty": "easy",
+          "topic": "ATP & Coupling",
+          "subtopic": "ATP use",
+          "cognitive": "apply",
+          "options": [
+            "Pumping ions against a gradient",
+            "Diffusion of oxygen",
+            "Osmosis",
+            "Spontaneous mixing of dye in water"
+          ],
+          "answerIndex": 0,
+          "hint": "Against-gradient transport needs ATP.",
+          "explanation": "Active transport often requires ATP."
+        },
+        {
+          "type": "tf",
+          "id": "s18_q7",
+          "prompt": "Breaking the bond to the last phosphate group in ATP can release energy for cellular work.",
+          "difficulty": "medium",
+          "topic": "ATP & Coupling",
+          "subtopic": "ATP structure",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Terminal phosphate bond is key.",
+          "explanation": "ATP hydrolysis releases usable energy."
+        },
+        {
+          "type": "mcq",
+          "id": "s18_q8",
+          "prompt": "ATP is regenerated mainly by capturing energy from:",
+          "difficulty": "medium",
+          "topic": "ATP & Coupling",
+          "subtopic": "ATP sources",
+          "cognitive": "understand",
+          "options": [
+            "Cellular respiration and/or photosynthesis",
+            "Mitosis only",
+            "Osmosis only",
+            "Cell walls"
+          ],
+          "answerIndex": 0,
+          "hint": "Energy is harvested in metabolism.",
+          "explanation": "ATP is made using energy harvested in respiration and photosynthesis."
+        }
+      ]
+    },
+    {
+      "id": "station_19_photosynthesis_overview",
+      "title": "Photosynthesis overview",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Turning Light into Sugar",
+        "bullets": [
+          "Photosynthesis uses light energy to build carbohydrates from CO₂ and H₂O.",
+          "Light reactions capture energy; the Calvin cycle fixes carbon.",
+          "Oxygen released in photosynthesis comes from splitting water."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s19_q1",
+          "prompt": "Photosynthesis primarily occurs in:",
+          "difficulty": "easy",
+          "topic": "Photosynthesis",
+          "subtopic": "Location",
+          "cognitive": "recall",
+          "options": [
+            "Chloroplasts",
+            "Mitochondria",
+            "Ribosomes",
+            "Lysosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Think plant solar factory.",
+          "explanation": "Photosynthesis takes place in chloroplasts."
+        },
+        {
+          "type": "tf",
+          "id": "s19_q2",
+          "prompt": "The oxygen released in photosynthesis comes from water.",
+          "difficulty": "medium",
+          "topic": "Photosynthesis",
+          "subtopic": "Key idea",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Water splitting releases oxygen.",
+          "explanation": "O₂ is produced when water is split in light reactions."
+        },
+        {
+          "type": "mcq",
+          "id": "s19_q3",
+          "prompt": "The two main stages of photosynthesis are:",
+          "difficulty": "easy",
+          "topic": "Photosynthesis",
+          "subtopic": "Stages",
+          "cognitive": "recall",
+          "options": [
+            "Light reactions and Calvin cycle",
+            "Glycolysis and Krebs cycle",
+            "Mitosis and meiosis",
+            "Diffusion and osmosis"
+          ],
+          "answerIndex": 0,
+          "hint": "One captures energy; one fixes carbon.",
+          "explanation": "Photosynthesis includes light reactions and the Calvin cycle."
+        },
+        {
+          "type": "msq",
+          "id": "s19_q4",
+          "prompt": "Which are inputs to photosynthesis (overall)?",
+          "difficulty": "easy",
+          "topic": "Photosynthesis",
+          "subtopic": "Inputs/outputs",
+          "cognitive": "understand",
+          "options": [
+            "Carbon dioxide (CO₂)",
+            "Water (H₂O)",
+            "Light energy",
+            "Oxygen (O₂)"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "O₂ is mainly an output.",
+          "explanation": "CO₂, water, and light are required inputs."
+        },
+        {
+          "type": "mcq",
+          "id": "s19_q5",
+          "prompt": "The Calvin cycle’s main purpose is to:",
+          "difficulty": "medium",
+          "topic": "Photosynthesis",
+          "subtopic": "Carbon fixation",
+          "cognitive": "understand",
+          "options": [
+            "Build carbohydrate molecules from CO₂",
+            "Split water to release oxygen",
+            "Break glucose to make ATP",
+            "Move ions across membranes"
+          ],
+          "answerIndex": 0,
+          "hint": "Carbon fixation builds sugars.",
+          "explanation": "The Calvin cycle fixes carbon and forms carbohydrate precursors."
+        },
+        {
+          "type": "mcq",
+          "id": "s19_q6",
+          "prompt": "The main carbon source used to build sugars in photosynthesis is:",
+          "difficulty": "easy",
+          "topic": "Photosynthesis",
+          "subtopic": "Inputs",
+          "cognitive": "recall",
+          "options": [
+            "CO₂",
+            "O₂",
+            "ATP",
+            "Protein"
+          ],
+          "answerIndex": 0,
+          "hint": "Carbon fixation uses CO₂.",
+          "explanation": "CO₂ provides the carbon atoms for sugars."
+        },
+        {
+          "type": "tf",
+          "id": "s19_q7",
+          "prompt": "Light reactions occur in thylakoid membranes within chloroplasts.",
+          "difficulty": "hard",
+          "topic": "Photosynthesis",
+          "subtopic": "Location",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Thylakoids host light reactions.",
+          "explanation": "Light reactions take place in thylakoid membranes."
+        },
+        {
+          "type": "mcq",
+          "id": "s19_q8",
+          "prompt": "Photosynthesis and respiration are linked in ecosystems because:",
+          "difficulty": "hard",
+          "topic": "Photosynthesis",
+          "subtopic": "Big picture",
+          "cognitive": "understand",
+          "options": [
+            "Photosynthesis provides O₂ and sugars that respiration uses",
+            "They are the same process",
+            "Respiration produces sunlight",
+            "Only animals photosynthesize"
+          ],
+          "answerIndex": 0,
+          "hint": "One stores energy; one releases it.",
+          "explanation": "Photosynthesis products support respiration; respiration products support photosynthesis."
+        }
+      ]
+    },
+    {
+      "id": "station_20_pigments",
+      "title": "Pigments",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Why Plants Use Multiple Pigments",
+        "bullets": [
+          "Pigments absorb specific wavelengths of light.",
+          "Chlorophyll reflects green; accessory pigments widen the usable spectrum.",
+          "Different environments favor different pigment sets."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s20_q1",
+          "prompt": "Pigments are important because they:",
+          "difficulty": "easy",
+          "topic": "Pigments",
+          "subtopic": "Purpose",
+          "cognitive": "understand",
+          "options": [
+            "Absorb specific wavelengths of light",
+            "Make ATP directly without light",
+            "Store chromosomes",
+            "Cause mitosis"
+          ],
+          "answerIndex": 0,
+          "hint": "They capture light energy.",
+          "explanation": "Pigments absorb light energy used in photosynthesis."
+        },
+        {
+          "type": "tf",
+          "id": "s20_q2",
+          "prompt": "Chlorophyll reflects green light more than it absorbs it.",
+          "difficulty": "medium",
+          "topic": "Pigments",
+          "subtopic": "Color",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "That’s why many leaves look green.",
+          "explanation": "Reflected wavelengths determine observed color."
+        },
+        {
+          "type": "mcq",
+          "id": "s20_q3",
+          "prompt": "Accessory pigments mainly help by:",
+          "difficulty": "medium",
+          "topic": "Pigments",
+          "subtopic": "Accessory pigments",
+          "cognitive": "understand",
+          "options": [
+            "Broadening the range of light that can be used",
+            "Stopping respiration",
+            "Breaking down glucose",
+            "Copying DNA"
+          ],
+          "answerIndex": 0,
+          "hint": "More colors captured = more energy.",
+          "explanation": "Accessory pigments absorb additional wavelengths and transfer energy."
+        },
+        {
+          "type": "msq",
+          "id": "s20_q4",
+          "prompt": "Which factors can influence what pigments are useful in an environment?",
+          "difficulty": "hard",
+          "topic": "Pigments",
+          "subtopic": "Adaptation",
+          "cognitive": "apply",
+          "options": [
+            "Light quality (wavelengths available)",
+            "Water depth",
+            "Canopy shade",
+            "Number of chromosomes"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Think about which light reaches the organism.",
+          "explanation": "Pigment sets are shaped by available light in the habitat."
+        },
+        {
+          "type": "mcq",
+          "id": "s20_q5",
+          "prompt": "If a pigment absorbs blue and red light, the organism may appear:",
+          "difficulty": "hard",
+          "topic": "Pigments",
+          "subtopic": "Color logic",
+          "cognitive": "apply",
+          "options": [
+            "Green",
+            "Red",
+            "Blue",
+            "Black always"
+          ],
+          "answerIndex": 0,
+          "hint": "The color you see is mostly reflected.",
+          "explanation": "If green is reflected more, the organism appears green."
+        },
+        {
+          "type": "mcq",
+          "id": "s20_q6",
+          "prompt": "Chlorophyll appears green mainly because it:",
+          "difficulty": "medium",
+          "topic": "Pigments",
+          "subtopic": "Color",
+          "cognitive": "understand",
+          "options": [
+            "Reflects green wavelengths",
+            "Absorbs only green wavelengths",
+            "Emits green light always",
+            "Contains green DNA"
+          ],
+          "answerIndex": 0,
+          "hint": "Seen color is reflected light.",
+          "explanation": "Chlorophyll absorbs red/blue more and reflects green."
+        },
+        {
+          "type": "tf",
+          "id": "s20_q7",
+          "prompt": "Different pigments can pass captured energy to chlorophyll for photosynthesis.",
+          "difficulty": "hard",
+          "topic": "Pigments",
+          "subtopic": "Energy transfer",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Accessory pigments help capture more light.",
+          "explanation": "Accessory pigments transfer energy to reaction centers."
+        },
+        {
+          "type": "mcq",
+          "id": "s20_q8",
+          "prompt": "Accessory pigments are most useful when:",
+          "difficulty": "hard",
+          "topic": "Pigments",
+          "subtopic": "Context",
+          "cognitive": "apply",
+          "options": [
+            "Light conditions change or light is filtered",
+            "There is no water",
+            "Cells are dividing",
+            "DNA is missing"
+          ],
+          "answerIndex": 0,
+          "hint": "They help in variable light environments.",
+          "explanation": "Accessory pigments broaden usable light range."
+        }
+      ]
+    },
+    {
+      "id": "station_21_light_reactions_electron_flow",
+      "title": "Electron flow in light reactions",
+      "passPercent": 75,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Electron Flow in Light Reactions",
+        "bullets": [
+          "Light excites electrons that move through transport steps.",
+          "Water splitting replaces electrons and releases O₂.",
+          "Energy flow helps produce ATP and reduced carriers for the Calvin cycle."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s21_q1",
+          "prompt": "In light reactions, light energy first does what?",
+          "difficulty": "medium",
+          "topic": "Light Reactions",
+          "subtopic": "Electron excitation",
+          "cognitive": "understand",
+          "options": [
+            "Excites electrons to a higher energy level",
+            "Turns glucose into CO₂",
+            "Builds amino acids",
+            "Stops diffusion"
+          ],
+          "answerIndex": 0,
+          "hint": "Light boosts electrons.",
+          "explanation": "Photons raise electron energy in pigments."
+        },
+        {
+          "type": "tf",
+          "id": "s21_q2",
+          "prompt": "Water splitting during light reactions releases oxygen.",
+          "difficulty": "medium",
+          "topic": "Light Reactions",
+          "subtopic": "Photolysis",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "O₂ is a byproduct of photolysis.",
+          "explanation": "Splitting water supplies electrons and releases O₂."
+        },
+        {
+          "type": "mcq",
+          "id": "s21_q3",
+          "prompt": "Electron transport in light reactions is important because it helps:",
+          "difficulty": "medium",
+          "topic": "Light Reactions",
+          "subtopic": "ATP formation",
+          "cognitive": "understand",
+          "options": [
+            "Generate ATP and reduced carriers",
+            "Make ribosomes",
+            "Copy DNA",
+            "Perform meiosis"
+          ],
+          "answerIndex": 0,
+          "hint": "It produces energy carriers.",
+          "explanation": "Electron flow supports ATP formation and reduction of carriers."
+        },
+        {
+          "type": "msq",
+          "id": "s21_q4",
+          "prompt": "Which outcomes are linked to light reactions?",
+          "difficulty": "hard",
+          "topic": "Light Reactions",
+          "subtopic": "Products",
+          "cognitive": "understand",
+          "options": [
+            "ATP production",
+            "Release of O₂",
+            "Production of reduced electron carriers",
+            "Carbon fixation directly"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Carbon fixation happens mainly in the Calvin cycle.",
+          "explanation": "Light reactions produce ATP, O₂, and reduced carriers."
+        },
+        {
+          "type": "mcq",
+          "id": "s21_q5",
+          "prompt": "The Calvin cycle depends on light reactions mainly for:",
+          "difficulty": "medium",
+          "topic": "Light Reactions",
+          "subtopic": "Link to Calvin cycle",
+          "cognitive": "understand",
+          "options": [
+            "ATP and reducing power",
+            "Cell walls",
+            "Chromosome separation",
+            "Microvilli formation"
+          ],
+          "answerIndex": 0,
+          "hint": "It needs energy and electrons.",
+          "explanation": "Calvin cycle uses ATP and reduced carriers produced in light reactions."
+        },
+        {
+          "type": "mcq",
+          "id": "s21_q6",
+          "prompt": "Non-cyclic electron flow in light reactions typically produces:",
+          "difficulty": "hard",
+          "topic": "Light Reactions",
+          "subtopic": "Electron flow",
+          "cognitive": "understand",
+          "options": [
+            "ATP, reduced carriers, and O₂",
+            "Only glucose",
+            "Only CO₂",
+            "Only amino acids"
+          ],
+          "answerIndex": 0,
+          "hint": "Think ATP + reducing power + oxygen release.",
+          "explanation": "Light reactions can produce ATP, reduced carriers, and release O₂."
+        },
+        {
+          "type": "tf",
+          "id": "s21_q7",
+          "prompt": "Cyclic electron flow mainly helps produce extra ATP without making additional reduced carriers.",
+          "difficulty": "hard",
+          "topic": "Light Reactions",
+          "subtopic": "Cyclic flow",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Cyclic flow boosts ATP supply.",
+          "explanation": "Cyclic flow can increase ATP production when more is needed."
+        },
+        {
+          "type": "mcq",
+          "id": "s21_q8",
+          "prompt": "The immediate reason a proton (H⁺) gradient matters in light reactions is that it:",
+          "difficulty": "hard",
+          "topic": "Light Reactions",
+          "subtopic": "Chemiosmosis",
+          "cognitive": "understand",
+          "options": [
+            "Drives ATP synthase to make ATP",
+            "Repairs DNA",
+            "Builds chromosomes",
+            "Creates microvilli"
+          ],
+          "answerIndex": 0,
+          "hint": "Gradient powers ATP synthase.",
+          "explanation": "Chemiosmosis uses the gradient to synthesize ATP."
+        }
+      ]
+    },
+    {
+      "id": "station_22_calvin_cycle",
+      "title": "Calvin cycle key events",
+      "passPercent": 80,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Carbon Fixation: The Calvin Cycle",
+        "bullets": [
+          "Carbon fixation attaches CO₂ to an organic molecule.",
+          "Reduction steps use ATP and reduced carriers to build carbohydrate precursors.",
+          "Regeneration reforms the CO₂ acceptor so the cycle continues."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s22_q1",
+          "prompt": "Carbon fixation means:",
+          "difficulty": "medium",
+          "topic": "Calvin Cycle",
+          "subtopic": "Definitions",
+          "cognitive": "understand",
+          "options": [
+            "Incorporating CO₂ into an organic molecule",
+            "Splitting water",
+            "Breaking glucose into pyruvate",
+            "Pumping ions across membranes"
+          ],
+          "answerIndex": 0,
+          "hint": "CO₂ becomes part of a carbon compound.",
+          "explanation": "Carbon fixation is adding CO₂ to an organic molecule."
+        },
+        {
+          "type": "tf",
+          "id": "s22_q2",
+          "prompt": "The Calvin cycle uses ATP and reduced carriers to build carbohydrate precursors.",
+          "difficulty": "medium",
+          "topic": "Calvin Cycle",
+          "subtopic": "Energy use",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "It spends energy to build molecules.",
+          "explanation": "ATP and reducing power drive sugar formation steps."
+        },
+        {
+          "type": "mcq",
+          "id": "s22_q3",
+          "prompt": "The Calvin cycle is called a cycle because it:",
+          "difficulty": "medium",
+          "topic": "Calvin Cycle",
+          "subtopic": "Regeneration",
+          "cognitive": "understand",
+          "options": [
+            "Regenerates the CO₂ acceptor molecule",
+            "Occurs only at night",
+            "Produces oxygen",
+            "Stops after one turn"
+          ],
+          "answerIndex": 0,
+          "hint": "Key molecules are reused.",
+          "explanation": "Regeneration allows repeated carbon fixation."
+        },
+        {
+          "type": "msq",
+          "id": "s22_q4",
+          "prompt": "Which phases are commonly used to describe the Calvin cycle?",
+          "difficulty": "hard",
+          "topic": "Calvin Cycle",
+          "subtopic": "Phases",
+          "cognitive": "recall",
+          "options": [
+            "Carbon fixation",
+            "Reduction",
+            "Regeneration",
+            "Glycolysis"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Three phases describe the cycle.",
+          "explanation": "The Calvin cycle includes fixation, reduction, and regeneration."
+        },
+        {
+          "type": "mcq",
+          "id": "s22_q5",
+          "prompt": "Even though the Calvin cycle does not use light directly, it often depends on light because:",
+          "difficulty": "hard",
+          "topic": "Calvin Cycle",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "options": [
+            "It needs ATP and reduced carriers made by light reactions",
+            "CO₂ only exists in daylight",
+            "Chlorophyll works only at night",
+            "Mitochondria shut off in light"
+          ],
+          "answerIndex": 0,
+          "hint": "Its inputs come from light reactions.",
+          "explanation": "Calvin cycle relies on products generated during light reactions."
+        },
+        {
+          "type": "mcq",
+          "id": "s22_q6",
+          "prompt": "The Calvin cycle occurs in the chloroplast:",
+          "difficulty": "medium",
+          "topic": "Calvin Cycle",
+          "subtopic": "Location",
+          "cognitive": "recall",
+          "options": [
+            "Stroma",
+            "Thylakoid lumen",
+            "Inner mitochondrial membrane",
+            "Nucleolus"
+          ],
+          "answerIndex": 0,
+          "hint": "Calvin cycle is in the fluid region.",
+          "explanation": "The Calvin cycle takes place in the stroma."
+        },
+        {
+          "type": "tf",
+          "id": "s22_q7",
+          "prompt": "The Calvin cycle directly releases oxygen gas (O₂) as its main product.",
+          "difficulty": "medium",
+          "topic": "Calvin Cycle",
+          "subtopic": "Outputs",
+          "cognitive": "understand",
+          "answerBool": false,
+          "hint": "O₂ comes from light reactions, not Calvin cycle.",
+          "explanation": "O₂ is produced when water is split in light reactions."
+        },
+        {
+          "type": "mcq",
+          "id": "s22_q8",
+          "prompt": "A key idea in the Calvin cycle is that it:",
+          "difficulty": "medium",
+          "topic": "Calvin Cycle",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "options": [
+            "Builds carbon compounds using ATP and reducing power",
+            "Breaks glucose into pyruvate",
+            "Pumps Na⁺ out of cells",
+            "Separates sister chromatids"
+          ],
+          "answerIndex": 0,
+          "hint": "It builds, not breaks.",
+          "explanation": "The Calvin cycle uses energy to build carbohydrate precursors from CO₂."
+        }
+      ]
+    },
+    {
+      "id": "station_23_aerobic_vs_anaerobic",
+      "title": "Aerobic vs anaerobic respiration",
+      "passPercent": 78,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Two Energy Strategies",
+        "bullets": [
+          "Aerobic respiration uses oxygen and yields much more ATP.",
+          "Anaerobic conditions limit electron flow to oxygen.",
+          "Fermentation helps keep glycolysis running without oxygen."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s23_q1",
+          "prompt": "Aerobic respiration requires:",
+          "difficulty": "easy",
+          "topic": "Respiration",
+          "subtopic": "Aerobic vs anaerobic",
+          "cognitive": "recall",
+          "options": [
+            "Oxygen",
+            "Chlorophyll",
+            "Cell walls",
+            "Ribosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Aerobic = with oxygen.",
+          "explanation": "Aerobic respiration uses oxygen as final electron acceptor."
+        },
+        {
+          "type": "tf",
+          "id": "s23_q2",
+          "prompt": "Aerobic respiration generally yields more ATP than anaerobic pathways.",
+          "difficulty": "easy",
+          "topic": "Respiration",
+          "subtopic": "ATP yield",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "With oxygen, electron transport runs efficiently.",
+          "explanation": "Aerobic pathways produce much more ATP per glucose."
+        },
+        {
+          "type": "mcq",
+          "id": "s23_q3",
+          "prompt": "Fermentation is most important for cells because it:",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Fermentation purpose",
+          "cognitive": "understand",
+          "options": [
+            "Regenerates carriers so glycolysis can continue",
+            "Makes the most ATP possible",
+            "Builds chloroplasts",
+            "Stops CO₂ production"
+          ],
+          "answerIndex": 0,
+          "hint": "Keeps glycolysis running.",
+          "explanation": "Fermentation helps recycle NAD⁺/carriers to sustain glycolysis."
+        },
+        {
+          "type": "msq",
+          "id": "s23_q4",
+          "prompt": "Which statements describe anaerobic conditions?",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Anaerobic",
+          "cognitive": "understand",
+          "options": [
+            "Oxygen is limited or absent",
+            "Electron flow to oxygen is reduced",
+            "Glycolysis can still occur",
+            "Mitosis cannot occur"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Anaerobic affects respiration, not all cell functions.",
+          "explanation": "Without oxygen, electron flow changes but glycolysis can continue."
+        },
+        {
+          "type": "mcq",
+          "id": "s23_q5",
+          "prompt": "A key advantage of aerobic respiration is:",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Tradeoffs",
+          "cognitive": "understand",
+          "options": [
+            "High ATP yield per glucose",
+            "No need for enzymes",
+            "No need for nutrients",
+            "It works without oxygen"
+          ],
+          "answerIndex": 0,
+          "hint": "Efficiency is the big benefit.",
+          "explanation": "Aerobic respiration is efficient in ATP production."
+        },
+        {
+          "type": "mcq",
+          "id": "s23_q6",
+          "prompt": "In humans, a common fermentation pathway in muscles produces:",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Fermentation types",
+          "cognitive": "recall",
+          "options": [
+            "Lactic acid",
+            "Oxygen",
+            "Chlorophyll",
+            "Starch"
+          ],
+          "answerIndex": 0,
+          "hint": "Muscles can make lactate.",
+          "explanation": "Muscle cells can perform lactic acid fermentation."
+        },
+        {
+          "type": "tf",
+          "id": "s23_q7",
+          "prompt": "Glycolysis can occur with or without oxygen.",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Glycolysis",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Glycolysis is anaerobic in itself.",
+          "explanation": "Glycolysis does not directly require oxygen."
+        },
+        {
+          "type": "mcq",
+          "id": "s23_q8",
+          "prompt": "A typical disadvantage of anaerobic pathways is:",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Tradeoffs",
+          "cognitive": "understand",
+          "options": [
+            "Lower ATP yield per glucose",
+            "Higher ATP yield per glucose",
+            "No need for enzymes",
+            "No need for glucose"
+          ],
+          "answerIndex": 0,
+          "hint": "Less complete oxidation = less ATP.",
+          "explanation": "Anaerobic pathways yield less ATP than aerobic respiration."
+        }
+      ]
+    },
+    {
+      "id": "station_24_respiration_sequence",
+      "title": "Sequence of cellular respiration events",
+      "passPercent": 78,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Respiration: The Big Flow",
+        "bullets": [
+          "Glycolysis starts glucose breakdown in the cytosol.",
+          "Later stages load electron carriers and drive electron transport.",
+          "Chemiosmosis uses a gradient to produce large amounts of ATP."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s24_q1",
+          "prompt": "Glycolysis occurs in the:",
+          "difficulty": "easy",
+          "topic": "Respiration",
+          "subtopic": "Locations",
+          "cognitive": "recall",
+          "options": [
+            "Cytosol",
+            "Nucleus",
+            "Golgi",
+            "Lysosome"
+          ],
+          "answerIndex": 0,
+          "hint": "It happens outside mitochondria.",
+          "explanation": "Glycolysis takes place in the cytosol."
+        },
+        {
+          "type": "tf",
+          "id": "s24_q2",
+          "prompt": "In eukaryotes, major ATP production from electron transport is associated with mitochondria.",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Locations",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Think inner mitochondrial membrane.",
+          "explanation": "Electron transport and chemiosmosis occur in mitochondria."
+        },
+        {
+          "type": "mcq",
+          "id": "s24_q3",
+          "prompt": "The general order of major respiration stages is best represented as:",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Sequence",
+          "cognitive": "understand",
+          "options": [
+            "Glycolysis → Krebs cycle → Electron transport/chemiosmosis",
+            "Calvin cycle → Glycolysis → Mitosis",
+            "Osmosis → Diffusion → Active transport",
+            "Prophase → Metaphase → Anaphase"
+          ],
+          "answerIndex": 0,
+          "hint": "Pick the energy pathway.",
+          "explanation": "Respiration proceeds through linked stages ending in electron transport and ATP synthesis."
+        },
+        {
+          "type": "msq",
+          "id": "s24_q4",
+          "prompt": "Which parts of respiration mainly load electron carriers?",
+          "difficulty": "hard",
+          "topic": "Respiration",
+          "subtopic": "Electron carriers",
+          "cognitive": "understand",
+          "options": [
+            "Glycolysis",
+            "Krebs cycle",
+            "Electron transport",
+            "Mitosis"
+          ],
+          "answerIndices": [
+            0,
+            1
+          ],
+          "hint": "Carriers are filled before the chain uses them.",
+          "explanation": "Glycolysis and Krebs cycle reduce carriers that feed electrons to the transport chain."
+        },
+        {
+          "type": "mcq",
+          "id": "s24_q5",
+          "prompt": "Chemiosmosis refers to ATP formation driven by:",
+          "difficulty": "hard",
+          "topic": "Respiration",
+          "subtopic": "Chemiosmosis",
+          "cognitive": "understand",
+          "options": [
+            "An ion gradient across a membrane",
+            "DNA copying",
+            "Protein synthesis",
+            "Crossing over"
+          ],
+          "answerIndex": 0,
+          "hint": "Gradient = potential energy.",
+          "explanation": "Chemiosmosis uses a gradient to power ATP synthesis."
+        },
+        {
+          "type": "mcq",
+          "id": "s24_q6",
+          "prompt": "The electron transport chain is located primarily in the:",
+          "difficulty": "medium",
+          "topic": "Respiration",
+          "subtopic": "Location",
+          "cognitive": "recall",
+          "options": [
+            "Inner mitochondrial membrane",
+            "Outer nuclear membrane",
+            "Cell wall",
+            "Thylakoid lumen"
+          ],
+          "answerIndex": 0,
+          "hint": "Think cristae.",
+          "explanation": "ETS is on the inner mitochondrial membrane in eukaryotes."
+        },
+        {
+          "type": "tf",
+          "id": "s24_q7",
+          "prompt": "Most ATP in aerobic respiration is produced during electron transport and chemiosmosis.",
+          "difficulty": "hard",
+          "topic": "Respiration",
+          "subtopic": "ATP production",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "This stage yields the most ATP.",
+          "explanation": "ETS/chemiosmosis produce the majority of ATP."
+        },
+        {
+          "type": "mcq",
+          "id": "s24_q8",
+          "prompt": "A proton gradient is a form of stored ______ energy.",
+          "difficulty": "hard",
+          "topic": "Respiration",
+          "subtopic": "Gradients",
+          "cognitive": "understand",
+          "options": [
+            "Potential",
+            "Nuclear",
+            "Genetic",
+            "Thermal only"
+          ],
+          "answerIndex": 0,
+          "hint": "Gradients store potential energy.",
+          "explanation": "Ion gradients store potential energy used for ATP synthesis."
+        }
+      ]
+    },
+    {
+      "id": "station_25_respiration_major_features",
+      "title": "Major features of glycolysis/Krebs/ETS/chemiosmosis",
+      "passPercent": 78,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Key Parts of Respiration",
+        "bullets": [
+          "Glycolysis: partial breakdown + small ATP capture.",
+          "Krebs cycle: completes breakdown + loads carriers.",
+          "ETS + chemiosmosis: use electron energy to drive most ATP production."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s25_q1",
+          "prompt": "Which stage begins glucose breakdown?",
+          "difficulty": "easy",
+          "topic": "Respiration Features",
+          "subtopic": "Stages",
+          "cognitive": "recall",
+          "options": [
+            "Glycolysis",
+            "Calvin cycle",
+            "Mitosis",
+            "Endocytosis"
+          ],
+          "answerIndex": 0,
+          "hint": "It starts in cytosol.",
+          "explanation": "Glycolysis is the first stage of respiration."
+        },
+        {
+          "type": "mcq",
+          "id": "s25_q2",
+          "prompt": "The Krebs cycle’s main role is to:",
+          "difficulty": "medium",
+          "topic": "Respiration Features",
+          "subtopic": "Krebs cycle",
+          "cognitive": "understand",
+          "options": [
+            "Load electron carriers while breaking down carbon compounds",
+            "Split water to make oxygen",
+            "Build glucose from CO₂",
+            "Move molecules by diffusion"
+          ],
+          "answerIndex": 0,
+          "hint": "Think 'carrier loading'.",
+          "explanation": "Krebs cycle captures energy in electron carriers."
+        },
+        {
+          "type": "tf",
+          "id": "s25_q3",
+          "prompt": "Electron transport mainly helps set up conditions for ATP synthesis.",
+          "difficulty": "medium",
+          "topic": "Respiration Features",
+          "subtopic": "ETS",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "It builds a gradient.",
+          "explanation": "Electron transport creates a gradient used by ATP synthase."
+        },
+        {
+          "type": "msq",
+          "id": "s25_q4",
+          "prompt": "Which statements match glycolysis?",
+          "difficulty": "medium",
+          "topic": "Respiration Features",
+          "subtopic": "Glycolysis",
+          "cognitive": "understand",
+          "options": [
+            "Occurs in cytosol",
+            "Does not require oxygen directly",
+            "Produces some ATP",
+            "Occurs only in chloroplasts"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Pick the general truths.",
+          "explanation": "Glycolysis occurs in cytosol, can run without oxygen, and yields some ATP."
+        },
+        {
+          "type": "mcq",
+          "id": "s25_q5",
+          "prompt": "In aerobic respiration, the final electron acceptor is:",
+          "difficulty": "easy",
+          "topic": "Respiration Features",
+          "subtopic": "Oxygen role",
+          "cognitive": "recall",
+          "options": [
+            "Oxygen",
+            "Glucose",
+            "ATP",
+            "DNA"
+          ],
+          "answerIndex": 0,
+          "hint": "Think of what forms water.",
+          "explanation": "Oxygen accepts electrons at the end of the chain."
+        },
+        {
+          "type": "mcq",
+          "id": "s25_q6",
+          "prompt": "Which stage produces a small amount of ATP by substrate-level phosphorylation?",
+          "difficulty": "hard",
+          "topic": "Respiration Features",
+          "subtopic": "ATP formation",
+          "cognitive": "understand",
+          "options": [
+            "Glycolysis and Krebs cycle",
+            "Electron transport only",
+            "Calvin cycle only",
+            "Meiosis only"
+          ],
+          "answerIndex": 0,
+          "hint": "ATP is made directly in two stages.",
+          "explanation": "Substrate-level phosphorylation occurs in glycolysis and Krebs cycle."
+        },
+        {
+          "type": "tf",
+          "id": "s25_q7",
+          "prompt": "Chemiosmosis uses ATP synthase to convert gradient energy into ATP.",
+          "difficulty": "medium",
+          "topic": "Respiration Features",
+          "subtopic": "Chemiosmosis",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "ATP synthase is the turbine.",
+          "explanation": "ATP synthase uses the gradient to make ATP."
+        },
+        {
+          "type": "mcq",
+          "id": "s25_q8",
+          "prompt": "During the Krebs cycle, carbon atoms from fuel are mainly released as:",
+          "difficulty": "medium",
+          "topic": "Respiration Features",
+          "subtopic": "Carbon fate",
+          "cognitive": "understand",
+          "options": [
+            "CO₂",
+            "O₂",
+            "ATP",
+            "Starch"
+          ],
+          "answerIndex": 0,
+          "hint": "CO₂ is the waste carbon gas.",
+          "explanation": "Krebs cycle releases CO₂ as carbon is fully oxidized."
+        }
+      ]
+    },
+    {
+      "id": "station_26_atp_prod_vs_cons",
+      "title": "ATP production vs consumption (conceptual)",
+      "passPercent": 78,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "ATP Budgeting",
+        "bullets": [
+          "Some pathways invest ATP early to unlock later payoff.",
+          "Net ATP = ATP produced − ATP consumed (concept).",
+          "Aerobic respiration yields much higher net ATP than fermentation."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s26_q1",
+          "prompt": "Net ATP is best defined as:",
+          "difficulty": "easy",
+          "topic": "ATP Budget",
+          "subtopic": "Net vs gross",
+          "cognitive": "recall",
+          "options": [
+            "ATP produced minus ATP consumed",
+            "ATP consumed minus ATP produced",
+            "ATP in the nucleus",
+            "ATP in chloroplasts only"
+          ],
+          "answerIndex": 0,
+          "hint": "Net means after costs.",
+          "explanation": "Net ATP accounts for both production and investment."
+        },
+        {
+          "type": "tf",
+          "id": "s26_q2",
+          "prompt": "Some pathways spend ATP early to make later steps possible.",
+          "difficulty": "medium",
+          "topic": "ATP Budget",
+          "subtopic": "Investment",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Investment can unlock payoff.",
+          "explanation": "ATP investment can enable later energy capture."
+        },
+        {
+          "type": "mcq",
+          "id": "s26_q3",
+          "prompt": "Aerobic respiration typically has a higher net ATP yield than fermentation because:",
+          "difficulty": "medium",
+          "topic": "ATP Budget",
+          "subtopic": "Comparison",
+          "cognitive": "understand",
+          "options": [
+            "Electron transport and oxygen allow extensive ATP formation",
+            "Glycolysis disappears",
+            "Enzymes stop working",
+            "Cells become larger"
+          ],
+          "answerIndex": 0,
+          "hint": "ETC is the big payoff.",
+          "explanation": "ETC/chemiosmosis produce most ATP under aerobic conditions."
+        },
+        {
+          "type": "msq",
+          "id": "s26_q4",
+          "prompt": "Which ideas support ATP bookkeeping?",
+          "difficulty": "medium",
+          "topic": "ATP Budget",
+          "subtopic": "Method",
+          "cognitive": "understand",
+          "options": [
+            "Track ATP produced by stage",
+            "Track ATP consumed by stage",
+            "Compute net totals",
+            "Ignore where ATP is used"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Bookkeeping requires inputs and outputs.",
+          "explanation": "ATP accounting requires tracking both production and consumption."
+        },
+        {
+          "type": "mcq",
+          "id": "s26_q5",
+          "prompt": "A key takeaway about ATP yield is that aerobic pathways are generally:",
+          "difficulty": "easy",
+          "topic": "ATP Budget",
+          "subtopic": "Concept",
+          "cognitive": "recall",
+          "options": [
+            "More efficient per glucose",
+            "Less efficient per glucose",
+            "Independent of oxygen",
+            "Unrelated to electron carriers"
+          ],
+          "answerIndex": 0,
+          "hint": "More ATP per fuel.",
+          "explanation": "Aerobic respiration yields more ATP per glucose."
+        },
+        {
+          "type": "mcq",
+          "id": "s26_q6",
+          "prompt": "Which statement best describes 'ATP investment'?",
+          "difficulty": "medium",
+          "topic": "ATP Budget",
+          "subtopic": "Investment",
+          "cognitive": "understand",
+          "options": [
+            "ATP is used early to enable later energy payoff",
+            "ATP is destroyed and never replaced",
+            "ATP is made only in the nucleus",
+            "ATP is used only for diffusion"
+          ],
+          "answerIndex": 0,
+          "hint": "Some steps must be paid for first.",
+          "explanation": "ATP investment can make later payoff steps possible."
+        },
+        {
+          "type": "tf",
+          "id": "s26_q7",
+          "prompt": "A pathway can have a high gross ATP production but a lower net ATP after subtracting costs.",
+          "difficulty": "hard",
+          "topic": "ATP Budget",
+          "subtopic": "Net vs gross",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Net accounts for spending.",
+          "explanation": "Net yield includes both ATP produced and ATP consumed."
+        },
+        {
+          "type": "mcq",
+          "id": "s26_q8",
+          "prompt": "In glycolysis, ATP is both consumed and produced. This illustrates:",
+          "difficulty": "hard",
+          "topic": "ATP Budget",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "options": [
+            "Energy investment followed by payoff",
+            "Cell wall formation",
+            "Crossing over",
+            "Passive transport"
+          ],
+          "answerIndex": 0,
+          "hint": "Pay first, earn later.",
+          "explanation": "Glycolysis invests ATP early and produces ATP later."
+        }
+      ]
+    },
+    {
+      "id": "station_27_oxygen_role",
+      "title": "Role of oxygen; electron flow without oxygen",
+      "passPercent": 78,
+      "isCheckpoint": false,
+      "isBoss": false,
+      "microLesson": {
+        "title": "Why Oxygen Matters",
+        "bullets": [
+          "Oxygen is the final electron acceptor in aerobic respiration.",
+          "Without oxygen, carriers can’t unload electrons the same way.",
+          "Fermentation regenerates carriers so glycolysis can continue."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s27_q1",
+          "prompt": "In aerobic respiration, oxygen’s main role is to:",
+          "difficulty": "medium",
+          "topic": "Oxygen Role",
+          "subtopic": "Final acceptor",
+          "cognitive": "understand",
+          "options": [
+            "Accept electrons at the end of electron transport",
+            "Split glucose into pyruvate",
+            "Build proteins",
+            "Make chlorophyll"
+          ],
+          "answerIndex": 0,
+          "hint": "O₂ ends the electron path.",
+          "explanation": "Oxygen is the final electron acceptor."
+        },
+        {
+          "type": "tf",
+          "id": "s27_q2",
+          "prompt": "Without oxygen, electron carriers may not unload electrons through the same pathway.",
+          "difficulty": "medium",
+          "topic": "Oxygen Role",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "No final acceptor = backup.",
+          "explanation": "Electron flow changes when oxygen is absent."
+        },
+        {
+          "type": "mcq",
+          "id": "s27_q3",
+          "prompt": "Fermentation helps cells survive without oxygen mainly by:",
+          "difficulty": "medium",
+          "topic": "Oxygen Role",
+          "subtopic": "Fermentation",
+          "cognitive": "understand",
+          "options": [
+            "Regenerating carrier forms needed for glycolysis",
+            "Producing lots of ATP",
+            "Building mitochondria",
+            "Stopping metabolism completely"
+          ],
+          "answerIndex": 0,
+          "hint": "It keeps glycolysis running.",
+          "explanation": "Fermentation recycles carriers (e.g., regenerates NAD⁺)."
+        },
+        {
+          "type": "msq",
+          "id": "s27_q4",
+          "prompt": "Which statements are true when oxygen is absent?",
+          "difficulty": "hard",
+          "topic": "Oxygen Role",
+          "subtopic": "Anaerobic",
+          "cognitive": "understand",
+          "options": [
+            "Glycolysis can continue",
+            "Electron transport to oxygen cannot proceed normally",
+            "Fermentation can regenerate carriers",
+            "ATP yield is usually higher than aerobic"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "ATP yield is usually lower without oxygen.",
+          "explanation": "Anaerobic conditions limit electron transport; fermentation supports glycolysis."
+        },
+        {
+          "type": "mcq",
+          "id": "s27_q5",
+          "prompt": "If the final electron acceptor is missing, the electron transport chain tends to:",
+          "difficulty": "hard",
+          "topic": "Oxygen Role",
+          "subtopic": "Electron flow",
+          "cognitive": "apply",
+          "options": [
+            "Slow or stop due to electron 'backup'",
+            "Speed up endlessly",
+            "Turn into mitosis",
+            "Become osmosis"
+          ],
+          "answerIndex": 0,
+          "hint": "No acceptor = traffic jam.",
+          "explanation": "Without a final acceptor, the chain cannot keep passing electrons efficiently."
+        },
+        {
+          "type": "mcq",
+          "id": "s27_q6",
+          "prompt": "In aerobic respiration, electrons ultimately help form:",
+          "difficulty": "hard",
+          "topic": "Oxygen Role",
+          "subtopic": "End products",
+          "cognitive": "understand",
+          "options": [
+            "Water (H₂O)",
+            "Glucose",
+            "Starch",
+            "DNA"
+          ],
+          "answerIndex": 0,
+          "hint": "O₂ + electrons + H⁺ → H₂O.",
+          "explanation": "Oxygen combines with electrons and protons to form water."
+        },
+        {
+          "type": "tf",
+          "id": "s27_q7",
+          "prompt": "If oxygen is unavailable, cells may rely more on fermentation to keep ATP production going.",
+          "difficulty": "medium",
+          "topic": "Oxygen Role",
+          "subtopic": "Adaptation",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Fermentation supports glycolysis.",
+          "explanation": "Fermentation allows ATP production without oxygen (with lower yield)."
+        },
+        {
+          "type": "mcq",
+          "id": "s27_q8",
+          "prompt": "Without oxygen, one major limitation is that the electron transport chain:",
+          "difficulty": "hard",
+          "topic": "Oxygen Role",
+          "subtopic": "ETS",
+          "cognitive": "understand",
+          "options": [
+            "Cannot pass electrons to a final acceptor the same way",
+            "Produces more ATP than before",
+            "Turns into photosynthesis",
+            "Makes chromosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Oxygen ends the chain.",
+          "explanation": "Lack of oxygen disrupts normal electron flow and ATP yield."
+        }
+      ]
+    },
+    {
+      "id": "station_28_atp_accounting",
+      "title": "ATP accounting (method explanation only, no exercises)",
+      "passPercent": 80,
+      "isCheckpoint": true,
+      "isBoss": false,
+      "microLesson": {
+        "title": "How to Track ATP (Method Only)",
+        "bullets": [
+          "List ATP produced and ATP used by stage.",
+          "Compute net outcomes consistently using one convention.",
+          "Focus on method: where ATP is made vs where ATP is spent."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s28_q1",
+          "prompt": "A good first step in ATP accounting is to:",
+          "difficulty": "easy",
+          "topic": "ATP Accounting",
+          "subtopic": "Method",
+          "cognitive": "understand",
+          "options": [
+            "List stages and note ATP produced and ATP used",
+            "Memorize one total and stop",
+            "Ignore ATP used",
+            "Count chromosomes"
+          ],
+          "answerIndex": 0,
+          "hint": "Use a stage-by-stage table.",
+          "explanation": "ATP accounting starts with organizing by stage."
+        },
+        {
+          "type": "tf",
+          "id": "s28_q2",
+          "prompt": "Net ATP can be described as ATP produced minus ATP consumed.",
+          "difficulty": "easy",
+          "topic": "ATP Accounting",
+          "subtopic": "Net concept",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "Net = after costs.",
+          "explanation": "Net ATP accounts for investments and payoffs."
+        },
+        {
+          "type": "mcq",
+          "id": "s28_q3",
+          "prompt": "Why might different textbooks report different total ATP yields?",
+          "difficulty": "medium",
+          "topic": "ATP Accounting",
+          "subtopic": "Conventions",
+          "cognitive": "understand",
+          "options": [
+            "They use different accounting conventions (e.g., shuttles)",
+            "ATP does not exist",
+            "All enzymes are identical",
+            "Photosynthesis replaces respiration"
+          ],
+          "answerIndex": 0,
+          "hint": "Methods can differ slightly.",
+          "explanation": "Conventions can change reported totals, so method matters."
+        },
+        {
+          "type": "msq",
+          "id": "s28_q4",
+          "prompt": "Which items belong in an ATP accounting table?",
+          "difficulty": "medium",
+          "topic": "ATP Accounting",
+          "subtopic": "Table fields",
+          "cognitive": "understand",
+          "options": [
+            "Stage name",
+            "ATP produced",
+            "ATP consumed",
+            "Cell color"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            2
+          ],
+          "hint": "Focus on bookkeeping fields.",
+          "explanation": "Stage, produced, and consumed are core to the method."
+        },
+        {
+          "type": "mcq",
+          "id": "s28_q5",
+          "prompt": "In photosynthesis, ATP accounting should distinguish ATP:",
+          "difficulty": "medium",
+          "topic": "ATP Accounting",
+          "subtopic": "Photosynthesis link",
+          "cognitive": "understand",
+          "options": [
+            "Produced in light reactions vs used in the Calvin cycle",
+            "Made in the nucleus vs made in ribosomes",
+            "Stored in chromosomes",
+            "Made only at night"
+          ],
+          "answerIndex": 0,
+          "hint": "Production and spending occur in different stages.",
+          "explanation": "Light reactions produce ATP; Calvin cycle uses it."
+        },
+        {
+          "type": "mcq",
+          "id": "s28_q6",
+          "prompt": "Why is it helpful to do ATP accounting by stages?",
+          "difficulty": "medium",
+          "topic": "ATP Accounting",
+          "subtopic": "Rationale",
+          "cognitive": "understand",
+          "options": [
+            "It shows where ATP is spent vs earned",
+            "It changes the laws of chemistry",
+            "It removes the need for enzymes",
+            "It increases cell size"
+          ],
+          "answerIndex": 0,
+          "hint": "Stage breakdown clarifies source and cost.",
+          "explanation": "Stage-by-stage accounting locates ATP investments and payoffs."
+        },
+        {
+          "type": "tf",
+          "id": "s28_q7",
+          "prompt": "ATP accounting is about understanding the method, not memorizing a single number.",
+          "difficulty": "medium",
+          "topic": "ATP Accounting",
+          "subtopic": "Mindset",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "Conventions can vary.",
+          "explanation": "Method helps you interpret different reported totals."
+        },
+        {
+          "type": "mcq",
+          "id": "s28_q8",
+          "prompt": "In respiration, ATP accounting should include both:",
+          "difficulty": "medium",
+          "topic": "ATP Accounting",
+          "subtopic": "Concept",
+          "cognitive": "understand",
+          "options": [
+            "Substrate-level phosphorylation and chemiosmosis",
+            "Only membrane proteins",
+            "Only photosynthesis",
+            "Only mitosis"
+          ],
+          "answerIndex": 0,
+          "hint": "ATP comes from two main mechanisms.",
+          "explanation": "ATP is produced directly (substrate-level) and via chemiosmosis (oxidative phosphorylation)."
+        }
+      ]
+    },
+    {
+      "id": "station_29_fermentation_vs_aerobic",
+      "title": "Fermentation vs aerobic respiration (pros/cons)",
+      "passPercent": 85,
+      "isCheckpoint": false,
+      "isBoss": true,
+      "microLesson": {
+        "title": "Fermentation vs Aerobic Respiration",
+        "bullets": [
+          "Aerobic respiration: high ATP yield but requires oxygen.",
+          "Fermentation: low ATP yield but works without oxygen.",
+          "Which is better depends on oxygen availability and energy demand."
+        ]
+      },
+      "questions": [
+        {
+          "type": "mcq",
+          "id": "s29_q1",
+          "prompt": "Which pathway generally yields more ATP per glucose?",
+          "difficulty": "easy",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Comparison",
+          "cognitive": "recall",
+          "options": [
+            "Aerobic respiration",
+            "Fermentation",
+            "Diffusion",
+            "Endocytosis"
+          ],
+          "answerIndex": 0,
+          "hint": "Oxygen enables big ATP payoff.",
+          "explanation": "Aerobic respiration yields much more ATP than fermentation."
+        },
+        {
+          "type": "tf",
+          "id": "s29_q2",
+          "prompt": "Fermentation can operate without oxygen.",
+          "difficulty": "easy",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Oxygen requirement",
+          "cognitive": "recall",
+          "answerBool": true,
+          "hint": "That’s the point of fermentation.",
+          "explanation": "Fermentation supports ATP production when oxygen is limited."
+        },
+        {
+          "type": "mcq",
+          "id": "s29_q3",
+          "prompt": "A key advantage of fermentation is:",
+          "difficulty": "medium",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Tradeoffs",
+          "cognitive": "understand",
+          "options": [
+            "It allows ATP production when oxygen is absent",
+            "It produces the maximum ATP possible",
+            "It requires chloroplasts",
+            "It prevents all waste formation"
+          ],
+          "answerIndex": 0,
+          "hint": "It works without oxygen.",
+          "explanation": "Fermentation supports glycolysis without oxygen."
+        },
+        {
+          "type": "msq",
+          "id": "s29_q4",
+          "prompt": "Which are disadvantages of fermentation compared with aerobic respiration?",
+          "difficulty": "hard",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Tradeoffs",
+          "cognitive": "understand",
+          "options": [
+            "Lower ATP yield",
+            "Less efficient use of glucose energy",
+            "Requires oxygen",
+            "May produce end products that must be managed"
+          ],
+          "answerIndices": [
+            0,
+            1,
+            3
+          ],
+          "hint": "Fermentation does not require oxygen.",
+          "explanation": "Fermentation yields less ATP and may produce byproducts; it does not require oxygen."
+        },
+        {
+          "type": "mcq",
+          "id": "s29_q5",
+          "prompt": "In many cells, the main reason fermentation exists is to:",
+          "difficulty": "hard",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Core purpose",
+          "cognitive": "understand",
+          "options": [
+            "Regenerate carrier forms so glycolysis can continue",
+            "Make chlorophyll",
+            "Increase chromosome number",
+            "Stop enzyme activity"
+          ],
+          "answerIndex": 0,
+          "hint": "It keeps glycolysis running.",
+          "explanation": "Fermentation’s core role is carrier recycling (e.g., NAD⁺ regeneration)."
+        },
+        {
+          "type": "mcq",
+          "id": "s29_q6",
+          "prompt": "A common reason organisms still use fermentation is that it is:",
+          "difficulty": "medium",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Context",
+          "cognitive": "understand",
+          "options": [
+            "Useful when oxygen is scarce",
+            "Always higher ATP yield",
+            "Always produces oxygen",
+            "A type of mitosis"
+          ],
+          "answerIndex": 0,
+          "hint": "It’s a backup strategy.",
+          "explanation": "Fermentation supports ATP production in low oxygen."
+        },
+        {
+          "type": "tf",
+          "id": "s29_q7",
+          "prompt": "Aerobic respiration is usually preferred when oxygen is available because it extracts more energy from glucose.",
+          "difficulty": "medium",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Preference",
+          "cognitive": "understand",
+          "answerBool": true,
+          "hint": "More complete oxidation yields more ATP.",
+          "explanation": "Oxygen enables high ATP yield via electron transport."
+        },
+        {
+          "type": "mcq",
+          "id": "s29_q8",
+          "prompt": "Alcoholic fermentation (common in yeast) typically produces:",
+          "difficulty": "hard",
+          "topic": "Fermentation vs Aerobic",
+          "subtopic": "Types",
+          "cognitive": "recall",
+          "options": [
+            "Ethanol and CO₂",
+            "Lactic acid and O₂",
+            "Glucose and water",
+            "ATP synthase and NAD⁺"
+          ],
+          "answerIndex": 0,
+          "hint": "Yeast makes alcohol and CO₂.",
+          "explanation": "Alcoholic fermentation yields ethanol and carbon dioxide."
+        }
+      ]
+    }
+  ]
+}

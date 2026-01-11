@@ -10,6 +10,8 @@ import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
+import 'package:bioquest/features/quiz/domain/quiz_session.dart';
+import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/features/worlds/world_select_screen.dart';
@@ -350,6 +352,11 @@ class _MapPathState extends State<_MapPath>
               .map((placement) => placement.center)
               .toList(growable: false);
           final nodeSize = _nodeSize(width);
+          final decorations = _buildPathDecorations(
+            placements: placements,
+            pathPoints: pathPoints,
+            nodeSize: nodeSize,
+          );
 
           return SingleChildScrollView(
             controller: _scrollController,
@@ -376,6 +383,15 @@ class _MapPathState extends State<_MapPath>
                       ),
                     ),
                   ),
+                  for (final decoration in decorations)
+                    Positioned(
+                      left: decoration.position.dx - decoration.size / 2,
+                      top: decoration.position.dy - decoration.size / 2,
+                      child: _MapDecorationBadge(
+                        asset: decoration.asset,
+                        size: decoration.size,
+                      ),
+                    ),
                   Positioned.fill(
                     child: GestureDetector(
                       behavior: HitTestBehavior.translucent,
@@ -550,6 +566,52 @@ class _MapPathState extends State<_MapPath>
     });
   }
 
+  List<_DecorationPlacement> _buildPathDecorations({
+    required List<_NodePlacement> placements,
+    required List<Offset> pathPoints,
+    required double nodeSize,
+  }) {
+    if (pathPoints.length < 2) {
+      return const [];
+    }
+
+    final decorations = <_DecorationPlacement>[];
+    final usedAssets = <String>{};
+    const maxDecorations = 5;
+    final segments = pathPoints.length - 1;
+    final step = math.max(1, (segments / maxDecorations).floor());
+
+    for (var i = 0; i < segments && decorations.length < maxDecorations; i += step) {
+      final start = pathPoints[i];
+      final end = pathPoints[i + 1];
+      final station = widget.world.stations[i + 1];
+      final asset = station.stationHeroAsset ?? station.stationSpriteAsset;
+      if (asset == null || usedAssets.contains(asset)) {
+        continue;
+      }
+      usedAssets.add(asset);
+
+      final midpoint = Offset.lerp(start, end, 0.5)!;
+      final perp = Offset(end.dy - start.dy, start.dx - end.dx).normalizeOrZero();
+      final direction = (i % 2 == 0) ? 1.0 : -1.0;
+      final offset = perp * nodeSize * 0.85 * direction;
+      final jitter = Offset(
+        (i.isOdd ? -1 : 1) * nodeSize * 0.16,
+        (i % 3 == 0 ? 1 : -1) * nodeSize * 0.12,
+      );
+
+      decorations.add(
+        _DecorationPlacement(
+          asset: asset,
+          position: midpoint + offset + jitter,
+          size: nodeSize * 0.58,
+        ),
+      );
+    }
+
+    return decorations;
+  }
+
   void _ensureInitialScroll() {
     if (_initialScrollPerformed || _initialScrollScheduled) {
       return;
@@ -628,6 +690,25 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
     final bestPercent = progressRecord?.bestPercent ?? 0;
     final nodeState = _resolveNodeState(unlocked, bestStars);
     final message = _lockedMessage(widget.world, widget.station);
+    void _openStationPreview() {
+      _LockedTooltipController.dismiss();
+      _LevelPopupController.dismiss();
+      Navigator.of(
+        context,
+      ).pushNamed(StationPreviewScreen.routeName, arguments: widget.station.id);
+    }
+
+    void _startQuizDirectly() {
+      _LockedTooltipController.dismiss();
+      _LevelPopupController.dismiss();
+      final session = QuizSession.fromStation(
+        widget.world,
+        widget.station,
+        seed: DateTime.now().millisecondsSinceEpoch,
+      );
+      Navigator.of(context).pushNamed(QuizScreen.routeName, arguments: session);
+    }
+
     final semanticsValue = _stateLabel(nodeState);
 
     void handleTap() {
@@ -649,19 +730,18 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
         bestStars: bestStars,
         nodeSize: Size.square(widget.size),
         scrollController: widget.scrollController,
-        onStart: () {
-          Navigator.of(context).pushNamed(
-            StationPreviewScreen.routeName,
-            arguments: widget.station.id,
-          );
-        },
+        onStart: _openStationPreview,
       );
     }
+
+    final pathAsset =
+        widget.station.stationHeroAsset ?? widget.station.stationSpriteAsset;
 
     return Semantics(
       button: true,
       label: widget.station.title,
       value: semanticsValue,
+      onTap: unlocked ? _startQuizDirectly : handleTap,
       child: Material(
         color: Colors.transparent,
         child: InkResponse(
@@ -673,6 +753,7 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
             link: _layerLink,
             child: Stack(
               alignment: Alignment.center,
+              clipBehavior: Clip.none,
               children: [
                 StationNodeIcon(
                   state: nodeState,
@@ -689,6 +770,16 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
                       asset: widget.station.stationSpriteAsset!,
                       size: widget.size * 0.36,
                       opacity: unlocked ? 1.0 : 0.5,
+                    ),
+                  ),
+                if (pathAsset != null)
+                  Positioned(
+                    right: -widget.size * 0.35,
+                    top: widget.size * 0.14,
+                    child: _StationSpritePathBadge(
+                      asset: pathAsset,
+                      size: widget.size * 0.46,
+                      opacity: unlocked ? 1.0 : 0.55,
                     ),
                   ),
               ],
@@ -1246,6 +1337,126 @@ class _StationSpriteBadge extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _StationSpritePathBadge extends StatelessWidget {
+  const _StationSpritePathBadge({
+    required this.asset,
+    required this.size,
+    required this.opacity,
+  });
+
+  final String asset;
+  final double size;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: opacity,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: AppTheme.worldInfoGradient,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.75),
+            width: 1.25,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 10),
+            ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.12),
+              blurRadius: 6,
+              spreadRadius: 0.5,
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            asset,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.auto_awesome, color: Colors.white70),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DecorationPlacement {
+  const _DecorationPlacement({
+    required this.asset,
+    required this.position,
+    required this.size,
+  });
+
+  final String asset;
+  final Offset position;
+  final double size;
+}
+
+class _MapDecorationBadge extends StatelessWidget {
+  const _MapDecorationBadge({
+    required this.asset,
+    required this.size,
+  });
+
+  final String asset;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFE8F7FF),
+            Color(0xFFB4F0FF),
+          ],
+        ),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.24),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: ClipOval(
+          child: Image.asset(
+            asset,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.auto_awesome, color: Colors.white70),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+extension _OffsetHelpers on Offset {
+  Offset normalizeOrZero() {
+    final length = distance;
+    if (length == 0) return Offset.zero;
+    return this / length;
   }
 }
 

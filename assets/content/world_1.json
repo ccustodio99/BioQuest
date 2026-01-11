@@ -9,6 +9,8 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/cell_theory_icon.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/cell_theory_petri_dish.png",
       "microLesson": {
         "title": "Why Cells Matter",
         "bullets": [
@@ -166,6 +168,8 @@
       "passPercent": 65,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/organelle_capsule_orange.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/organelle_vesicle_pink.png",
       "microLesson": {
         "title": "The Cell as a Tiny City",
         "bullets": [
@@ -320,6 +324,8 @@
       "passPercent": 65,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/prokaryotic_cell_bacterium_flagella.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/prokaryote_vs_eukaryote_split.png",
       "microLesson": {
         "title": "Two Cell Blueprints",
         "bullets": [
@@ -478,6 +484,8 @@
       "passPercent": 65,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/cell_type_epithelial_tile_pink.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/cell_type_tissue_tile_orange.png",
       "microLesson": {
         "title": "Same DNA, Different Jobs",
         "bullets": [
@@ -632,6 +640,8 @@
       "passPercent": 65,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/microbe_spikeball_teal_long.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/amoeba_cell_green.png",
       "microLesson": {
         "title": "Upgrades for Efficiency",
         "bullets": [
@@ -785,6 +795,8 @@
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/cell_cycle_checkpoints.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/cell_cycle_checkpoints.png",
       "microLesson": {
         "title": "The Cell’s Schedule and Quality Control",
         "bullets": [
@@ -938,6 +950,8 @@
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/mitosis_metaphase_2n6.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/mitosis_cytokinesis.png",
       "microLesson": {
         "title": "Making Identical Body Cells",
         "bullets": [
@@ -1092,6 +1106,8 @@
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/meiosis_crossing_over_2n6.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/gamete_sperm_cell.png",
       "microLesson": {
         "title": "Making Gametes + Creating Variation",
         "bullets": [
@@ -1251,6 +1267,8 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_cells/microbe_spikeball_purple_face.png",
+      "stationHeroAsset": "assets/sprites/unit_cells/cell_cycle_checkpoints.png",
       "microLesson": {
         "title": "When Division Goes Wrong",
         "bullets": [
@@ -1404,6 +1422,8 @@
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_membranes/membrane_structure_ring.png",
+      "stationHeroAsset": "assets/sprites/unit_membranes/fluid_mosaic_tile.png",
       "microLesson": {
         "title": "Fluid Mosaic Membrane",
         "bullets": [
@@ -1557,6 +1577,8 @@
       "passPercent": 70,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_membranes/diffusion_particles.png",
+      "stationHeroAsset": "assets/sprites/unit_membranes/facilitated_diffusion_channel.png",
       "microLesson": {
         "title": "Passive Transport: No ATP Needed",
         "bullets": [
@@ -1713,6 +1735,8 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_membranes/endocytosis_vesicle.png",
+      "stationHeroAsset": "assets/sprites/unit_membranes/exocytosis_vesicle_release.png",
       "microLesson": {
         "title": "Active and Bulk Transport",
         "bullets": [
@@ -1866,6 +1890,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/macromolecule_carbohydrate_sugar.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/macromolecule_protein_structure.png",
       "microLesson": {
         "title": "The Four Big Biomolecules",
         "bullets": [
@@ -2023,6 +2049,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/metabolism_anabolic_vs_catabolic_balance.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/metabolism_anabolic_vs_catabolic_balance.png",
       "microLesson": {
         "title": "Metabolism: Build and Break",
         "bullets": [
@@ -2176,6 +2204,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/enzyme_specificity_active_site.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/enzyme_specificity_active_site.png",
       "microLesson": {
         "title": "Enzymes Speed Reactions",
         "bullets": [
@@ -2333,6 +2363,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/redox_electron_transfer.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/redox_electron_transfer.png",
       "microLesson": {
         "title": "Redox: Electron Transfer",
         "bullets": [
@@ -2486,6 +2518,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/enzyme_activity_factors_panel.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/enzyme_activity_factors_panel.png",
       "microLesson": {
         "title": "What Changes Enzyme Speed?",
         "bullets": [
@@ -2639,6 +2673,8 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/atp_token_gem.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/atp_adp_cycle_energy_coupling.png",
       "microLesson": {
         "title": "ATP: The Usable Energy Unit",
         "bullets": [
@@ -2792,6 +2828,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/photosynthesis_overview_icon.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/photosynthesis_overview_icon.png",
       "microLesson": {
         "title": "Turning Light into Sugar",
         "bullets": [
@@ -2945,6 +2983,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/pigment_chlorophyll_drop.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/pigments_vials.png",
       "microLesson": {
         "title": "Why Plants Use Multiple Pigments",
         "bullets": [
@@ -3098,6 +3138,8 @@
       "passPercent": 75,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/light_reactions_electron_flow.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/light_reactions_electron_flow.png",
       "microLesson": {
         "title": "Electron Flow in Light Reactions",
         "bullets": [
@@ -3251,6 +3293,8 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/calvin_cycle_ring.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/calvin_cycle_ring.png",
       "microLesson": {
         "title": "Carbon Fixation: The Calvin Cycle",
         "bullets": [
@@ -3404,6 +3448,8 @@
       "passPercent": 78,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/aerobic_vs_anaerobic_oxygen_icon.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/aerobic_vs_anaerobic_oxygen_icon.png",
       "microLesson": {
         "title": "Two Energy Strategies",
         "bullets": [
@@ -3557,6 +3603,8 @@
       "passPercent": 78,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/cellular_respiration_sequence_overview.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/cellular_respiration_sequence_overview.png",
       "microLesson": {
         "title": "Respiration: The Big Flow",
         "bullets": [
@@ -3709,6 +3757,8 @@
       "passPercent": 78,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/mitochondrion_ets_chemiosmosis.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/atp_production_jar.png",
       "microLesson": {
         "title": "Key Parts of Respiration",
         "bullets": [
@@ -3862,6 +3912,8 @@
       "passPercent": 78,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/atp_production_jar.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/atp_token_gem.png",
       "microLesson": {
         "title": "ATP Budgeting",
         "bullets": [
@@ -4015,6 +4067,8 @@
       "passPercent": 78,
       "isCheckpoint": false,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/oxygen_final_electron_acceptor.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/oxygen_final_electron_acceptor.png",
       "microLesson": {
         "title": "Why Oxygen Matters",
         "bullets": [
@@ -4168,6 +4222,8 @@
       "passPercent": 80,
       "isCheckpoint": true,
       "isBoss": false,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/atp_accounting_overview.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/atp_accounting_calculator.png",
       "microLesson": {
         "title": "How to Track ATP (Method Only)",
         "bullets": [
@@ -4321,6 +4377,8 @@
       "passPercent": 85,
       "isCheckpoint": false,
       "isBoss": true,
+      "stationSpriteAsset": "assets/sprites/unit_metabolism/fermentation_icon.png",
+      "stationHeroAsset": "assets/sprites/unit_metabolism/fermentation_vs_aerobic_comparison.png",
       "microLesson": {
         "title": "Fermentation vs Aerobic Respiration",
         "bullets": [
