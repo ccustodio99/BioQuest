@@ -32,8 +32,8 @@ class BioCandyPanel extends StatelessWidget {
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        Colors.white.withValues(alpha: 0.14),
-        Colors.white.withValues(alpha: 0.0),
+        Colors.white.withValues(alpha: AppTheme.panelScrimOpacity),
+        Colors.white.withValues(alpha: AppTheme.panelScrimOpacity * 0.2),
       ],
     );
 
@@ -45,7 +45,7 @@ class BioCandyPanel extends StatelessWidget {
         border: Border.all(
           color: borderColor ?? Colors.white.withValues(alpha: 0.18),
         ),
-        boxShadow: shadows ?? [tokens.softShadow, tokens.glowShadow],
+        boxShadow: shadows ?? AppTheme.standardShadowPreset,
       ),
       child: ClipRRect(
         borderRadius: borderRadius,

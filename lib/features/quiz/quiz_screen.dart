@@ -60,6 +60,37 @@ class _QuizBody extends ConsumerWidget {
     final progressState = ref.watch(progressControllerProvider);
     final progress = progressState.asData?.value ?? ProgressState.empty;
     final question = quizState.currentQuestion;
+    final mediaQuery = MediaQuery.of(context);
+    final reduceMotion =
+        mediaQuery.disableAnimations || mediaQuery.accessibleNavigation;
+    final theme = Theme.of(context);
+    final questionStyle =
+        theme.textTheme.headlineSmall?.copyWith(
+          fontSize: 22,
+          height: 1.35,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+          letterSpacing: 0.4,
+        ) ??
+        const TextStyle(
+          fontSize: 22,
+          height: 1.35,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        );
+    final answerStyle =
+        theme.textTheme.titleMedium?.copyWith(
+          fontSize: 16,
+          height: 1.45,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+        ) ??
+        const TextStyle(
+          fontSize: 16,
+          height: 1.45,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+        );
 
     Widget questionWidget;
     if (question is McqQuestion) {
@@ -71,6 +102,9 @@ class _QuizBody extends ConsumerWidget {
         submitted: quizState.submitted,
         hiddenOptions: quizState.hiddenOptions,
         onSelect: controller.selectMcq,
+        questionStyle: questionStyle,
+        answerStyle: answerStyle,
+        reduceMotion: reduceMotion,
       );
     } else if (question is TfQuestion) {
       questionWidget = TfQuestionWidget(
@@ -78,6 +112,9 @@ class _QuizBody extends ConsumerWidget {
         selectedValue: quizState.selectedBool,
         submitted: quizState.submitted,
         onSelect: controller.selectTf,
+        questionStyle: questionStyle,
+        answerStyle: answerStyle,
+        reduceMotion: reduceMotion,
       );
     } else if (question is MsqQuestion) {
       questionWidget = MsqQuestionWidget(
@@ -85,6 +122,9 @@ class _QuizBody extends ConsumerWidget {
         selectedIndices: quizState.selectedIndices,
         submitted: quizState.submitted,
         onToggle: controller.toggleMsq,
+        questionStyle: questionStyle,
+        answerStyle: answerStyle,
+        reduceMotion: reduceMotion,
       );
     } else {
       questionWidget = Center(
@@ -166,12 +206,12 @@ class _QuizBody extends ConsumerWidget {
         Expanded(
           child: BioCandyPanel(
             padding: EdgeInsets.zero,
+            borderColor: Colors.white.withValues(alpha: 0.45),
+            gradient: AppTheme.panelSurfaceGradient,
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: DefaultTextStyle(
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
+                style: answerStyle,
                 child: questionWidget,
               ),
             ),

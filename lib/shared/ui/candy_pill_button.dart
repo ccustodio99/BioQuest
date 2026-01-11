@@ -12,7 +12,7 @@ class CandyPillButton extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(vertical: 16, horizontal: 26),
     this.textStyle,
     this.semanticLabel,
-    this.minHeight = 52,
+    this.minHeight = AppTheme.minTapTargetSize,
   });
 
   final String label;
@@ -79,9 +79,7 @@ class _CandyPillButtonState extends State<CandyPillButton> {
                   color: Colors.white.withValues(alpha: enabled ? 0.35 : 0.18),
                   width: 1.4,
                 ),
-                boxShadow: enabled
-                    ? [tokens.softShadow, tokens.glowShadow]
-                    : null,
+                boxShadow: enabled ? AppTheme.standardShadowPreset : null,
               ),
               child: Stack(
                 children: [
