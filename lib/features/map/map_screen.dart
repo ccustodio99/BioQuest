@@ -17,6 +17,7 @@ import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/candy_icon_button.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
+import 'package:bioquest/shared/widgets/parallax_background.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
@@ -269,6 +270,8 @@ class _MapPathState extends State<_MapPath>
 
   late final ScrollController _scrollController;
   late final AnimationController _pathGlowController;
+  late final ValueNotifier<double> _scrollOffsetNotifier;
+  late final VoidCallback _scrollListener;
   bool _initialScrollPerformed = false;
   bool _initialScrollScheduled = false;
 
@@ -276,6 +279,11 @@ class _MapPathState extends State<_MapPath>
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    _scrollOffsetNotifier = ValueNotifier<double>(0.0);
+    _scrollListener = () {
+      _scrollOffsetNotifier.value = _scrollController.offset;
+    };
+    _scrollController.addListener(_scrollListener);
     _pathGlowController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3600),
@@ -296,6 +304,8 @@ class _MapPathState extends State<_MapPath>
 
   @override
   void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    _scrollOffsetNotifier.dispose();
     _scrollController.dispose();
     _pathGlowController.dispose();
     super.dispose();
@@ -303,83 +313,98 @@ class _MapPathState extends State<_MapPath>
 
   @override
   Widget build(BuildContext context) {
+    final layers = _mapParallaxLayers(context);
     if (widget.world.stations.isEmpty) {
-      return const _EmptyMapState();
+      return ParallaxBackground(
+        layers: layers,
+        scrollOffset: _scrollOffsetNotifier,
+        enableIdleMotion: false,
+        child: const _EmptyMapState(),
+      );
     }
 
     final currentIndex = _currentStationIndex();
     _ensureInitialScroll();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stationCount = widget.world.stations.length;
-        final width = constraints.maxWidth;
-        final height = constraints.maxHeight;
-        final baseSpacing = _baseSpacing(height, stationCount);
-        final contentHeight = _contentHeight(height, stationCount, baseSpacing);
-        final placements = _buildNodePlacements(
-          count: stationCount,
-          width: width,
-          spacing: baseSpacing,
-        );
-        final pathPoints = placements
-            .map((placement) => placement.center)
-            .toList(growable: false);
-        final nodeSize = _nodeSize(width);
+    return ParallaxBackground(
+      layers: layers,
+      scrollOffset: _scrollOffsetNotifier,
+      enableIdleMotion: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stationCount = widget.world.stations.length;
+          final width = constraints.maxWidth;
+          final height = constraints.maxHeight;
+          final baseSpacing = _baseSpacing(height, stationCount);
+          final contentHeight = _contentHeight(
+            height,
+            stationCount,
+            baseSpacing,
+          );
+          final placements = _buildNodePlacements(
+            count: stationCount,
+            width: width,
+            spacing: baseSpacing,
+          );
+          final pathPoints = placements
+              .map((placement) => placement.center)
+              .toList(growable: false);
+          final nodeSize = _nodeSize(width);
 
-        return SingleChildScrollView(
-          controller: _scrollController,
-          child: SizedBox(
-            height: contentHeight,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: MapDepthPainter(
-                      points: pathPoints,
-                      thickness: _pathThickness(width),
+          return SingleChildScrollView(
+            controller: _scrollController,
+            child: SizedBox(
+              height: contentHeight,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: MapDepthPainter(
+                        points: pathPoints,
+                        thickness: _pathThickness(width),
+                      ),
                     ),
                   ),
-                ),
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: MapPathPainter(
-                      points: pathPoints,
-                      gradient: AppTheme.candyPulseGradient,
-                      thickness: _pathThickness(width),
-                      animation: _pathGlowController,
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: MapPathPainter(
+                        points: pathPoints,
+                        gradient: AppTheme.candyPulseGradient,
+                        thickness: _pathThickness(width),
+                        animation: _pathGlowController,
+                      ),
                     ),
                   ),
-                ),
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: () {
-                      _LockedTooltipController.dismiss();
-                      _LevelPopupController.dismiss();
-                    },
-                  ),
-                ),
-                for (final placement in placements)
-                  Positioned(
-                    left: placement.center.dx - nodeSize / 2,
-                    top: placement.center.dy - nodeSize / 2,
-                    child: _StationNodeButton(
-                      station: widget.world.stations[placement.index],
-                      world: widget.world,
-                      progress: widget.progress,
-                      highlighted: placement.index == currentIndex,
-                      size: nodeSize,
-                      scrollController: _scrollController,
-                      enableIdleAnimations: widget.enableIdleAnimations,
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () {
+                        _LockedTooltipController.dismiss();
+                        _LevelPopupController.dismiss();
+                      },
                     ),
                   ),
-              ],
+                  for (final placement in placements)
+                    Positioned(
+                      left: placement.center.dx - nodeSize / 2,
+                      top: placement.center.dy - nodeSize / 2,
+                      child: _StationNodeButton(
+                        station: widget.world.stations[placement.index],
+                        world: widget.world,
+                        progress: widget.progress,
+                        highlighted: placement.index == currentIndex,
+                        size: nodeSize,
+                        scrollController: _scrollController,
+                        enableIdleAnimations: widget.enableIdleAnimations,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -399,6 +424,68 @@ class _MapPathState extends State<_MapPath>
     return widget.world.stations.isEmpty
         ? -1
         : widget.world.stations.length - 1;
+  }
+
+  List<ParallaxLayer> _mapParallaxLayers(BuildContext context) {
+    final accentColor = AppTheme.worldInfoGradient.colors.isNotEmpty
+        ? AppTheme.worldInfoGradient.colors.first.withOpacity(0.45)
+        : Colors.white.withOpacity(0.45);
+
+    return [
+      ParallaxLayer(
+        parallaxRatio: 0.03,
+        idleAmplitude: 16,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(-0.3, -0.4),
+              radius: 0.7,
+              colors: [accentColor, Colors.transparent],
+              stops: const [0.0, 1.0],
+            ),
+          ),
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.04,
+        idleAmplitude: 10,
+        idlePhase: 1.2,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppTheme.candyPulseGradient.colors.last.withOpacity(0.35),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.02,
+        idleAmplitude: 6,
+        child: Image.asset(
+          'assets/backgrounds/bio_pattern_tile.png',
+          repeat: ImageRepeat.repeat,
+          color: Colors.white.withOpacity(0.08),
+          colorBlendMode: BlendMode.screen,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.015,
+        idleAmplitude: 6,
+        child: Image.asset(
+          'assets/backgrounds/background.png',
+          fit: BoxFit.cover,
+          color: Colors.white.withOpacity(0.14),
+          colorBlendMode: BlendMode.lighten,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+    ];
   }
 
   double _baseSpacing(double height, int stationCount) {
@@ -541,6 +628,7 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
     final bestPercent = progressRecord?.bestPercent ?? 0;
     final nodeState = _resolveNodeState(unlocked, bestStars);
     final message = _lockedMessage(widget.world, widget.station);
+    final semanticsValue = _stateLabel(nodeState);
 
     void handleTap() {
       _LockedTooltipController.dismiss();
@@ -573,6 +661,7 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
     return Semantics(
       button: true,
       label: widget.station.title,
+      value: semanticsValue,
       child: Material(
         color: Colors.transparent,
         child: InkResponse(
@@ -582,12 +671,27 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
           highlightShape: BoxShape.circle,
           child: CompositedTransformTarget(
             link: _layerLink,
-            child: StationNodeIcon(
-              state: nodeState,
-              highlighted: widget.highlighted,
-              size: widget.size,
-              badge: _resolveNodeBadge(widget.station),
-              enableIdleAnimations: widget.enableIdleAnimations,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                StationNodeIcon(
+                  state: nodeState,
+                  highlighted: widget.highlighted,
+                  size: widget.size,
+                  badge: _resolveNodeBadge(widget.station),
+                  enableIdleAnimations: widget.enableIdleAnimations,
+                ),
+                if (widget.station.stationSpriteAsset != null)
+                  Positioned(
+                    bottom: widget.size * 0.06,
+                    right: widget.size * 0.02,
+                    child: _StationSpriteBadge(
+                      asset: widget.station.stationSpriteAsset!,
+                      size: widget.size * 0.36,
+                      opacity: unlocked ? 1.0 : 0.5,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -1100,6 +1204,51 @@ class _EmptyMapState extends StatelessWidget {
   }
 }
 
+class _StationSpriteBadge extends StatelessWidget {
+  const _StationSpriteBadge({
+    required this.asset,
+    required this.size,
+    required this.opacity,
+  });
+
+  final String asset;
+  final double size;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: opacity,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: AppTheme.stationCardGradient,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white.withOpacity(0.7), width: 1.2),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.35),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset(
+            asset,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.bubble_chart, color: Colors.white70),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 StationNodeState _resolveNodeState(bool unlocked, int bestStars) {
   if (!unlocked) {
     return StationNodeState.locked;
@@ -1133,4 +1282,19 @@ String _lockedMessage(World world, Station station) {
   }
   final previous = world.stations[index - 1];
   return 'Pass ${previous.title} (>= ${previous.passPercent.toStringAsFixed(0)}%) to unlock ${station.title}.';
+}
+
+String _stateLabel(StationNodeState state) {
+  switch (state) {
+    case StationNodeState.unlocked:
+      return 'Station unlocked';
+    case StationNodeState.locked:
+      return 'Station locked';
+    case StationNodeState.completed1:
+      return 'Station completed with 1 star';
+    case StationNodeState.completed2:
+      return 'Station completed with 2 stars';
+    case StationNodeState.completed3:
+      return 'Station completed with 3 stars';
+  }
 }

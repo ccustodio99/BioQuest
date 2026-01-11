@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
+  static const double minTapTargetSize = 48.0;
+
   static const Color _bubblegum = Color(0xFFFF8BD3);
   static const Color _nectarine = Color(0xFFFFC868);
   static const Color _herbalMint = Color(0xFF7CF3D8);

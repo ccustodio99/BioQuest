@@ -11,6 +11,8 @@ import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
 import 'package:bioquest/shared/ui/candy_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
+import 'package:bioquest/shared/widgets/parallax_background.dart';
+import 'package:bioquest/shared/widgets/tilt_surface.dart';
 import 'package:bioquest/widgets/micro_lesson_card.dart';
 
 class StationPreviewScreen extends ConsumerWidget {
@@ -30,23 +32,26 @@ class StationPreviewScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Station Preview')),
       body: CandyBackground(
-        child: SafeArea(
-          child: worldAsync.when(
-            data: (world) => progressAsync.when(
-              data: (progress) => _StationPreviewContent(
-                world: world,
-                stationId: stationId,
-                progress: progress,
+        child: ParallaxBackground(
+          layers: ambientParallaxLayers(),
+          child: SafeArea(
+            child: worldAsync.when(
+              data: (world) => progressAsync.when(
+                data: (progress) => _StationPreviewContent(
+                  world: world,
+                  stationId: stationId,
+                  progress: progress,
+                ),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+                error: (error, _) => _StationPreviewError(error: error),
               ),
               loading: () => const Center(
                 child: CircularProgressIndicator(color: Colors.white),
               ),
               error: (error, _) => _StationPreviewError(error: error),
             ),
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
-            error: (error, _) => _StationPreviewError(error: error),
           ),
         ),
       ),
@@ -188,129 +193,182 @@ class _StationPreviewContent extends StatelessWidget {
     final gradient = unlocked
         ? AppTheme.stationCardGradient
         : AppTheme.lockedStationGradient;
-    final icon = station.isBoss ? Icons.bug_report : Icons.biotech;
     final lessonTitle = station.microLesson.title.trim();
     final description = lessonTitle.isEmpty || lessonTitle == 'Micro-lesson'
         ? 'Master the checkpoint questions'
         : lessonTitle;
+    final heroGraphic = _buildStationGraphic(station);
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-          ),
-          BoxShadow(
-            color: Colors.white.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(-2, -4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Stack(
-          children: [
-            Positioned(
-              top: -24,
-              right: -32,
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  gradient: AppTheme.unlockedStationGradient,
-                  shape: BoxShape.circle,
-                ),
-              ),
+    return TiltSurface(
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: gradient,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 26,
+              offset: const Offset(0, 12),
             ),
-            Positioned(
-              bottom: -40,
-              left: -20,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.worldInfoGradient,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 10,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Icon(icon, color: Colors.white, size: 28),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          station.title,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    description,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      BioBadge(
-                        label: station.isCheckpoint ? 'Checkpoint' : 'Station',
-                        icon: Icons.bubble_chart,
-                        gradient: AppTheme.worldInfoGradient,
-                      ),
-                      if (station.isBoss)
-                        const BioBadge(label: 'Boss', icon: Icons.bug_report),
-                      BioBadge(
-                        label: unlocked ? 'Unlocked' : 'Locked',
-                        icon: unlocked ? Icons.lock_open : Icons.lock,
-                        gradient: unlocked
-                            ? AppTheme.candyPulseGradient
-                            : AppTheme.lockedStationGradient,
-                        inverse: !unlocked,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(-2, -4),
             ),
           ],
         ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -28,
+                right: -36,
+                child: Container(
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.unlockedStationGradient,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: -40,
+                left: -20,
+                child: Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        heroGraphic,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            station.title,
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      description,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        BioBadge(
+                          label: station.isCheckpoint
+                              ? 'Checkpoint'
+                              : 'Station',
+                          icon: Icons.bubble_chart,
+                          gradient: AppTheme.worldInfoGradient,
+                        ),
+                        if (station.isBoss)
+                          const BioBadge(label: 'Boss', icon: Icons.bug_report),
+                        BioBadge(
+                          label: unlocked ? 'Unlocked' : 'Locked',
+                          icon: unlocked ? Icons.lock_open : Icons.lock,
+                          gradient: unlocked
+                              ? AppTheme.candyPulseGradient
+                              : AppTheme.lockedStationGradient,
+                          inverse: !unlocked,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _buildStationGraphic(Station station) {
+    final asset = station.stationHeroAsset ?? station.stationSpriteAsset;
+    const double size = 70;
+    if (asset != null) {
+      return TiltSurface(
+        maxTilt: 0.04,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            gradient: AppTheme.worldInfoGradient,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.7),
+              width: 1.4,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.28),
+                blurRadius: 16,
+                offset: const Offset(0, 10),
+              ),
+              BoxShadow(
+                color: Colors.white.withOpacity(0.1),
+                blurRadius: 10,
+                spreadRadius: 0.5,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.high,
+              errorBuilder: (context, error, stackTrace) => Container(
+                color: Colors.white24,
+                child: const Icon(Icons.bubble_chart, color: Colors.white70),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final icon = station.isBoss ? Icons.bug_report : Icons.biotech;
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        gradient: AppTheme.worldInfoGradient,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Icon(icon, color: Colors.white, size: 28),
     );
   }
 }

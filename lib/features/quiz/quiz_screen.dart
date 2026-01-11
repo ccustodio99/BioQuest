@@ -16,6 +16,8 @@ import 'package:bioquest/shared/ui/bio_badge.dart';
 import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
+import 'package:bioquest/shared/widgets/parallax_background.dart';
+import 'package:bioquest/shared/widgets/tilt_surface.dart';
 
 class QuizScreen extends ConsumerWidget {
   const QuizScreen({super.key, required this.session});
@@ -37,10 +39,13 @@ class QuizScreen extends ConsumerWidget {
       body: CandyBackground(
         tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
         tileOpacity: 0.12,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: _QuizBody(session: session),
+        child: ParallaxBackground(
+          layers: ambientParallaxLayers(),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: _QuizBody(session: session),
+            ),
           ),
         ),
       ),
@@ -164,39 +169,43 @@ class _QuizBody extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         Expanded(
-          child: BioCandyPanel(
-            padding: EdgeInsets.zero,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: DefaultTextStyle(
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
+          child: TiltSurface(
+            child: BioCandyPanel(
+              padding: EdgeInsets.zero,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: DefaultTextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  child: questionWidget,
                 ),
-                child: questionWidget,
               ),
             ),
           ),
         ),
         if (quizState.hintText != null) ...[
           const SizedBox(height: 12),
-          BioCandyPanel(
-            gradient: AppTheme.worldInfoGradient,
-            borderColor: Colors.white.withValues(alpha: 0.32),
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.lightbulb, color: Colors.white),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    quizState.hintText!,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+          TiltSurface(
+            child: BioCandyPanel(
+              gradient: AppTheme.worldInfoGradient,
+              borderColor: Colors.white.withValues(alpha: 0.32),
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.lightbulb, color: Colors.white),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      quizState.hintText!,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -209,15 +218,17 @@ class _QuizBody extends ConsumerWidget {
             result: latestResult,
           ),
           const SizedBox(height: 8),
-          BioCandyPanel(
-            gradient: resultGradient,
-            borderColor: resultAccent.withValues(alpha: 0.55),
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              latestResult.explanation,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+          TiltSurface(
+            child: BioCandyPanel(
+              gradient: resultGradient,
+              borderColor: resultAccent.withValues(alpha: 0.55),
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                latestResult.explanation,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.white),
+              ),
             ),
           ),
         ],
@@ -328,43 +339,45 @@ class _BoostersRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return BioCandyPanel(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Row(
-        children: [
-          Text(
-            'Boosters',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _CandyBoosterButton(
-                    icon: Icons.lightbulb_outline,
-                    label: 'Hint',
-                    count: hintCount,
-                    enabled: !hintUsed && hintCount > 0,
-                    onPressed: hintUsed || hintCount == 0 ? null : onHint,
-                  ),
-                  const SizedBox(width: 8),
-                  _CandyBoosterButton(
-                    icon: Icons.filter_2,
-                    label: '50/50',
-                    count: fiftyFiftyCount,
-                    enabled: canUseFiftyFifty,
-                    onPressed: canUseFiftyFifty ? onFiftyFifty : null,
-                  ),
-                ],
+    return TiltSurface(
+      child: BioCandyPanel(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Text(
+              'Boosters',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _CandyBoosterButton(
+                      icon: Icons.lightbulb_outline,
+                      label: 'Hint',
+                      count: hintCount,
+                      enabled: !hintUsed && hintCount > 0,
+                      onPressed: hintUsed || hintCount == 0 ? null : onHint,
+                    ),
+                    const SizedBox(width: 8),
+                    _CandyBoosterButton(
+                      icon: Icons.filter_2,
+                      label: '50/50',
+                      count: fiftyFiftyCount,
+                      enabled: canUseFiftyFifty,
+                      onPressed: canUseFiftyFifty ? onFiftyFifty : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -378,30 +391,32 @@ class _QuizMetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BioCandyPanel(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: BioBadge(
-              label: 'Pass',
-              icon: Icons.biotech,
-              value: '${passPercent.toStringAsFixed(0)}%',
-              gradient: AppTheme.worldInfoGradient,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    return TiltSurface(
+      child: BioCandyPanel(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: BioBadge(
+                label: 'Pass',
+                icon: Icons.biotech,
+                value: '${passPercent.toStringAsFixed(0)}%',
+                gradient: AppTheme.worldInfoGradient,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: BioBadge(
-              label: 'Questions',
-              icon: Icons.bubble_chart,
-              value: '$questionCount',
-              gradient: AppTheme.unlockedStationGradient,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            const SizedBox(width: 8),
+            Expanded(
+              child: BioBadge(
+                label: 'Questions',
+                icon: Icons.bubble_chart,
+                value: '$questionCount',
+                gradient: AppTheme.unlockedStationGradient,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

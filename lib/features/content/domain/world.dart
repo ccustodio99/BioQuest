@@ -14,6 +14,8 @@ class Station {
     required this.microLesson,
     required List<Question> questions,
     this.questionSelection,
+    this.stationSpriteAsset,
+    this.stationHeroAsset,
   }) : questions = UnmodifiableListView(questions);
 
   final String id;
@@ -24,6 +26,8 @@ class Station {
   final MicroLesson microLesson;
   final UnmodifiableListView<Question> questions;
   final QuestionSelectionRule? questionSelection;
+  final String? stationSpriteAsset;
+  final String? stationHeroAsset;
 
   int get questionCount =>
       questionSelection?.totalQuestions ?? questions.length;
@@ -45,6 +49,8 @@ class Station {
           ? null
           : QuestionSelectionRule.fromJson(json['questionSelection']),
       questions: questionList,
+      stationSpriteAsset: json['stationSpriteAsset'] as String?,
+      stationHeroAsset: json['stationHeroAsset'] as String?,
     );
   }
 

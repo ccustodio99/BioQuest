@@ -245,115 +245,107 @@ class _StationNodeIconState extends State<StationNodeIcon>
       spreadRadius: widget.highlighted ? 1.5 : 0.5,
     );
 
-    return Semantics(
-      label: _stateLabel(widget.state),
-      image: true,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([
-          _pulseController,
-          _completionController,
-          _floatController,
-        ]),
-        builder: (context, child) {
-          final highlightScale = widget.highlighted
-              ? _pulseAnimation.value
-              : 1.0;
-          final completionScale = _completionPulse.value;
-          final sparkleOpacity = _sparkleOpacity.value;
-          final sparkleScale = _sparkleScale.value;
-          final floatOffset = widget.highlighted
-              ? _floatAnimation.value * (resolvedSize * 0.035)
-              : 0.0;
-          return Transform.scale(
-            scale: highlightScale * completionScale,
-            child: Transform.translate(
-              offset: Offset(0, floatOffset),
-              child: SizedBox(
-                width: resolvedSize,
-                height: resolvedSize,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    if (widget.highlighted)
-                      Container(
-                        width: resolvedSize * 1.05,
-                        height: resolvedSize * 1.05,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              Colors.white.withValues(alpha: 0.18),
-                              Colors.transparent,
-                            ],
-                            stops: const [0.2, 1.0],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.white.withValues(alpha: 0.28),
-                              blurRadius: 24,
-                              spreadRadius: 2,
-                            ),
-                          ],
-                        ),
-                      ),
-                    DecoratedBox(
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        _pulseController,
+        _completionController,
+        _floatController,
+      ]),
+      builder: (context, child) {
+        final highlightScale = widget.highlighted ? _pulseAnimation.value : 1.0;
+        final completionScale = _completionPulse.value;
+        final sparkleOpacity = _sparkleOpacity.value;
+        final sparkleScale = _sparkleScale.value;
+        final floatOffset = widget.highlighted
+            ? _floatAnimation.value * (resolvedSize * 0.035)
+            : 0.0;
+        return Transform.scale(
+          scale: highlightScale * completionScale,
+          child: Transform.translate(
+            offset: Offset(0, floatOffset),
+            child: SizedBox(
+              width: resolvedSize,
+              height: resolvedSize,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (widget.highlighted)
+                    Container(
+                      width: resolvedSize * 1.05,
+                      height: resolvedSize * 1.05,
                       decoration: BoxDecoration(
-                        color: Colors.transparent,
                         shape: BoxShape.circle,
-                        boxShadow: [dropShadow, glowShadow],
+                        gradient: RadialGradient(
+                          colors: [
+                            Colors.white.withValues(alpha: 0.18),
+                            Colors.transparent,
+                          ],
+                          stops: const [0.2, 1.0],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.white.withValues(alpha: 0.28),
+                            blurRadius: 24,
+                            spreadRadius: 2,
+                          ),
+                        ],
                       ),
-                      child: imageWidget,
                     ),
-                    if (sparkleOpacity > 0.02)
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: Opacity(
-                            opacity: sparkleOpacity,
-                            child: Transform.scale(
-                              scale: sparkleScale,
-                              child: Stack(
-                                children: [
-                                  Positioned(
-                                    top: resolvedSize * 0.04,
-                                    left: resolvedSize * 0.1,
-                                    child: _SparkleIcon(
-                                      size: resolvedSize * 0.13,
-                                    ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      shape: BoxShape.circle,
+                      boxShadow: [dropShadow, glowShadow],
+                    ),
+                    child: imageWidget,
+                  ),
+                  if (sparkleOpacity > 0.02)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: sparkleOpacity,
+                          child: Transform.scale(
+                            scale: sparkleScale,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  top: resolvedSize * 0.04,
+                                  left: resolvedSize * 0.1,
+                                  child: _SparkleIcon(
+                                    size: resolvedSize * 0.13,
                                   ),
-                                  Positioned(
-                                    top: resolvedSize * 0.18,
-                                    right: resolvedSize * 0.08,
-                                    child: _SparkleIcon(
-                                      size: resolvedSize * 0.12,
-                                    ),
+                                ),
+                                Positioned(
+                                  top: resolvedSize * 0.18,
+                                  right: resolvedSize * 0.08,
+                                  child: _SparkleIcon(
+                                    size: resolvedSize * 0.12,
                                   ),
-                                  Positioned(
-                                    bottom: resolvedSize * 0.1,
-                                    left: resolvedSize * 0.22,
-                                    child: _SparkleIcon(
-                                      size: resolvedSize * 0.1,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                Positioned(
+                                  bottom: resolvedSize * 0.1,
+                                  left: resolvedSize * 0.22,
+                                  child: _SparkleIcon(size: resolvedSize * 0.1),
+                                ),
+                              ],
                             ),
                           ),
                         ),
                       ),
-                    if (widget.badge != null)
-                      _NodeBadge(
-                        badge: widget.badge!,
-                        size: resolvedSize,
-                        subdued: isLocked,
-                      ),
-                  ],
-                ),
+                    ),
+                  if (widget.badge != null)
+                    _NodeBadge(
+                      badge: widget.badge!,
+                      size: resolvedSize,
+                      subdued: isLocked,
+                    ),
+                ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:bioquest/features/content/domain/micro_lesson.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/widgets/candy_chip.dart';
+import 'package:bioquest/shared/widgets/tilt_surface.dart';
 
 class MicroLessonCard extends StatelessWidget {
   const MicroLessonCard({super.key, required this.microLesson});
@@ -24,13 +25,15 @@ class MicroLessonCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (microLesson.imageAsset != null) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                microLesson.imageAsset!,
-                height: 160,
-                width: double.infinity,
-                fit: BoxFit.cover,
+            TiltSurface(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  microLesson.imageAsset!,
+                  height: 160,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(height: 16),

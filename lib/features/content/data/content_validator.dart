@@ -41,6 +41,8 @@ class ContentValidator {
       _validateMicroLesson(entry, stationId);
       _requireBool(entry, 'isCheckpoint', parent: stationId);
       _requireBool(entry, 'isBoss', parent: stationId);
+      _validateOptionalString(entry, 'stationSpriteAsset', parent: stationId);
+      _validateOptionalString(entry, 'stationHeroAsset', parent: stationId);
 
       final passPercent = entry['passPercent'];
       if (passPercent is! num) {
