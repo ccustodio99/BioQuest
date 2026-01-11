@@ -21,6 +21,8 @@ import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 import 'package:bioquest/shared/widgets/parallax_background.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
+import 'package:bioquest/features/map/widgets/map_decoration_assets.dart';
+import 'package:bioquest/features/map/widgets/map_decorations_layer.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 
 class MapScreen extends ConsumerWidget {
@@ -352,10 +354,26 @@ class _MapPathState extends State<_MapPath>
               .map((placement) => placement.center)
               .toList(growable: false);
           final nodeSize = _nodeSize(width);
-          final decorations = _buildPathDecorations(
-            placements: placements,
+          final mapPlacements = placements
+              .map((placement) {
+                final station = widget.world.stations[placement.index];
+                return MapNodePlacement(
+                  index: placement.index,
+                  stationId: station.id,
+                  center: placement.center,
+                  isCheckpoint: station.isCheckpoint,
+                  isBoss: station.isBoss,
+                );
+              })
+              .toList(growable: false);
+          final decorations = generateMapDecorations(
+            world: widget.world,
             pathPoints: pathPoints,
             nodeSize: nodeSize,
+            placements: mapPlacements,
+            canvasSize: Size(width, contentHeight),
+            devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+            decorationAssets: kMapDecorationSpriteAssets,
           );
 
           return SingleChildScrollView(
@@ -374,6 +392,14 @@ class _MapPathState extends State<_MapPath>
                     ),
                   ),
                   Positioned.fill(
+                    child: MapDecorationsLayer(
+                      decorations: decorations,
+                      animation: _pathGlowController,
+                      enableIdleAnimations: widget.enableIdleAnimations,
+                      renderBehindPath: true,
+                    ),
+                  ),
+                  Positioned.fill(
                     child: CustomPaint(
                       painter: MapPathPainter(
                         points: pathPoints,
@@ -383,15 +409,14 @@ class _MapPathState extends State<_MapPath>
                       ),
                     ),
                   ),
-                  for (final decoration in decorations)
-                    Positioned(
-                      left: decoration.position.dx - decoration.size / 2,
-                      top: decoration.position.dy - decoration.size / 2,
-                      child: _MapDecorationBadge(
-                        asset: decoration.asset,
-                        size: decoration.size,
-                      ),
+                  Positioned.fill(
+                    child: MapDecorationsLayer(
+                      decorations: decorations,
+                      animation: _pathGlowController,
+                      enableIdleAnimations: widget.enableIdleAnimations,
+                      renderBehindPath: false,
                     ),
+                  ),
                   Positioned.fill(
                     child: GestureDetector(
                       behavior: HitTestBehavior.translucent,
@@ -566,52 +591,6 @@ class _MapPathState extends State<_MapPath>
     });
   }
 
-  List<_DecorationPlacement> _buildPathDecorations({
-    required List<_NodePlacement> placements,
-    required List<Offset> pathPoints,
-    required double nodeSize,
-  }) {
-    if (pathPoints.length < 2) {
-      return const [];
-    }
-
-    final decorations = <_DecorationPlacement>[];
-    final usedAssets = <String>{};
-    const maxDecorations = 5;
-    final segments = pathPoints.length - 1;
-    final step = math.max(1, (segments / maxDecorations).floor());
-
-    for (var i = 0; i < segments && decorations.length < maxDecorations; i += step) {
-      final start = pathPoints[i];
-      final end = pathPoints[i + 1];
-      final station = widget.world.stations[i + 1];
-      final asset = station.stationHeroAsset ?? station.stationSpriteAsset;
-      if (asset == null || usedAssets.contains(asset)) {
-        continue;
-      }
-      usedAssets.add(asset);
-
-      final midpoint = Offset.lerp(start, end, 0.5)!;
-      final perp = Offset(end.dy - start.dy, start.dx - end.dx).normalizeOrZero();
-      final direction = (i % 2 == 0) ? 1.0 : -1.0;
-      final offset = perp * nodeSize * 0.85 * direction;
-      final jitter = Offset(
-        (i.isOdd ? -1 : 1) * nodeSize * 0.16,
-        (i % 3 == 0 ? 1 : -1) * nodeSize * 0.12,
-      );
-
-      decorations.add(
-        _DecorationPlacement(
-          asset: asset,
-          position: midpoint + offset + jitter,
-          size: nodeSize * 0.58,
-        ),
-      );
-    }
-
-    return decorations;
-  }
-
   void _ensureInitialScroll() {
     if (_initialScrollPerformed || _initialScrollScheduled) {
       return;
@@ -734,9 +713,6 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
       );
     }
 
-    final pathAsset =
-        widget.station.stationHeroAsset ?? widget.station.stationSpriteAsset;
-
     return Semantics(
       button: true,
       label: widget.station.title,
@@ -759,29 +735,8 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
                   state: nodeState,
                   highlighted: widget.highlighted,
                   size: widget.size,
-                  badge: _resolveNodeBadge(widget.station),
                   enableIdleAnimations: widget.enableIdleAnimations,
                 ),
-                if (widget.station.stationSpriteAsset != null)
-                  Positioned(
-                    bottom: widget.size * 0.06,
-                    right: widget.size * 0.02,
-                    child: _StationSpriteBadge(
-                      asset: widget.station.stationSpriteAsset!,
-                      size: widget.size * 0.36,
-                      opacity: unlocked ? 1.0 : 0.5,
-                    ),
-                  ),
-                if (pathAsset != null)
-                  Positioned(
-                    right: -widget.size * 0.35,
-                    top: widget.size * 0.14,
-                    child: _StationSpritePathBadge(
-                      asset: pathAsset,
-                      size: widget.size * 0.46,
-                      opacity: unlocked ? 1.0 : 0.55,
-                    ),
-                  ),
               ],
             ),
           ),
@@ -1295,171 +1250,6 @@ class _EmptyMapState extends StatelessWidget {
   }
 }
 
-class _StationSpriteBadge extends StatelessWidget {
-  const _StationSpriteBadge({
-    required this.asset,
-    required this.size,
-    required this.opacity,
-  });
-
-  final String asset;
-  final double size;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: opacity,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          gradient: AppTheme.stationCardGradient,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withOpacity(0.7), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.35),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.asset(
-            asset,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.bubble_chart, color: Colors.white70),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StationSpritePathBadge extends StatelessWidget {
-  const _StationSpritePathBadge({
-    required this.asset,
-    required this.size,
-    required this.opacity,
-  });
-
-  final String asset;
-  final double size;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: opacity,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          gradient: AppTheme.worldInfoGradient,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.75),
-            width: 1.25,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 14,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: Colors.white.withValues(alpha: 0.12),
-              blurRadius: 6,
-              spreadRadius: 0.5,
-            ),
-          ],
-        ),
-        child: ClipOval(
-          child: Image.asset(
-            asset,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.auto_awesome, color: Colors.white70),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DecorationPlacement {
-  const _DecorationPlacement({
-    required this.asset,
-    required this.position,
-    required this.size,
-  });
-
-  final String asset;
-  final Offset position;
-  final double size;
-}
-
-class _MapDecorationBadge extends StatelessWidget {
-  const _MapDecorationBadge({
-    required this.asset,
-    required this.size,
-  });
-
-  final String asset;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFE8F7FF),
-            Color(0xFFB4F0FF),
-          ],
-        ),
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.24),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: ClipOval(
-          child: Image.asset(
-            asset,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.auto_awesome, color: Colors.white70),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-extension _OffsetHelpers on Offset {
-  Offset normalizeOrZero() {
-    final length = distance;
-    if (length == 0) return Offset.zero;
-    return this / length;
-  }
-}
-
 StationNodeState _resolveNodeState(bool unlocked, int bestStars) {
   if (!unlocked) {
     return StationNodeState.locked;
@@ -1474,16 +1264,6 @@ StationNodeState _resolveNodeState(bool unlocked, int bestStars) {
     return StationNodeState.completed2;
   }
   return StationNodeState.completed3;
-}
-
-StationNodeBadge? _resolveNodeBadge(Station station) {
-  if (station.isBoss) {
-    return StationNodeBadge.boss;
-  }
-  if (station.isCheckpoint) {
-    return StationNodeBadge.checkpoint;
-  }
-  return null;
 }
 
 String _lockedMessage(World world, Station station) {

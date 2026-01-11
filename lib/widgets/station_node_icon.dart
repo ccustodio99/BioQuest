@@ -356,21 +356,6 @@ class _StationNodeIconState extends State<StationNodeIcon>
     if (width < 600) return 60;
     return 68;
   }
-
-  String _stateLabel(StationNodeState state) {
-    switch (state) {
-      case StationNodeState.unlocked:
-        return 'Station unlocked';
-      case StationNodeState.locked:
-        return 'Station locked';
-      case StationNodeState.completed1:
-        return 'Station completed with 1 star';
-      case StationNodeState.completed2:
-        return 'Station completed with 2 stars';
-      case StationNodeState.completed3:
-        return 'Station completed with 3 stars';
-    }
-  }
 }
 
 class _SparkleIcon extends StatelessWidget {
