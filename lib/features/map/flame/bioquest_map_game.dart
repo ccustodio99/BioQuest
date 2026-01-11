@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
@@ -39,11 +40,13 @@ class BioQuestMapGame extends FlameGame
   final bool enableIdleAnimations;
 
   final Map<StationNodeState, Sprite> _sprites = {};
+  final Images _assetImages = Images(prefix: 'assets/');
   final List<StationNodeComponent> _nodes = [];
   final List<StationInfoComponent> _infoButtons = [];
   MapPathComponent? _pathComponent;
   WorldGradientOverlayComponent? _overlayComponent;
   Vector2 _worldSize = Vector2.zero();
+  Vector2 _latestViewportSize = Vector2.zero();
   bool _assetsLoaded = false;
   bool _hasFocused = false;
   Effect? _focusEffect;
@@ -54,15 +57,13 @@ class BioQuestMapGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    images.prefix = 'assets/';
     await _loadSprites();
     await _setupParallax();
     _assetsLoaded = true;
     if (size.x > 0 && size.y > 0) {
-      _buildScene(size);
-      _focusOnCurrentStation(animate: !reduceMotion);
-      _hasFocused = true;
+      _latestViewportSize = size.clone();
     }
+    _maybeBuildScene();
     if (_isTestEnvironment()) {
       pauseEngine();
     }
@@ -71,10 +72,21 @@ class BioQuestMapGame extends FlameGame
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
+    _latestViewportSize = size.clone();
+    _maybeBuildScene();
+  }
+
+  void _maybeBuildScene() {
     if (!_assetsLoaded) {
       return;
     }
-    _buildScene(size);
+    if (_latestViewportSize.x <= 0 || _latestViewportSize.y <= 0) {
+      return;
+    }
+    debugPrint(
+      'BioQuestMapGame: building scene for viewport $_latestViewportSize',
+    );
+    _buildScene(_latestViewportSize);
     if (!_hasFocused) {
       _focusOnCurrentStation(animate: !reduceMotion);
       _hasFocused = true;
@@ -97,9 +109,9 @@ class BioQuestMapGame extends FlameGame
 
   Future<void> _loadSprites() async {
     final paths = StationNodeAssets.paths.values.toSet().toList();
-    await images.loadAll(paths);
+    await _assetImages.loadAll(paths);
     for (final entry in StationNodeAssets.paths.entries) {
-      _sprites[entry.key] = Sprite(images.fromCache(entry.value));
+      _sprites[entry.key] = Sprite(_assetImages.fromCache(entry.value));
     }
   }
 
@@ -111,6 +123,7 @@ class BioQuestMapGame extends FlameGame
       repeat: ImageRepeat.repeat,
       alignment: Alignment.topCenter,
       fill: LayerFill.height,
+      images: _assetImages,
       priority: -10,
     );
     camera.viewport.add(parallax);
@@ -183,7 +196,9 @@ class BioQuestMapGame extends FlameGame
       thickness: layout.pathThickness,
       size: _worldSize,
     );
-    debugPrint('BioQuestMapGame: path updated with ${pathPoints.length} points');
+    debugPrint(
+      'BioQuestMapGame: path updated with ${pathPoints.length} points',
+    );
   }
 
   void _updateCameraBounds() {
