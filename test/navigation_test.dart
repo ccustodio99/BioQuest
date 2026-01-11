@@ -17,7 +17,7 @@ import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/results/results_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
-import 'package:flame/game.dart' show GameWidget;
+import 'package:bioquest/widgets/station_node_icon.dart';
 
 class _FakeContentRepository implements ContentRepository {
   _FakeContentRepository(this.world);
@@ -141,10 +141,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(
-      find.byWidgetPredicate((widget) => widget is GameWidget),
-      findsOneWidget,
-    );
+    expect(find.byType(StationNodeIcon), findsOneWidget);
 
     final navigatorState = tester.state<NavigatorState>(find.byType(Navigator));
     navigatorState.pushNamed(
@@ -180,9 +177,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(observer.pushedRoutes.last, MapScreen.routeName);
-    expect(
-      find.byWidgetPredicate((widget) => widget is GameWidget),
-      findsOneWidget,
-    );
+    expect(find.byType(StationNodeIcon), findsOneWidget);
   });
 }

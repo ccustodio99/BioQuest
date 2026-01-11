@@ -46,7 +46,7 @@ class BioQuestMapGame extends FlameGame
   MapPathComponent? _pathComponent;
   WorldGradientOverlayComponent? _overlayComponent;
   Vector2 _worldSize = Vector2.zero();
-  Vector2 _latestViewportSize = Vector2.zero();
+  final Vector2 _latestViewportSize = Vector2.zero();
   bool _assetsLoaded = false;
   bool _hasFocused = false;
   Effect? _focusEffect;
@@ -60,9 +60,7 @@ class BioQuestMapGame extends FlameGame
     await _loadSprites();
     await _setupParallax();
     _assetsLoaded = true;
-    if (size.x > 0 && size.y > 0) {
-      _latestViewportSize = size.clone();
-    }
+    _latestViewportSize.setFrom(size);
     _maybeBuildScene();
     if (_isTestEnvironment()) {
       pauseEngine();
@@ -72,19 +70,26 @@ class BioQuestMapGame extends FlameGame
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    _latestViewportSize = size.clone();
+    _latestViewportSize.setFrom(size);
     _maybeBuildScene();
   }
 
   void _maybeBuildScene() {
     if (!_assetsLoaded) {
+      debugPrint(
+        'BioQuestMapGame: assets not loaded yet; deferring scene build.',
+      );
       return;
     }
     if (_latestViewportSize.x <= 0 || _latestViewportSize.y <= 0) {
+      debugPrint(
+        'BioQuestMapGame: viewport size $_latestViewportSize invalid; '
+        'waiting for resize.',
+      );
       return;
     }
     debugPrint(
-      'BioQuestMapGame: building scene for viewport $_latestViewportSize',
+      'BioQuestMapGame: triggering scene build for viewport $_latestViewportSize',
     );
     _buildScene(_latestViewportSize);
     if (!_hasFocused) {
@@ -404,9 +409,10 @@ class BioQuestMapGame extends FlameGame
       final dx = (centerX + wave * amplitude + wave2 * secondary)
           .clamp(minX, maxX)
           .toDouble();
+      final reversedIndex = (count - 1) - index;
       final dy =
           _topPadding +
-          index * spacing +
+          reversedIndex * spacing +
           math.sin(index * 0.55) * spacing * 0.08;
       return Vector2(dx, dy);
     });

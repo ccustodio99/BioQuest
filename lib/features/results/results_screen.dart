@@ -10,6 +10,7 @@ import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
+import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/map/map_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
@@ -350,37 +351,28 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final currentIndex = world.stations.indexWhere(
       (station) => station.id == widget.attempt.stationId,
     );
-    final nextStation =
-        currentIndex == -1 || currentIndex == world.stations.length - 1
-        ? null
-        : world.stations[currentIndex + 1];
+    if (currentIndex == -1 || currentIndex == world.stations.length - 1) {
+      return const SizedBox.shrink();
+    }
+
+    final nextStation = world.stations[currentIndex + 1];
     final alreadyPassed = widget.attempt.percent >= widget.attempt.passPercent;
     final nextUnlocked =
-        nextStation != null &&
-        (alreadyPassed || progress.isStationUnlocked(world, nextStation));
+        alreadyPassed || progress.isStationUnlocked(world, nextStation);
+    if (!nextUnlocked) {
+      return const SizedBox.shrink();
+    }
 
     return SizedBox(
       width: double.infinity,
       child: CandyActionButton(
-        label: nextStation == null
-            ? 'Continue'
-            : 'Continue to ${nextStation.title}',
+        label: 'Continue to ${nextStation.title}',
         icon: Icons.arrow_forward,
         onPressed: () {
-          if (nextStation == null || !nextUnlocked) {
-            Navigator.of(
-              context,
-            ).pushNamedAndRemoveUntil(MapScreen.routeName, (route) => false);
-            return;
-          }
-          final session = QuizSession.fromStation(
-            world,
-            nextStation,
-            seed: DateTime.now().millisecondsSinceEpoch,
+          Navigator.of(context).pushReplacementNamed(
+            StationPreviewScreen.routeName,
+            arguments: nextStation.id,
           );
-          Navigator.of(
-            context,
-          ).pushReplacementNamed(QuizScreen.routeName, arguments: session);
         },
       ),
     );

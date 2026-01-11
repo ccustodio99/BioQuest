@@ -31,11 +31,6 @@ class AppTheme {
     offset: Offset(0, 10),
   );
 
-  static const double minTapTargetSize = 52.0;
-  static const double panelScrimOpacity = 0.46;
-  static const double standardCornerRadius = 24.0;
-  static const List<BoxShadow> standardShadowPreset = [softShadow, glowShadow];
-
   static const Gradient backgroundGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
@@ -152,7 +147,7 @@ class AppTheme {
   );
 
   static const BioCandyTokens bioCandyTokens = BioCandyTokens(
-    panelRadius: standardCornerRadius,
+    panelRadius: 24,
     buttonRadius: 999,
     cardRadius: 26,
     pillRadius: 999,

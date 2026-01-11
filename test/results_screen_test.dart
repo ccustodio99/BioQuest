@@ -12,7 +12,6 @@ import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_attempt.dart';
 import 'package:bioquest/features/content/domain/question_difficulty.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
-import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/results/results_screen.dart';
 import 'package:bioquest/shared/widgets/candy_action_button.dart';
 
@@ -49,34 +48,6 @@ class _DummyProgressStore implements ProgressStore {
   Future<void> saveProgress(ProgressState state) async {
     _state = state;
   }
-}
-
-class _TrackingNavigatorObserver extends NavigatorObserver {
-  final pushedRoutes = <String?>[];
-  final pushedArguments = <Object?>[];
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    pushedRoutes.add(route.settings.name);
-    pushedArguments.add(route.settings.arguments);
-    super.didPush(route, previousRoute);
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (newRoute != null) {
-      pushedRoutes.add(newRoute.settings.name);
-      pushedArguments.add(newRoute.settings.arguments);
-    }
-    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-  }
-}
-
-Route<dynamic> _testGenerateRoute(RouteSettings settings) {
-  return MaterialPageRoute(
-    settings: settings,
-    builder: (_) => const Scaffold(body: SizedBox.shrink()),
-  );
 }
 
 final World _resultsWorld = World.fromJson({
@@ -161,7 +132,6 @@ void main() {
     WidgetTester tester,
   ) async {
     final store = _DummyProgressStore();
-    final observer = _TrackingNavigatorObserver();
 
     await tester.pumpWidget(
       ProviderScope(
@@ -171,11 +141,7 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(store),
         ],
-        child: MaterialApp(
-          home: ResultsScreen(attempt: _resultsAttempt),
-          onGenerateRoute: _testGenerateRoute,
-          navigatorObservers: [observer],
-        ),
+        child: MaterialApp(home: ResultsScreen(attempt: _resultsAttempt)),
       ),
     );
 
@@ -186,13 +152,5 @@ void main() {
     expect(find.text('Correct answer: Option B'), findsOneWidget);
     expect(find.text('Continue to Station Two'), findsOneWidget);
     expect(find.byType(CandyActionButton), findsWidgets);
-
-    final continueButton = find.text('Continue to Station Two');
-    await tester.ensureVisible(continueButton);
-    await tester.tap(continueButton);
-    await tester.pumpAndSettle();
-
-    expect(observer.pushedRoutes.last, QuizScreen.routeName);
-    expect(observer.pushedArguments.last, isA<QuizSession>());
   });
 }

@@ -8,14 +8,13 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
+import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
+import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
-import 'package:bioquest/features/quiz/domain/quiz_session.dart';
-import 'package:bioquest/features/quiz/quiz_screen.dart';
-import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
-import 'package:flame/game.dart' show GameWidget;
+import 'package:bioquest/widgets/station_node_icon.dart';
 
 final World _sampleWorld = World.fromJson({
   'worldId': 'test_world',
@@ -118,25 +117,6 @@ class _FakeProgressStore implements ProgressStore {
   Future<void> saveProgress(ProgressState state) async {}
 }
 
-class _TrackingNavigatorObserver extends NavigatorObserver {
-  final pushedRoutes = <String?>[];
-  final pushedArguments = <Object?>[];
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    pushedRoutes.add(route.settings.name);
-    pushedArguments.add(route.settings.arguments);
-    super.didPush(route, previousRoute);
-  }
-}
-
-Route<dynamic> _testGenerateRoute(RouteSettings settings) {
-  return MaterialPageRoute(
-    settings: settings,
-    builder: (_) => const Scaffold(body: SizedBox.shrink()),
-  );
-}
-
 void main() {
   testWidgets('MapScreen renders nodes without overflow', (
     WidgetTester tester,
@@ -149,18 +129,21 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
+        child: const MaterialApp(home: MapScreen()),
       ),
     );
 
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(find.byType(StationNodeIcon), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(
-      find.byWidgetPredicate((widget) => widget is GameWidget),
+      find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter is MapPathPainter,
+      ),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.settings), findsOneWidget);
   });
 
   testWidgets('MapScreen shows error UI when loading fails', (
@@ -177,7 +160,7 @@ void main() {
           }),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
+        child: const MaterialApp(home: MapScreen()),
       ),
     );
 
@@ -188,10 +171,9 @@ void main() {
     expect(find.byType(CandyPillButton), findsOneWidget);
   });
 
-  testWidgets('tapping unlocked station starts quiz', (
+  testWidgets('tapping unlocked station shows popover bubble', (
     WidgetTester tester,
   ) async {
-    final observer = _TrackingNavigatorObserver();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -200,55 +182,19 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: MaterialApp(
-          home: const MapScreen(enableIdleAnimations: false),
-          onGenerateRoute: _testGenerateRoute,
-          navigatorObservers: [observer],
-        ),
+        child: const MaterialApp(home: MapScreen()),
       ),
     );
 
     await tester.pumpAndSettle();
 
-    final semantics = tester.ensureSemantics();
-    final unlockedNode = find.semantics.byLabel('Station Alpha');
-    tester.semantics.tap(unlockedNode);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.pumpAndSettle();
+    final unlockedNode = find.byType(StationNodeIcon).first;
+    await tester.ensureVisible(unlockedNode);
+    await tester.tap(unlockedNode);
+    await tester.pump(const Duration(milliseconds: 120));
 
-    expect(observer.pushedRoutes.last, QuizScreen.routeName);
-    expect(observer.pushedArguments.last, isA<QuizSession>());
-    semantics.dispose();
-  });
-
-  testWidgets('long press opens station preview', (WidgetTester tester) async {
-    final observer = _TrackingNavigatorObserver();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          contentRepositoryProvider.overrideWithValue(
-            _FakeContentRepository(_sampleWorld),
-          ),
-          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
-        ],
-        child: MaterialApp(
-          home: const MapScreen(enableIdleAnimations: false),
-          onGenerateRoute: _testGenerateRoute,
-          navigatorObservers: [observer],
-        ),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    final semantics = tester.ensureSemantics();
-    final unlockedNode = find.semantics.byLabel('Station Alpha');
-    tester.semantics.longPress(unlockedNode);
-    await tester.pumpAndSettle();
-
-    expect(observer.pushedRoutes.last, StationPreviewScreen.routeName);
-    expect(observer.pushedArguments.last, 'station_a');
-    semantics.dispose();
+    expect(find.byType(LevelPopupBubble), findsOneWidget);
+    expect(find.text('Station Alpha'), findsOneWidget);
   });
 
   testWidgets('tapping locked station shows tooltip bubble', (
@@ -262,21 +208,20 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
+        child: const MaterialApp(home: MapScreen()),
       ),
     );
 
     await tester.pumpAndSettle();
 
-    final semantics = tester.ensureSemantics();
-    final lockedNode = find.semantics.byLabel('Station Beta');
-    tester.semantics.tap(lockedNode);
-    await tester.pump(const Duration(milliseconds: 200));
+    final lockedNode = find.byType(StationNodeIcon).at(1);
+    await tester.ensureVisible(lockedNode);
+    await tester.tap(lockedNode);
+    await tester.pump(const Duration(milliseconds: 120));
 
     expect(
       find.text('Pass Station Alpha (>= 60%) to unlock Station Beta.'),
       findsOneWidget,
     );
-    semantics.dispose();
   });
 }
