@@ -14,6 +14,7 @@ class ParallaxLayer {
     this.idlePhase = 0.0,
     this.baseOffset = Offset.zero,
     this.alignment = Alignment.center,
+    this.overscanFactor = 1.2,
   });
 
   /// Widget displayed for this layer.
@@ -33,6 +34,9 @@ class ParallaxLayer {
 
   /// Alignment used when placing the layer inside the stack.
   final AlignmentGeometry alignment;
+
+  /// Multiplier that extends the layer size beyond the viewport to hide edges.
+  final double overscanFactor;
 }
 
 /// Wraps content with layered visuals that shift based on scroll or idle motion.
@@ -159,7 +163,7 @@ class _ParallaxBackgroundState extends State<ParallaxBackground>
                 ),
                 child: Align(
                   alignment: layer.alignment,
-                  child: SizedBox.expand(child: layer.child),
+                  child: _buildLayerChild(layer),
                 ),
               ),
             ),
@@ -184,6 +188,27 @@ class _ParallaxBackgroundState extends State<ParallaxBackground>
       return true;
     }());
     return isTest;
+  }
+
+  Widget _buildLayerChild(ParallaxLayer layer) {
+    final overscan = math.max(layer.overscanFactor, 1.0);
+    if (overscan <= 1.0) {
+      return SizedBox.expand(child: layer.child);
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
+          return SizedBox.expand(child: layer.child);
+        }
+        final width = constraints.maxWidth * overscan;
+        final height = constraints.maxHeight * overscan;
+        return SizedBox(
+          width: width,
+          height: height,
+          child: layer.child,
+        );
+      },
+    );
   }
 }
 

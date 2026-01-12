@@ -366,21 +366,18 @@ class MapDepthPainter extends CustomPainter {
     }
 
     final bounds = Offset.zero & size;
+    final corridorPath = Path()..addPath(_path, Offset.zero);
+    final corridorStrokeWidth = thickness * 3.6;
+    const corridorBlurSigma = 14.0;
     final depthGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
         Colors.white.withOpacity(0.08),
         Colors.transparent,
-        styleConfig.hazeColor.withOpacity(0.22),
+        styleConfig.hazeColor.withOpacity(0.14),
       ],
       stops: const [0.0, 0.35, 1.0],
-    );
-    canvas.drawRect(
-      bounds,
-      Paint()
-        ..shader = depthGradient.createShader(bounds)
-        ..blendMode = BlendMode.screen,
     );
 
     final hazeColors = [
@@ -390,28 +387,53 @@ class MapDepthPainter extends CustomPainter {
       ),
       styleConfig.hazeColor.withOpacity(styleConfig.hazeBottomOpacity),
     ];
-    final hazePaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: hazeColors,
-        stops: styleConfig.hazeStops,
-      ).createShader(bounds)
-      ..blendMode = BlendMode.screen;
-    canvas.drawRect(bounds, hazePaint);
 
     final centroid = _centroid(points);
     final alignedCentroid = Alignment(
       size.width == 0 ? 0 : (centroid.dx / size.width) * 2 - 1,
       size.height == 0 ? 0 : (centroid.dy / size.height) * 2 - 1,
     );
-    final glowPaint = Paint()
-      ..shader = RadialGradient(
-        center: alignedCentroid,
-        radius: 0.65,
-        colors: [Colors.white.withValues(alpha: 0.18), Colors.transparent],
-      ).createShader(bounds);
-    canvas.drawRect(bounds, glowPaint);
+
+    canvas.saveLayer(bounds, Paint());
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = depthGradient.createShader(bounds)
+        ..blendMode = BlendMode.screen,
+    );
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: hazeColors,
+          stops: styleConfig.hazeStops,
+        ).createShader(bounds)
+        ..blendMode = BlendMode.screen,
+    );
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = RadialGradient(
+          center: alignedCentroid,
+          radius: 0.65,
+          colors: [Colors.white.withValues(alpha: 0.18), Colors.transparent],
+        ).createShader(bounds),
+    );
+
+    // Apply a blurred corridor mask so the gradients only show near the path.
+    canvas.drawPath(
+      corridorPath,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = corridorStrokeWidth
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, corridorBlurSigma)
+        ..blendMode = BlendMode.dstIn
+        ..color = Colors.white,
+    );
+    canvas.restore();
 
     final shadowPaint = Paint()
       ..style = PaintingStyle.stroke

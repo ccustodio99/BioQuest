@@ -321,13 +321,13 @@ class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
   static const double _topPadding = 150;
   static const double _bottomPadding = 240;
-  static const double _mapPlaneOverscanFactor = 1.28;
+  static const double _mapPlaneOverscanFactor = 1.45;
   static const double _mapPlaneEdgeFadeStrength = 0.72;
   static const List<double> _mapPlaneEdgeFadeStops = [
     0.0,
-    0.14,
+    0.2,
     0.5,
-    0.86,
+    0.8,
     1.0,
   ];
   static const double _foregroundParallaxFactor = 0.09;
@@ -593,6 +593,7 @@ class _MapPathState extends State<_MapPath>
       'Map plane edge fade stops must match the colors produced in the shader',
     );
     final overscanWidth = width * _mapPlaneOverscanFactor;
+    final overscanHeight = contentHeight * _mapPlaneOverscanFactor;
     final fadeStrength = _mapPlaneEdgeFadeStrength.clamp(0.0, 1.0).toDouble();
 
     return SizedBox(
@@ -613,13 +614,28 @@ class _MapPathState extends State<_MapPath>
             stops: _mapPlaneEdgeFadeStops,
           ).createShader(bounds),
           blendMode: BlendMode.dstIn,
-          child: OverflowBox(
-            minWidth: width,
-            maxWidth: overscanWidth,
-            minHeight: contentHeight,
-            maxHeight: contentHeight,
-            alignment: Alignment.topCenter,
-            child: child,
+          child: ShaderMask(
+            shaderCallback: (bounds) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withOpacity(0.0),
+                Colors.white.withOpacity(fadeStrength),
+                Colors.white,
+                Colors.white.withOpacity(fadeStrength),
+                Colors.white.withOpacity(0.0),
+              ],
+              stops: _mapPlaneEdgeFadeStops,
+            ).createShader(bounds),
+            blendMode: BlendMode.dstIn,
+            child: OverflowBox(
+              minWidth: width,
+              maxWidth: overscanWidth,
+              minHeight: contentHeight,
+              maxHeight: overscanHeight,
+              alignment: Alignment.topCenter,
+              child: child,
+            ),
           ),
         ),
       ),
