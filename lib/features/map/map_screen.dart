@@ -322,8 +322,14 @@ class _MapPathState extends State<_MapPath>
   static const double _topPadding = 150;
   static const double _bottomPadding = 240;
   static const double _mapPlaneOverscanFactor = 1.45;
-  static const double _mapPlaneEdgeFadeStrength = 0.72;
-  static const List<double> _mapPlaneEdgeFadeStops = [0.0, 0.2, 0.5, 0.8, 1.0];
+  static const double _mapPlaneEdgeFadeStrength = 0.55;
+  static const List<double> _mapPlaneEdgeFadeStops = [
+    0.0,
+    0.10,
+    0.50,
+    0.90,
+    1.0,
+  ];
   static const double _foregroundParallaxFactor = 0.09;
   static const double _backgroundOverscanFactor = 1.35;
   static const double _seamBlendCenterFraction = 0.64;
@@ -376,83 +382,88 @@ class _MapPathState extends State<_MapPath>
   @override
   Widget build(BuildContext context) {
     final layers = _mapParallaxLayers(context);
+    final cameraTransform = _defaultMapCameraConfig.buildTransform();
     if (widget.world.stations.isEmpty) {
-      return ParallaxBackground(
-        layers: layers,
-        scrollOffset: _scrollOffsetNotifier,
-        enableIdleMotion: false,
-        child: const _EmptyMapState(),
+      return Transform(
+        alignment: Alignment.topCenter,
+        transform: cameraTransform,
+        transformHitTests: true,
+        child: ParallaxBackground(
+          layers: layers,
+          scrollOffset: _scrollOffsetNotifier,
+          enableIdleMotion: false,
+          child: const _EmptyMapState(),
+        ),
       );
     }
 
     final currentIndex = _currentStationIndex();
     _ensureInitialScroll();
 
-    return ParallaxBackground(
-      layers: layers,
-      scrollOffset: _scrollOffsetNotifier,
-      enableIdleMotion: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stationCount = widget.world.stations.length;
-          final width = constraints.maxWidth;
-          final height = constraints.maxHeight;
-          final baseSpacing = _baseSpacing(height, stationCount);
-          final contentHeight = _contentHeight(
-            height,
-            stationCount,
-            baseSpacing,
-          );
-          final placements = _buildNodePlacements(
-            count: stationCount,
-            width: width,
-            spacing: baseSpacing,
-          );
-          final pathPoints = placements
-              .map((placement) => placement.center)
-              .toList(growable: false);
-          final nodeSize = _nodeSize(width);
-          final mapPlacements = placements
-              .map((placement) {
-                final station = widget.world.stations[placement.index];
-                return MapNodePlacement(
-                  index: placement.index,
-                  stationId: station.id,
-                  center: placement.center,
-                  isCheckpoint: station.isCheckpoint,
-                  isBoss: station.isBoss,
-                );
-              })
-              .toList(growable: false);
-          final decorations = generateMapDecorations(
-            world: widget.world,
-            pathPoints: pathPoints,
-            nodeSize: nodeSize,
-            placements: mapPlacements,
-            canvasSize: Size(width, contentHeight),
-            devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-            decorationAssets: kMapDecorationSpriteAssets,
-          );
-          final depthModel = MapDepthModel(contentHeight: contentHeight);
-          final lightDirection = _defaultMapLightingConfig.resolve(
-            yaw: _defaultMapCameraConfig.yaw,
-          );
-          final nodeShadows = placements
-              .map(
-                (placement) => NodeShadowEntry(
-                  center: placement.center,
-                  depthT: depthModel.normalizedDepth(placement.center.dy),
-                  nodeSize: nodeSize,
-                ),
-              )
-              .toList(growable: false);
+    return Transform(
+      alignment: Alignment.topCenter,
+      transform: cameraTransform,
+      transformHitTests: true,
+      child: ParallaxBackground(
+        layers: layers,
+        scrollOffset: _scrollOffsetNotifier,
+        enableIdleMotion: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final stationCount = widget.world.stations.length;
+            final width = constraints.maxWidth;
+            final height = constraints.maxHeight;
+            final baseSpacing = _baseSpacing(height, stationCount);
+            final contentHeight = _contentHeight(
+              height,
+              stationCount,
+              baseSpacing,
+            );
+            final placements = _buildNodePlacements(
+              count: stationCount,
+              width: width,
+              spacing: baseSpacing,
+            );
+            final pathPoints = placements
+                .map((placement) => placement.center)
+                .toList(growable: false);
+            final nodeSize = _nodeSize(width);
+            final mapPlacements = placements
+                .map((placement) {
+                  final station = widget.world.stations[placement.index];
+                  return MapNodePlacement(
+                    index: placement.index,
+                    stationId: station.id,
+                    center: placement.center,
+                    isCheckpoint: station.isCheckpoint,
+                    isBoss: station.isBoss,
+                  );
+                })
+                .toList(growable: false);
+            final decorations = generateMapDecorations(
+              world: widget.world,
+              pathPoints: pathPoints,
+              nodeSize: nodeSize,
+              placements: mapPlacements,
+              canvasSize: Size(width, contentHeight),
+              devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+              decorationAssets: kMapDecorationSpriteAssets,
+            );
+            final depthModel = MapDepthModel(contentHeight: contentHeight);
+            final lightDirection = _defaultMapLightingConfig.resolve(
+              yaw: _defaultMapCameraConfig.yaw,
+            );
+            final nodeShadows = placements
+                .map(
+                  (placement) => NodeShadowEntry(
+                    center: placement.center,
+                    depthT: depthModel.normalizedDepth(placement.center.dy),
+                    nodeSize: nodeSize,
+                  ),
+                )
+                .toList(growable: false);
 
-          final cameraTransform = _defaultMapCameraConfig.buildTransform();
-          final mapTransform = Transform(
-            alignment: Alignment.topCenter,
-            transform: cameraTransform,
-            transformHitTests: true,
-            child: SizedBox(
+            final mapContent = SizedBox(
               height: contentHeight,
               child: Stack(
                 clipBehavior: Clip.none,
@@ -516,10 +527,11 @@ class _MapPathState extends State<_MapPath>
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.white.withOpacity(0.18),
+                              Colors.white.withOpacity(0.05),
+                              Colors.white.withOpacity(0.02),
                               Colors.transparent,
                             ],
-                            stops: const [0.0, 0.5],
+                            stops: const [0.0, 0.5, 0.8],
                           ),
                         ),
                       ),
@@ -554,31 +566,31 @@ class _MapPathState extends State<_MapPath>
                     ),
                 ],
               ),
-            ),
-          );
+            );
 
-          final mapScroll = SingleChildScrollView(
-            controller: _scrollController,
-            child: _buildMapPlane(
-              width: width,
-              contentHeight: contentHeight,
-              child: mapTransform,
-            ),
-          );
-
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              mapScroll,
-              Positioned.fill(
-                child: _ForegroundBubbleOverlay(
-                  scrollOffsetNotifier: _scrollOffsetNotifier,
-                  parallaxFactor: _foregroundParallaxFactor,
-                ),
+            final mapScroll = SingleChildScrollView(
+              controller: _scrollController,
+              child: _buildMapPlane(
+                width: width,
+                contentHeight: contentHeight,
+                child: mapContent,
               ),
-            ],
-          );
-        },
+            );
+
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                mapScroll,
+                Positioned.fill(
+                  child: _ForegroundBubbleOverlay(
+                    scrollOffsetNotifier: _scrollOffsetNotifier,
+                    parallaxFactor: _foregroundParallaxFactor,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -851,13 +863,10 @@ class _NodePlacement {
 class _ForegroundBubbleOverlay extends StatelessWidget {
   const _ForegroundBubbleOverlay({
     required this.scrollOffsetNotifier,
-    this.parallaxFactor = 0.1,
+    this.parallaxFactor = 0.08,
   });
 
-  static const Color _bubbleColor = Color(0xFFE3F2FF);
-  static const double _bubbleOpacity = 0.24;
-  static const Color _vignetteColor = Colors.black;
-  static const double _vignetteOpacity = 0.32;
+  static const double _bubbleOpacity = 0.08;
 
   final ValueListenable<double> scrollOffsetNotifier;
   final double parallaxFactor;
@@ -873,63 +882,16 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
         );
       },
       child: IgnorePointer(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Image.asset(
-                'assets/backgrounds/FG_NEAR_BUBBLES.png',
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                color: Colors.white.withOpacity(0.35),
-                colorBlendMode: BlendMode.screen,
-                filterQuality: FilterQuality.high,
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(-0.6, -0.5),
-                  radius: 0.9,
-                  colors: [
-                    _bubbleColor.withOpacity(_bubbleOpacity),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.92],
-                ),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    _bubbleColor.withOpacity(_bubbleOpacity * 0.8),
-                    _bubbleColor.withOpacity(_bubbleOpacity * 0.3),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.0, 0.35, 1.0],
-                ),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    _vignetteColor.withOpacity(_vignetteOpacity * 0.6),
-                    Colors.transparent,
-                    _vignetteColor.withOpacity(_vignetteOpacity),
-                  ],
-                  stops: const [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-          ],
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Image.asset(
+            'assets/backgrounds/FG_NEAR_BUBBLES.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
+            color: Colors.white.withOpacity(_bubbleOpacity),
+            colorBlendMode: BlendMode.screen,
+            filterQuality: FilterQuality.high,
+          ),
         ),
       ),
     );

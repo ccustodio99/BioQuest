@@ -395,9 +395,9 @@ class MapDepthPainter extends CustomPainter {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Colors.white.withOpacity(0.05),
+        Colors.white.withOpacity(0.035),
         Colors.transparent,
-        styleConfig.hazeColor.withOpacity(0.12),
+        styleConfig.hazeColor.withOpacity(0.07),
       ],
       stops: const [0.0, 0.35, 1.0],
     );

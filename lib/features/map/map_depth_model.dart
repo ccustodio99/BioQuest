@@ -81,8 +81,8 @@ class MapDepthStyleConfig {
     this.minBlurSigma = 0.0,
     this.maxBlurSigma = 1.6,
     this.hazeColor = const Color(0xFFDCE9FF),
-    this.hazeTopOpacity = 0.42,
-    this.hazeBottomOpacity = 0.0,
+    this.hazeTopOpacity = 0.22,
+    this.hazeBottomOpacity = 0.06,
     this.hazeStops = const [0.0, 0.35, 1.0],
     this.atmosphereConfig = kDefaultMapAtmosphereConfig,
   });
