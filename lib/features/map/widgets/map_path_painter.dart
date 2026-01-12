@@ -370,15 +370,17 @@ class MapDepthPainter extends CustomPainter {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Colors.white.withValues(alpha: 0.08),
+        Colors.white.withOpacity(0.08),
         Colors.transparent,
-        Colors.black.withValues(alpha: 0.28),
+        styleConfig.hazeColor.withOpacity(0.22),
       ],
       stops: const [0.0, 0.35, 1.0],
     );
     canvas.drawRect(
       bounds,
-      Paint()..shader = depthGradient.createShader(bounds),
+      Paint()
+        ..shader = depthGradient.createShader(bounds)
+        ..blendMode = BlendMode.screen,
     );
 
     final hazeColors = [
@@ -394,7 +396,8 @@ class MapDepthPainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: hazeColors,
         stops: styleConfig.hazeStops,
-      ).createShader(bounds);
+      ).createShader(bounds)
+      ..blendMode = BlendMode.screen;
     canvas.drawRect(bounds, hazePaint);
 
     final centroid = _centroid(points);
