@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
+
+import 'package:bioquest/features/map/map_depth_model.dart';
 
 import 'package:bioquest/features/content/domain/world.dart';
 
@@ -353,12 +356,14 @@ class MapDecorationsLayer extends StatelessWidget {
     required this.animation,
     required this.enableIdleAnimations,
     required this.renderBehindPath,
+    required this.depthModel,
   });
 
   final List<MapDecoration> decorations;
   final Animation<double> animation;
   final bool enableIdleAnimations;
   final bool renderBehindPath;
+  final MapDepthModel depthModel;
 
   @override
   Widget build(BuildContext context) {
@@ -393,6 +398,7 @@ class MapDecorationsLayer extends StatelessWidget {
                   maxDecorationSize: maxSize,
                   animationT: t,
                   animate: enableIdleAnimations,
+                  depthStyle: depthModel.styleInfoForY(decoration.position.dy),
                 ),
             ],
           ),
@@ -417,12 +423,14 @@ class _MapDecorationSprite extends StatelessWidget {
     required this.maxDecorationSize,
     required this.animationT,
     required this.animate,
+    required this.depthStyle,
   });
 
   final MapDecoration decoration;
   final double maxDecorationSize;
   final double animationT;
   final bool animate;
+  final MapDepthStyleInfo depthStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -435,21 +443,49 @@ class _MapDecorationSprite extends StatelessWidget {
         : 0.0;
     final rotate = decoration.rotation + (animate ? wobble * 0.05 : 0.0);
     final isLandmark = decoration.size >= maxDecorationSize * 0.82;
+    final style = depthStyle;
+
+    final combinedOpacity = (decoration.opacity * style.opacity).clamp(
+      0.0,
+      1.0,
+    );
+    final filteredSprite = ColorFiltered(
+      colorFilter: style.colorFilter,
+      child: Opacity(
+        opacity: combinedOpacity,
+        child: _DecorationSprite(
+          asset: decoration.asset,
+          size: decoration.size,
+          showGlow: isLandmark,
+        ),
+      ),
+    );
+    final shouldBlur =
+        decoration.size >= maxDecorationSize * 0.82 &&
+        style.depthT <= 0.28 &&
+        style.blurSigma > 0.2;
+
+    final spriteWithBlur = shouldBlur
+        ? ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: style.blurSigma,
+              sigmaY: style.blurSigma,
+            ),
+            child: filteredSprite,
+          )
+        : filteredSprite;
 
     return Positioned(
       left: decoration.position.dx - decoration.size / 2,
       top: decoration.position.dy - decoration.size / 2,
-      child: Opacity(
-        opacity: decoration.opacity,
-        child: Transform.translate(
-          offset: Offset(drift, bob),
-          child: Transform.rotate(
-            angle: rotate,
-            child: _DecorationSprite(
-              asset: decoration.asset,
-              size: decoration.size,
-              showGlow: isLandmark,
-            ),
+      child: Transform.translate(
+        offset: Offset(drift, bob),
+        child: Transform.rotate(
+          angle: rotate,
+          child: Transform.scale(
+            scale: style.scale,
+            alignment: Alignment.center,
+            child: spriteWithBlur,
           ),
         ),
       ),

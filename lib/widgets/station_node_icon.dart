@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
 
 import 'package:bioquest/shared/theme/app_theme.dart';
@@ -14,6 +16,8 @@ class StationNodeIcon extends StatefulWidget {
     this.highlighted = false,
     this.enableIdleAnimations = true,
     this.badge,
+    required this.depthT,
+    required this.lightDirection,
   });
 
   final StationNodeState state;
@@ -21,6 +25,8 @@ class StationNodeIcon extends StatefulWidget {
   final bool highlighted;
   final bool enableIdleAnimations;
   final StationNodeBadge? badge;
+  final double depthT;
+  final Offset lightDirection;
 
   @override
   State<StationNodeIcon> createState() => _StationNodeIconState();
@@ -233,17 +239,19 @@ class _StationNodeIconState extends State<StationNodeIcon>
     final imageWidget = isLocked
         ? Opacity(opacity: 0.82, child: baseImage)
         : baseImage;
-
-    final dropShadow = BoxShadow(
-      color: Colors.black.withValues(alpha: 0.24),
-      blurRadius: 12,
-      offset: const Offset(0, 6),
+    final normalizedLight = _normalizeDirection(widget.lightDirection);
+    final dropShadowOffset = normalizedLight * (resolvedSize * 0.08);
+    final dropOpacity = (lerpDouble(0.18, 0.32, widget.depthT) ?? 0.18).clamp(
+      0.0,
+      1.0,
     );
-    final glowShadow = BoxShadow(
-      color: Colors.white.withValues(alpha: widget.highlighted ? 0.22 : 0.12),
-      blurRadius: widget.highlighted ? 18 : 10,
-      spreadRadius: widget.highlighted ? 1.5 : 0.5,
+    final dropBlur = lerpDouble(16, 10, widget.depthT) ?? 16;
+    final glowAlpha = (lerpDouble(0.12, 0.32, widget.depthT) ?? 0.12).clamp(
+      0.0,
+      1.0,
     );
+    final glowBlur = lerpDouble(14, 26, widget.depthT) ?? 14;
+    final glowOffset = -normalizedLight * (resolvedSize * 0.02);
 
     return AnimatedBuilder(
       animation: Listenable.merge([
@@ -259,6 +267,17 @@ class _StationNodeIconState extends State<StationNodeIcon>
         final floatOffset = widget.highlighted
             ? _floatAnimation.value * (resolvedSize * 0.035)
             : 0.0;
+        final dropShadow = BoxShadow(
+          color: Colors.black.withValues(alpha: dropOpacity),
+          blurRadius: dropBlur,
+          offset: dropShadowOffset,
+        );
+        final glowShadow = BoxShadow(
+          color: Colors.white.withValues(alpha: glowAlpha),
+          blurRadius: glowBlur,
+          spreadRadius: widget.highlighted ? 2.4 : 0.8,
+          offset: glowOffset,
+        );
         return Transform.scale(
           scale: highlightScale * completionScale,
           child: Transform.translate(
@@ -277,19 +296,18 @@ class _StationNodeIconState extends State<StationNodeIcon>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
+                          center: Alignment(
+                            -normalizedLight.dx * 0.5,
+                            -normalizedLight.dy * 0.5,
+                          ),
+                          radius: 0.85,
                           colors: [
-                            Colors.white.withValues(alpha: 0.18),
+                            Colors.white.withValues(alpha: glowAlpha * 0.8),
                             Colors.transparent,
                           ],
-                          stops: const [0.2, 1.0],
+                          stops: const [0.1, 1.0],
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withValues(alpha: 0.28),
-                            blurRadius: 24,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                        boxShadow: [glowShadow],
                       ),
                     ),
                   DecoratedBox(
@@ -377,6 +395,14 @@ class _SparkleIcon extends StatelessWidget {
       ],
     );
   }
+}
+
+Offset _normalizeDirection(Offset vector) {
+  final length = vector.distance;
+  if (length < 0.0001) {
+    return const Offset(0, 1);
+  }
+  return Offset(vector.dx / length, vector.dy / length);
 }
 
 class _NodeBadge extends StatelessWidget {

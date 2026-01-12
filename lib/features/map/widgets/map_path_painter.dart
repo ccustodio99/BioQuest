@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show MaskFilter, PathMetric;
 
 import 'package:flutter/material.dart';
+import 'package:bioquest/features/map/map_depth_model.dart';
 
 Path _buildSmoothPath(List<Offset> points) {
   if (points.length < 2) {
@@ -33,11 +34,21 @@ Path _buildSmoothPath(List<Offset> points) {
   return path;
 }
 
+double _clamp01(double value) => value < 0
+    ? 0
+    : value > 1
+    ? 1
+    : value;
+
+double _lerp(double start, double end, double t) =>
+    start + (end - start) * _clamp01(t);
+
 class MapPathPainter extends CustomPainter {
   MapPathPainter({
     required this.points,
     required this.gradient,
-    this.thickness = 26,
+    required this.lightDirection,
+    required this.depthModel,
     Animation<double>? animation,
   }) : animation = animation ?? const AlwaysStoppedAnimation(0.0),
        super(repaint: animation ?? const AlwaysStoppedAnimation(0.0)) {
@@ -45,83 +56,148 @@ class MapPathPainter extends CustomPainter {
     _metrics = points.length < 2
         ? const []
         : _path.computeMetrics().toList(growable: false);
+    _segments = _buildSegments();
   }
+
+  static const double _segmentLength = 18.0;
+  static const double _ambientMinOpacity = 0.04;
+  static const double _ambientMaxOpacity = 0.18;
+  static const double _ambientNearBlur = 6.0;
+  static const double _ambientFarBlur = 16.0;
+  static const double _castMinOpacity = 0.04;
+  static const double _castMaxOpacity = 0.12;
+  static const double _castNearBlur = 10.0;
+  static const double _castFarBlur = 24.0;
+  static const double _castNearOffset = 0.28;
+  static const double _castFarOffset = 0.42;
 
   final List<Offset> points;
   final Gradient gradient;
-  final double thickness;
+  final Offset lightDirection;
+  final MapDepthModel depthModel;
   final Animation<double> animation;
   late final Path _path;
   late final List<PathMetric> _metrics;
+  late final List<_TaperedPathSegment> _segments;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (points.length < 2) {
+    if (_segments.isEmpty) {
       return;
     }
 
     final shimmer = animation.value;
     final pulse = 0.5 + 0.5 * math.sin(shimmer * math.pi * 2);
+    final averageWidth =
+        _segments.fold<double>(0.0, (value, segment) => value + segment.width) /
+        _segments.length;
+    final shaderBounds = Rect.fromLTWH(0, 0, size.width, size.height);
 
-    final shadowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = thickness * 1.26
-      ..color = Colors.black.withValues(alpha: 0.28);
-
-    canvas.save();
-    canvas.translate(0, thickness * 0.12);
-    canvas.drawPath(_path, shadowPaint);
-    canvas.restore();
+    _drawAmbientOcclusion(canvas);
+    _drawCastShadow(canvas);
 
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = thickness * 1.12
       ..color = const Color(0xFFE7FBFF).withValues(alpha: 0.65);
-
-    canvas.drawPath(_path, borderPaint);
+    for (final segment in _segments) {
+      borderPaint.strokeWidth = segment.width * 1.12;
+      canvas.drawPath(segment.path, borderPaint);
+    }
 
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = thickness
-      ..shader = gradient.createShader(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-      );
-
-    canvas.drawPath(_path, paint);
+      ..shader = gradient.createShader(shaderBounds);
+    for (final segment in _segments) {
+      paint.strokeWidth = segment.width;
+      canvas.drawPath(segment.path, paint);
+    }
 
     final innerGlowPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = thickness * 0.6
       ..color = const Color(0xFFF6FFFB).withValues(alpha: 0.35 + 0.1 * pulse);
-
-    canvas.drawPath(_path, innerGlowPaint);
+    for (final segment in _segments) {
+      innerGlowPaint.strokeWidth = segment.width * 0.6;
+      canvas.drawPath(segment.path, innerGlowPaint);
+    }
 
     _drawCandyStripes(canvas, shimmer);
 
     final highlightPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = thickness * 0.2
       ..color = const Color(0xFFEAF8FF).withValues(alpha: 0.28 + 0.12 * pulse);
-
+    final highlightOffset = Offset(
+      -lightDirection.dx * averageWidth * 0.12,
+      -lightDirection.dy * averageWidth * 0.12,
+    );
     canvas.save();
-    canvas.translate(-thickness * 0.05, -thickness * 0.08);
-    canvas.drawPath(_path, highlightPaint);
+    canvas.translate(highlightOffset.dx, highlightOffset.dy);
+    for (final segment in _segments) {
+      highlightPaint.strokeWidth = segment.width * 0.2;
+      canvas.drawPath(segment.path, highlightPaint);
+    }
     canvas.restore();
 
     _drawSprinkles(canvas, shimmer);
+  }
+
+  void _drawAmbientOcclusion(Canvas canvas) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (final segment in _segments) {
+      final depth = segment.depthT;
+      paint.strokeWidth = segment.width * 0.96;
+      paint.color = Colors.black.withOpacity(
+        _lerp(_ambientMinOpacity, _ambientMaxOpacity, depth),
+      );
+      paint.maskFilter = MaskFilter.blur(
+        BlurStyle.normal,
+        _lerp(_ambientFarBlur, _ambientNearBlur, depth),
+      );
+      canvas.drawPath(segment.path, paint);
+    }
+    paint.maskFilter = null;
+  }
+
+  void _drawCastShadow(Canvas canvas) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (final segment in _segments) {
+      final depth = segment.depthT;
+      paint.strokeWidth = segment.width * 0.94;
+      paint.color = Colors.black.withOpacity(
+        _lerp(_castMinOpacity, _castMaxOpacity, depth),
+      );
+      paint.maskFilter = MaskFilter.blur(
+        BlurStyle.normal,
+        _lerp(_castFarBlur, _castNearBlur, depth),
+      );
+      final offsetFactor = _lerp(_castFarOffset, _castNearOffset, depth);
+      final offset = lightDirection * (segment.width * offsetFactor);
+      canvas.save();
+      canvas.translate(offset.dx, offset.dy);
+      canvas.drawPath(segment.path, paint);
+      canvas.restore();
+    }
+    paint.maskFilter = null;
   }
 
   @override
   bool shouldRepaint(covariant MapPathPainter oldDelegate) {
     return oldDelegate.points != points ||
         oldDelegate.gradient != gradient ||
-        oldDelegate.thickness != thickness ||
-        oldDelegate.animation != animation;
+        oldDelegate.animation != animation ||
+        oldDelegate.lightDirection != lightDirection ||
+        !_depthModelEquals(oldDelegate.depthModel, depthModel);
+  }
+
+  bool _depthModelEquals(MapDepthModel a, MapDepthModel b) {
+    return a.contentHeight == b.contentHeight && a.taperConfig == b.taperConfig;
   }
 
   void _drawCandyStripes(Canvas canvas, double phase) {
@@ -129,16 +205,16 @@ class MapPathPainter extends CustomPainter {
       return;
     }
 
-    final stripeLength = math.max(14, thickness * 0.9);
-    final gap = stripeLength * 0.9;
-    final step = stripeLength + gap;
-    final offset = phase * step;
     final stripePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = thickness * 0.42;
+      ..strokeCap = StrokeCap.round;
 
     for (final metric in _metrics) {
+      final baseWidth = _strokeWidthAtMetric(metric, metric.length * 0.5);
+      final stripeLength = math.max(14, baseWidth * 0.9);
+      final gap = stripeLength * 0.9;
+      final step = stripeLength + gap;
+      final offset = phase * step;
       var stripeIndex = 0;
       for (
         double distance = -stripeLength + offset;
@@ -159,6 +235,9 @@ class MapPathPainter extends CustomPainter {
                     ? const Color(0xFFFDF5FF)
                     : const Color(0xFFE8FFF8))
                 .withValues(alpha: alpha);
+        final stripeMid = (start + end) * 0.5;
+        final stripeWidth = _strokeWidthAtMetric(metric, stripeMid);
+        stripePaint.strokeWidth = stripeWidth * 0.42;
         canvas.drawPath(stripePath, stripePaint);
         stripeIndex += 1;
       }
@@ -169,27 +248,26 @@ class MapPathPainter extends CustomPainter {
     if (_metrics.isEmpty) {
       return;
     }
-    final baseSpacing = math.max(20, thickness * 1.05);
-    final baseRadius = math.max(2.0, thickness * 0.12);
     final bubblePaint = Paint()..style = PaintingStyle.fill;
 
     for (final metric in _metrics) {
-      for (
-        double distance = 0;
-        distance < metric.length;
-        distance += baseSpacing
-      ) {
+      double distance = 0;
+      while (distance < metric.length) {
         final tangent = metric.getTangentForOffset(distance);
         if (tangent == null) {
+          distance += 4;
           continue;
         }
+        final width = _strokeWidthAtMetric(metric, distance);
+        final baseSpacing = math.max(20, width * 1.05);
+        final baseRadius = math.max(2.0, width * 0.12);
         final wobble = math.sin(distance * 0.18 + phase * math.pi * 2);
         final radius = baseRadius + ((wobble + 1) / 2) * (baseRadius * 0.5);
         final alpha = 0.08 + ((wobble + 1) / 2) * 0.16;
         final normal = _normalFor(tangent.vector);
         final drift =
             (math.cos(distance * 0.12 + phase * math.pi * 2) * 0.5 + 0.5) *
-            (thickness * 0.16);
+            (width * 0.16);
         final position = tangent.position + normal * drift;
 
         final color = Color.lerp(
@@ -199,8 +277,49 @@ class MapPathPainter extends CustomPainter {
         );
         bubblePaint.color = (color ?? Colors.white).withValues(alpha: alpha);
         canvas.drawCircle(position, radius, bubblePaint);
+        distance += math.max(baseSpacing, 4);
       }
     }
+  }
+
+  double _strokeWidthAtMetric(PathMetric metric, double distance) {
+    final tangent = metric.getTangentForOffset(
+      distance.clamp(0.0, metric.length),
+    );
+    if (tangent == null) {
+      return depthModel.pathWidthForY(0);
+    }
+    return depthModel.pathWidthForY(tangent.position.dy);
+  }
+
+  List<_TaperedPathSegment> _buildSegments() {
+    if (_metrics.isEmpty) {
+      return [];
+    }
+    final segments = <_TaperedPathSegment>[];
+    for (final metric in _metrics) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = math.min(distance + _segmentLength, metric.length);
+        if (end - distance < 0.5) {
+          break;
+        }
+        final segmentPath = metric.extractPath(distance, end);
+        final mid = (distance + end) * 0.5;
+        final tangent = metric.getTangentForOffset(mid);
+        if (tangent == null) {
+          distance = end;
+          continue;
+        }
+        final width = depthModel.pathWidthForY(tangent.position.dy);
+        final depthT = depthModel.normalizedDepth(tangent.position.dy);
+        segments.add(
+          _TaperedPathSegment(path: segmentPath, width: width, depthT: depthT),
+        );
+        distance = end;
+      }
+    }
+    return segments;
   }
 
   static Offset _normalFor(Offset vector) {
@@ -212,13 +331,32 @@ class MapPathPainter extends CustomPainter {
   }
 }
 
+class _TaperedPathSegment {
+  const _TaperedPathSegment({
+    required this.path,
+    required this.width,
+    required this.depthT,
+  });
+
+  final Path path;
+  final double width;
+  final double depthT;
+}
+
 class MapDepthPainter extends CustomPainter {
-  MapDepthPainter({required this.points, required this.thickness}) {
+  MapDepthPainter({
+    required this.points,
+    required this.thickness,
+    required this.lightDirection,
+    required this.styleConfig,
+  }) {
     _path = _buildSmoothPath(points);
   }
 
   final List<Offset> points;
   final double thickness;
+  final Offset lightDirection;
+  final MapDepthStyleConfig styleConfig;
   late final Path _path;
 
   @override
@@ -243,6 +381,22 @@ class MapDepthPainter extends CustomPainter {
       Paint()..shader = depthGradient.createShader(bounds),
     );
 
+    final hazeColors = [
+      styleConfig.hazeColor.withOpacity(styleConfig.hazeTopOpacity),
+      styleConfig.hazeColor.withOpacity(
+        (styleConfig.hazeTopOpacity + styleConfig.hazeBottomOpacity) * 0.5,
+      ),
+      styleConfig.hazeColor.withOpacity(styleConfig.hazeBottomOpacity),
+    ];
+    final hazePaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: hazeColors,
+        stops: styleConfig.hazeStops,
+      ).createShader(bounds);
+    canvas.drawRect(bounds, hazePaint);
+
     final centroid = _centroid(points);
     final alignedCentroid = Alignment(
       size.width == 0 ? 0 : (centroid.dx / size.width) * 2 - 1,
@@ -262,8 +416,12 @@ class MapDepthPainter extends CustomPainter {
       ..strokeWidth = thickness * 1.08
       ..color = Colors.black.withValues(alpha: 0.35)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+    final depthShadow = Offset(
+      lightDirection.dx * thickness * 0.7,
+      lightDirection.dy * thickness * 0.7,
+    );
     canvas.save();
-    canvas.translate(0, thickness * 0.7);
+    canvas.translate(depthShadow.dx, depthShadow.dy);
     canvas.drawPath(_path, shadowPaint);
     canvas.restore();
 
@@ -279,8 +437,12 @@ class MapDepthPainter extends CustomPainter {
           Colors.white.withValues(alpha: 0),
         ],
       ).createShader(bounds);
+    final depthHighlight = Offset(
+      -lightDirection.dx * thickness * 0.25,
+      -lightDirection.dy * thickness * 0.25,
+    );
     canvas.save();
-    canvas.translate(0, -thickness * 0.2);
+    canvas.translate(depthHighlight.dx, depthHighlight.dy);
     canvas.drawPath(_path, highlightPaint);
     canvas.restore();
   }
@@ -296,6 +458,8 @@ class MapDepthPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant MapDepthPainter oldDelegate) {
-    return oldDelegate.points != points || oldDelegate.thickness != thickness;
+    return oldDelegate.points != points ||
+        oldDelegate.thickness != thickness ||
+        oldDelegate.lightDirection != lightDirection;
   }
 }

@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/widgets/locked_tooltip_bubble.dart';
 import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
+import 'package:bioquest/features/map/map_depth_model.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
@@ -24,6 +26,7 @@ import 'package:bioquest/widgets/station_node_icon.dart';
 import 'package:bioquest/features/map/widgets/map_decoration_assets.dart';
 import 'package:bioquest/features/map/widgets/map_decorations_layer.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
+import 'package:bioquest/features/map/widgets/node_shadow_painter.dart';
 
 class MapScreen extends ConsumerWidget {
   const MapScreen({super.key, this.enableIdleAnimations = true});
@@ -252,6 +255,53 @@ class _MapError extends StatelessWidget {
   }
 }
 
+const MapCameraConfig _defaultMapCameraConfig = MapCameraConfig();
+const MapLightingConfig _defaultMapLightingConfig = MapLightingConfig();
+
+/// Simple configuration for the map camera transform so the tilt can be tuned.
+class MapCameraConfig {
+  final double pitch;
+  final double yaw;
+  final double perspectiveDepth;
+
+  const MapCameraConfig({
+    this.pitch = 0.12,
+    this.yaw = 0.02,
+    this.perspectiveDepth = 0.0012,
+  });
+
+  Matrix4 buildTransform() {
+    final matrix = Matrix4.identity()
+      ..setEntry(3, 2, perspectiveDepth)
+      ..rotateX(pitch)
+      ..rotateY(yaw);
+    return matrix;
+  }
+}
+
+/// Configures the lighting direction that drives highlights/shadows along the
+/// candy path. Keep `baseDirection` normalized-ish (magnitude ~0.4–0.8) so the
+/// resulting offsets stay subtle. `yawInfluence` lets the small camera yaw tilt
+/// the light slightly without rescheduling the painter.
+class MapLightingConfig {
+  const MapLightingConfig({
+    this.baseDirection = const Offset(-0.3, -0.6),
+    this.yawInfluence = 0.28,
+  });
+
+  final Offset baseDirection;
+  final double yawInfluence;
+
+  Offset resolve({required double yaw}) {
+    final candidate = baseDirection + Offset(yaw * yawInfluence, 0);
+    final length = candidate.distance;
+    if (length <= 0.001) {
+      return const Offset(0, -1);
+    }
+    return candidate / length;
+  }
+}
+
 class _MapPath extends StatefulWidget {
   const _MapPath({
     required this.world,
@@ -271,6 +321,16 @@ class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
   static const double _topPadding = 150;
   static const double _bottomPadding = 240;
+  static const double _mapPlaneOverscanFactor = 1.28;
+  static const double _mapPlaneEdgeFadeStrength = 0.72;
+  static const List<double> _mapPlaneEdgeFadeStops = [
+    0.0,
+    0.14,
+    0.5,
+    0.86,
+    1.0,
+  ];
+  static const double _foregroundParallaxFactor = 0.09;
 
   late final ScrollController _scrollController;
   late final AnimationController _pathGlowController;
@@ -375,9 +435,25 @@ class _MapPathState extends State<_MapPath>
             devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
             decorationAssets: kMapDecorationSpriteAssets,
           );
+          final depthModel = MapDepthModel(contentHeight: contentHeight);
+          final lightDirection = _defaultMapLightingConfig.resolve(
+            yaw: _defaultMapCameraConfig.yaw,
+          );
+          final nodeShadows = placements
+              .map(
+                (placement) => NodeShadowEntry(
+                  center: placement.center,
+                  depthT: depthModel.normalizedDepth(placement.center.dy),
+                  nodeSize: nodeSize,
+                ),
+              )
+              .toList(growable: false);
 
-          return SingleChildScrollView(
-            controller: _scrollController,
+          final cameraTransform = _defaultMapCameraConfig.buildTransform();
+          final mapTransform = Transform(
+            alignment: Alignment.topCenter,
+            transform: cameraTransform,
+            transformHitTests: true,
             child: SizedBox(
               height: contentHeight,
               child: Stack(
@@ -388,6 +464,8 @@ class _MapPathState extends State<_MapPath>
                       painter: MapDepthPainter(
                         points: pathPoints,
                         thickness: _pathThickness(width),
+                        lightDirection: lightDirection,
+                        styleConfig: depthModel.styleConfig,
                       ),
                     ),
                   ),
@@ -397,6 +475,7 @@ class _MapPathState extends State<_MapPath>
                       animation: _pathGlowController,
                       enableIdleAnimations: widget.enableIdleAnimations,
                       renderBehindPath: true,
+                      depthModel: depthModel,
                     ),
                   ),
                   Positioned.fill(
@@ -404,8 +483,19 @@ class _MapPathState extends State<_MapPath>
                       painter: MapPathPainter(
                         points: pathPoints,
                         gradient: AppTheme.candyPulseGradient,
-                        thickness: _pathThickness(width),
+                        lightDirection: lightDirection,
+                        depthModel: depthModel,
                         animation: _pathGlowController,
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: NodeShadowPainter(
+                          shadows: nodeShadows,
+                          lightDirection: lightDirection,
+                        ),
                       ),
                     ),
                   ),
@@ -415,6 +505,24 @@ class _MapPathState extends State<_MapPath>
                       animation: _pathGlowController,
                       enableIdleAnimations: widget.enableIdleAnimations,
                       renderBehindPath: false,
+                      depthModel: depthModel,
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withOpacity(0.18),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.5],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   Positioned.fill(
@@ -438,13 +546,82 @@ class _MapPathState extends State<_MapPath>
                         size: nodeSize,
                         scrollController: _scrollController,
                         enableIdleAnimations: widget.enableIdleAnimations,
+                        depthStyle: depthModel.styleInfoForY(
+                          placement.center.dy,
+                        ),
+                        lightDirection: lightDirection,
                       ),
                     ),
                 ],
               ),
             ),
           );
+
+          final mapScroll = SingleChildScrollView(
+            controller: _scrollController,
+            child: _buildMapPlane(
+              width: width,
+              contentHeight: contentHeight,
+              child: mapTransform,
+            ),
+          );
+
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              mapScroll,
+              Positioned.fill(
+                child: _ForegroundBubbleOverlay(
+                  scrollOffsetNotifier: _scrollOffsetNotifier,
+                  parallaxFactor: _foregroundParallaxFactor,
+                ),
+              ),
+            ],
+          );
         },
+      ),
+    );
+  }
+
+  Widget _buildMapPlane({
+    required double width,
+    required double contentHeight,
+    required Widget child,
+  }) {
+    assert(
+      _mapPlaneEdgeFadeStops.length == 5,
+      'Map plane edge fade stops must match the colors produced in the shader',
+    );
+    final overscanWidth = width * _mapPlaneOverscanFactor;
+    final fadeStrength = _mapPlaneEdgeFadeStrength.clamp(0.0, 1.0).toDouble();
+
+    return SizedBox(
+      width: width,
+      height: contentHeight,
+      child: ClipRect(
+        child: ShaderMask(
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              Colors.white.withOpacity(0.0),
+              Colors.white.withOpacity(fadeStrength),
+              Colors.white,
+              Colors.white.withOpacity(fadeStrength),
+              Colors.white.withOpacity(0.0),
+            ],
+            stops: _mapPlaneEdgeFadeStops,
+          ).createShader(bounds),
+          blendMode: BlendMode.dstIn,
+          child: OverflowBox(
+            minWidth: width,
+            maxWidth: overscanWidth,
+            minHeight: contentHeight,
+            maxHeight: contentHeight,
+            alignment: Alignment.topCenter,
+            child: child,
+          ),
+        ),
       ),
     );
   }
@@ -629,6 +806,68 @@ class _NodePlacement {
   final Offset center;
 }
 
+class _ForegroundBubbleOverlay extends StatelessWidget {
+  const _ForegroundBubbleOverlay({
+    required this.scrollOffsetNotifier,
+    this.parallaxFactor = 0.1,
+  });
+
+  static const Color _bubbleColor = Color(0xFFE3F2FF);
+  static const double _bubbleOpacity = 0.24;
+  static const Color _vignetteColor = Colors.black;
+  static const double _vignetteOpacity = 0.32;
+
+  final ValueListenable<double> scrollOffsetNotifier;
+  final double parallaxFactor;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<double>(
+      valueListenable: scrollOffsetNotifier,
+      builder: (context, offset, child) {
+        return Transform.translate(
+          offset: Offset(0, -offset * parallaxFactor),
+          child: child,
+        );
+      },
+      child: IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-0.6, -0.5),
+                  radius: 0.9,
+                  colors: [
+                    _bubbleColor.withOpacity(_bubbleOpacity),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.92],
+                ),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    _vignetteColor.withOpacity(_vignetteOpacity * 0.6),
+                    Colors.transparent,
+                    _vignetteColor.withOpacity(_vignetteOpacity),
+                  ],
+                  stops: const [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _StationNodeButton extends StatefulWidget {
   const _StationNodeButton({
     required this.station,
@@ -638,6 +877,8 @@ class _StationNodeButton extends StatefulWidget {
     required this.size,
     required this.scrollController,
     required this.enableIdleAnimations,
+    required this.depthStyle,
+    required this.lightDirection,
   });
 
   final Station station;
@@ -647,6 +888,8 @@ class _StationNodeButton extends StatefulWidget {
   final double size;
   final ScrollController scrollController;
   final bool enableIdleAnimations;
+  final MapDepthStyleInfo depthStyle;
+  final Offset lightDirection;
 
   @override
   State<_StationNodeButton> createState() => _StationNodeButtonState();
@@ -657,6 +900,8 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
 
   @override
   Widget build(BuildContext context) {
+    final depthStyle = widget.depthStyle;
+
     final unlocked = widget.progress.isStationUnlocked(
       widget.world,
       widget.station,
@@ -713,32 +958,47 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
       );
     }
 
+    final button = Material(
+      color: Colors.transparent,
+      child: InkResponse(
+        onTap: handleTap,
+        radius: widget.size * 0.65,
+        containedInkWell: true,
+        highlightShape: BoxShape.circle,
+        child: CompositedTransformTarget(
+          link: _layerLink,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              StationNodeIcon(
+                state: nodeState,
+                highlighted: widget.highlighted,
+                size: widget.size,
+                enableIdleAnimations: widget.enableIdleAnimations,
+                depthT: depthStyle.depthT,
+                lightDirection: widget.lightDirection,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
     return Semantics(
       button: true,
       label: widget.station.title,
       value: semanticsValue,
       onTap: unlocked ? _startQuizDirectly : handleTap,
-      child: Material(
-        color: Colors.transparent,
-        child: InkResponse(
-          onTap: handleTap,
-          radius: widget.size * 0.65,
-          containedInkWell: true,
-          highlightShape: BoxShape.circle,
-          child: CompositedTransformTarget(
-            link: _layerLink,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                StationNodeIcon(
-                  state: nodeState,
-                  highlighted: widget.highlighted,
-                  size: widget.size,
-                  enableIdleAnimations: widget.enableIdleAnimations,
-                ),
-              ],
-            ),
+      child: Transform.scale(
+        scale: depthStyle.scale,
+        alignment: Alignment.center,
+        transformHitTests: true,
+        child: ColorFiltered(
+          colorFilter: depthStyle.colorFilter,
+          child: Opacity(
+            opacity: depthStyle.opacity.clamp(0.0, 1.0),
+            child: button,
           ),
         ),
       ),
