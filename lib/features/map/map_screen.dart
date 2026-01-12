@@ -97,8 +97,6 @@ class MapScreen extends ConsumerWidget {
         backgroundOpacity: 0.55,
         scrimOpacity: 0.28,
         vignetteOpacity: 0.22,
-        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
-        tileOpacity: 0.08,
         child: SafeArea(
           child: worldAsync.when(
             data: (world) => progressAsync.when(
@@ -320,7 +318,8 @@ class _MapPath extends StatefulWidget {
 class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
   static const double _minTopPadding = 200;
-  static const double _minBottomPadding = 130;
+  static const double _minBottomPadding = 65;
+  static const double _mapScrollBottomPadding = 60;
   static const double _nodeHorizontalSafe = 27;
   static const double _mapPlaneOverscanFactor = 1.45;
   static const double _mapPlaneEdgeFadeStrength = 0.56;
@@ -331,8 +330,8 @@ class _MapPathState extends State<_MapPath>
     0.90,
     1.0,
   ];
-  static const List<double> _mapPlaneVerticalFadeStops = [0.0, 0.06, 1.0];
-  static const double _foregroundParallaxFactor = 0.09;
+  static const List<double> _mapPlaneVerticalFadeStops = [0.0, 0.08, 1.0];
+  static const double _foregroundParallaxFactor = 0.065;
   static const double _backgroundOverscanFactor = 1.35;
   static const double _seamBlendCenterFraction = 0.64;
   static const double _seamBlendHeight = 180;
@@ -459,6 +458,17 @@ class _MapPathState extends State<_MapPath>
               devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
               decorationAssets: kMapDecorationSpriteAssets,
             );
+            final bottomBandDecorations = _buildBottomBandDecorations(
+              width: width,
+              contentHeight: contentHeight,
+              placements: mapPlacements,
+              pathPoints: pathPoints,
+              nodeSize: nodeSize,
+            );
+            final combinedDecorations = [
+              ...decorations,
+              ...bottomBandDecorations,
+            ]..sort(_decorationCompare);
             final depthModel = MapDepthModel(contentHeight: contentHeight);
             final lightDirection = _defaultMapLightingConfig.resolve(
               yaw: _defaultMapCameraConfig.yaw,
@@ -490,7 +500,7 @@ class _MapPathState extends State<_MapPath>
                   ),
                   Positioned.fill(
                     child: MapDecorationsLayer(
-                      decorations: decorations,
+                      decorations: combinedDecorations,
                       animation: _pathGlowController,
                       enableIdleAnimations: widget.enableIdleAnimations,
                       renderBehindPath: true,
@@ -522,7 +532,7 @@ class _MapPathState extends State<_MapPath>
                   ),
                   Positioned.fill(
                     child: MapDecorationsLayer(
-                      decorations: decorations,
+                      decorations: combinedDecorations,
                       animation: _pathGlowController,
                       enableIdleAnimations: widget.enableIdleAnimations,
                       renderBehindPath: false,
@@ -577,7 +587,11 @@ class _MapPathState extends State<_MapPath>
               ),
             );
 
-            final mapScrollPadding = const EdgeInsets.only(top: 8);
+            final safeAreaInsets = MediaQuery.paddingOf(context);
+            final mapScrollPadding = EdgeInsets.only(
+              top: 8,
+              bottom: _mapScrollBottomPadding + safeAreaInsets.bottom,
+            );
 
             final mapScroll = SingleChildScrollView(
               controller: _scrollController,
@@ -710,15 +724,85 @@ class _MapPathState extends State<_MapPath>
       stops: [0.0, seamStart, seamCenter, seamEnd, 1.0],
     );
 
+    final jellySweep = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        const Color(0xFFFF8FD6).withOpacity(0.55),
+        const Color(0xFF7FE8FF).withOpacity(0.45),
+        Colors.transparent,
+      ],
+      stops: const [0.0, 0.58, 1.0],
+    );
+
     return [
       ParallaxLayer(
-        parallaxRatio: 0.03,
-        idleAmplitude: 16,
+        parallaxRatio: 0.004,
+        idleAmplitude: 8,
+        baseOffset: const Offset(0, -10),
+        overscanFactor: _backgroundOverscanFactor,
+        child: Image.asset(
+          'assets/backgrounds/bio_crush_base_bg.png',
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.009,
+        idleAmplitude: 10,
+        baseOffset: const Offset(0, -12),
+        overscanFactor: _backgroundOverscanFactor,
+        child: Image.asset(
+          'assets/backgrounds/bio_crush_layer_far_overlay.png',
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          color: Colors.white.withOpacity(0.35),
+          colorBlendMode: BlendMode.screen,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.015,
+        idleAmplitude: 12,
+        baseOffset: const Offset(0, -8),
+        overscanFactor: _backgroundOverscanFactor,
+        child: Image.asset(
+          'assets/backgrounds/bio_crush_layer_mid_overlay.png',
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          color: Colors.white.withOpacity(0.4),
+          colorBlendMode: BlendMode.screen,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.021,
+        idleAmplitude: 12,
+        baseOffset: const Offset(0, -4),
+        overscanFactor: _backgroundOverscanFactor,
+        child: Image.asset(
+          'assets/backgrounds/bio_crush_layer_near_overlay.png',
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          color: Colors.white.withOpacity(0.35),
+          colorBlendMode: BlendMode.screen,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.024,
+        idleAmplitude: 14,
+        child: DecoratedBox(decoration: BoxDecoration(gradient: jellySweep)),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.026,
+        idleAmplitude: 12,
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: RadialGradient(
-              center: const Alignment(-0.3, -0.4),
-              radius: 0.7,
+              center: const Alignment(-0.35, -0.45),
+              radius: 0.85,
               colors: [accentColor, Colors.transparent],
               stops: const [0.0, 1.0],
             ),
@@ -726,55 +810,14 @@ class _MapPathState extends State<_MapPath>
         ),
       ),
       ParallaxLayer(
-        parallaxRatio: 0.04,
-        idleAmplitude: 10,
-        idlePhase: 1.2,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppTheme.candyPulseGradient.colors.last.withOpacity(0.35),
-                Colors.transparent,
-              ],
-            ),
-          ),
-        ),
-      ),
-      ParallaxLayer(
-        parallaxRatio: 0.02,
-        idleAmplitude: 6,
-        overscanFactor: _backgroundOverscanFactor,
-        child: Image.asset(
-          'assets/backgrounds/bio_pattern_tile.png',
-          repeat: ImageRepeat.repeat,
-          color: Colors.white.withOpacity(0.08),
-          colorBlendMode: BlendMode.screen,
-          filterQuality: FilterQuality.high,
-        ),
-      ),
-      ParallaxLayer(
-        parallaxRatio: 0.015,
-        idleAmplitude: 6,
-        overscanFactor: _backgroundOverscanFactor,
-        child: Image.asset(
-          'assets/backgrounds/background.png',
-          fit: BoxFit.cover,
-          color: Colors.white.withOpacity(0.14),
-          colorBlendMode: BlendMode.lighten,
-          filterQuality: FilterQuality.high,
-        ),
-      ),
-      ParallaxLayer(
-        parallaxRatio: 0.02,
-        idleAmplitude: 4,
+        parallaxRatio: 0.03,
+        idleAmplitude: 8,
         alignment: Alignment.bottomCenter,
-        overscanFactor: 1.0,
+        overscanFactor: 1.1,
         child: const _BottomSpriteCluster(),
       ),
       ParallaxLayer(
-        parallaxRatio: 0.015,
+        parallaxRatio: 0.012,
         overscanFactor: _backgroundOverscanFactor,
         child: DecoratedBox(decoration: BoxDecoration(gradient: seamGradient)),
       ),
@@ -844,16 +887,30 @@ class _MapPathState extends State<_MapPath>
     required double bottomPadding,
     required double contentHeight,
   }) {
+    const minXFraction = 0.21;
+    const maxXFraction = 0.79;
+    const sideScale = 1.10;
+    const amplitudeFraction = 0.22;
+    const secondaryFraction = 0.07;
+
     final centerX = width * 0.5;
-    final amplitude = width * 0.22;
-    final secondary = width * 0.07;
-    final minX = width * 0.21;
-    final maxX = width * 0.79;
-    final radius = nodeSize / 2;
-    final minDy = topPadding + radius;
-    final maxDy = contentHeight - (bottomPadding + radius);
-    final minDx = radius + _nodeHorizontalSafe;
-    final maxDx = width - (radius + _nodeHorizontalSafe);
+    final amplitude = width * amplitudeFraction * 0.90;
+    final secondary = width * secondaryFraction * 0.90;
+    final minX = width * (minXFraction * sideScale);
+    final maxX = width * (1.0 - (1.0 - maxXFraction) * sideScale);
+    final nodeRadius = nodeSize / 2;
+    final minDy = topPadding + nodeRadius;
+    final maxDy = contentHeight - (bottomPadding + nodeRadius);
+    final safeMinX = math.max(
+      minX + nodeRadius,
+      nodeRadius + _nodeHorizontalSafe,
+    );
+    final safeMaxX = math.min(
+      maxX - nodeRadius,
+      width - (nodeRadius + _nodeHorizontalSafe),
+    );
+    final clampedMinX = math.min(safeMinX, safeMaxX);
+    final clampedMaxX = math.max(safeMinX, safeMaxX);
     return List.generate(count, (index) {
       final verticalIndex = count - 1 - index;
       final wave = math.sin(index * 0.9);
@@ -861,7 +918,7 @@ class _MapPathState extends State<_MapPath>
       var dx = (centerX + wave * amplitude + wave2 * secondary)
           .clamp(minX, maxX)
           .toDouble();
-      dx = dx.clamp(minDx, maxDx).toDouble();
+      dx = dx.clamp(clampedMinX, clampedMaxX).toDouble();
       var dy =
           topPadding +
           verticalIndex * spacing +
@@ -869,6 +926,138 @@ class _MapPathState extends State<_MapPath>
       dy = dy.clamp(minDy, math.max(minDy, maxDy)).toDouble();
       return _NodePlacement(index: index, center: Offset(dx, dy));
     });
+  }
+
+  List<MapDecoration> _buildBottomBandDecorations({
+    required double width,
+    required double contentHeight,
+    required List<MapNodePlacement> placements,
+    required List<Offset> pathPoints,
+    required double nodeSize,
+  }) {
+    if (placements.isEmpty || kMapDecorationSpriteAssets.isEmpty) {
+      return const [];
+    }
+
+    const bottomStart = 0.82;
+    const bottomEnd = 0.98;
+    const decorationCount = 6;
+    const minOpacity = 0.18;
+    const maxOpacity = 0.30;
+    const minScale = 1.08;
+    const maxScale = 1.28;
+    final seed =
+        _stableSeed(widget.world.worldId) ^
+        placements.length ^
+        pathPoints.length;
+    final rng = math.Random(seed);
+    final nodeRadius = nodeSize / 2;
+    final keepOutRadius = nodeRadius * 1.2;
+    final leftBound = nodeRadius + _nodeHorizontalSafe;
+    final rightBound = width - (nodeRadius + _nodeHorizontalSafe);
+
+    Offset candidatePosition(int index) {
+      final fraction = (index + 1) / (decorationCount + 1);
+      final jitter = (rng.nextDouble() - 0.5) * 0.14;
+      final xFraction = (fraction + jitter).clamp(0.08, 0.92);
+      final dx = (width * xFraction).clamp(leftBound, rightBound);
+      final yFraction =
+          bottomStart + rng.nextDouble() * (bottomEnd - bottomStart);
+      final dy = contentHeight * yFraction;
+      return Offset(dx, dy);
+    }
+
+    bool collides(Offset position) {
+      if (_minDistanceToPolyline(position, pathPoints) < nodeSize * 0.75) {
+        return true;
+      }
+      for (final placement in placements) {
+        if ((placement.center - position).distance < keepOutRadius * 1.15) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    final assets = kMapDecorationSpriteAssets
+        .where((asset) => asset.isNotEmpty)
+        .toList(growable: false);
+    if (assets.isEmpty) {
+      return const [];
+    }
+
+    final decorations = <MapDecoration>[];
+
+    for (var i = 0; i < decorationCount; i += 1) {
+      for (var attempt = 0; attempt < 8; attempt += 1) {
+        final position = candidatePosition(i + attempt);
+        if (collides(position)) {
+          continue;
+        }
+        final asset = assets[(i + attempt) % assets.length];
+        final scale = minScale + rng.nextDouble() * (maxScale - minScale);
+        final size = nodeSize * scale;
+        final rotation = (rng.nextDouble() - 0.5) * 0.28;
+        final opacity =
+            minOpacity + rng.nextDouble() * (maxOpacity - minOpacity);
+
+        decorations.add(
+          MapDecoration(
+            asset: asset,
+            position: position,
+            size: size,
+            rotation: rotation,
+            depth: -0.6,
+            opacity: opacity,
+          ),
+        );
+        break;
+      }
+    }
+
+    return decorations;
+  }
+
+  int _decorationCompare(MapDecoration a, MapDecoration b) {
+    final depthCompare = a.depth.compareTo(b.depth);
+    if (depthCompare != 0) return depthCompare;
+    final yCompare = a.position.dy.compareTo(b.position.dy);
+    if (yCompare != 0) return yCompare;
+    return a.size.compareTo(b.size);
+  }
+
+  int _stableSeed(String input) {
+    var hash = 0x811c9dc5;
+    for (final codeUnit in input.codeUnits) {
+      hash ^= codeUnit;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash & 0x7fffffff;
+  }
+
+  double _minDistanceToPolyline(Offset point, List<Offset> polyline) {
+    if (polyline.length < 2) return double.infinity;
+    var minDistance = double.infinity;
+    for (var i = 0; i < polyline.length - 1; i += 1) {
+      final d = _distancePointToSegment(point, polyline[i], polyline[i + 1]);
+      if (d < minDistance) {
+        minDistance = d;
+      }
+    }
+    return minDistance;
+  }
+
+  double _distancePointToSegment(Offset p, Offset a, Offset b) {
+    final ab = b - a;
+    final abLen2 = ab.dx * ab.dx + ab.dy * ab.dy;
+    if (abLen2 == 0) {
+      return (p - a).distance;
+    }
+    final ap = p - a;
+    final t = ((ap.dx * ab.dx) + (ap.dy * ab.dy)) / abLen2;
+    final clamped = t.clamp(0.0, 1.0);
+    final closest = Offset(a.dx + ab.dx * clamped, a.dy + ab.dy * clamped);
+    return (p - closest).distance;
   }
 
   void _ensureInitialScroll() {
@@ -912,7 +1101,7 @@ class _NodePlacement {
 class _BottomSpriteCluster extends StatelessWidget {
   const _BottomSpriteCluster();
 
-  static const double _baseOpacity = 0.22;
+  static const double _baseOpacity = 0.26;
 
   @override
   Widget build(BuildContext context) {
@@ -999,7 +1188,7 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
     this.parallaxFactor = 0.08,
   });
 
-  static const double _bubbleOpacity = 0.04;
+  static const double _bubbleOpacity = 0.08;
 
   final ValueListenable<double> scrollOffsetNotifier;
   final double parallaxFactor;
@@ -1018,10 +1207,10 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Image.asset(
-            'assets/backgrounds/FG_NEAR_BUBBLES.png',
+            'assets/backgrounds/bio_crush_layer_near_overlay.png',
             fit: BoxFit.cover,
             alignment: Alignment.bottomCenter,
-            color: Colors.white.withOpacity(_bubbleOpacity),
+            color: const Color(0xFF8CE6FF).withOpacity(_bubbleOpacity),
             colorBlendMode: BlendMode.screen,
             filterQuality: FilterQuality.high,
           ),
