@@ -320,8 +320,8 @@ class _MapPath extends StatefulWidget {
 class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
   static const double _minTopPadding = 200;
-  static const double _minBottomPadding = 320;
-  static const double _nodeHorizontalSafe = 20;
+  static const double _minBottomPadding = 130;
+  static const double _nodeHorizontalSafe = 27;
   static const double _mapPlaneOverscanFactor = 1.45;
   static const double _mapPlaneEdgeFadeStrength = 0.56;
   static const List<double> _mapPlaneHorizontalFadeStops = [
@@ -788,7 +788,7 @@ class _MapPathState extends State<_MapPath>
   double _bottomPaddingFor(double screenHeight, double nodeSize) {
     return math.max(
       _minBottomPadding,
-      math.max(nodeSize * 2.0, screenHeight * 0.14),
+      math.max(nodeSize * 0.85, screenHeight * 0.06),
     );
   }
 
@@ -845,10 +845,10 @@ class _MapPathState extends State<_MapPath>
     required double contentHeight,
   }) {
     final centerX = width * 0.5;
-    final amplitude = width * 0.24;
-    final secondary = width * 0.08;
-    final minX = width * 0.18;
-    final maxX = width * 0.82;
+    final amplitude = width * 0.22;
+    final secondary = width * 0.07;
+    final minX = width * 0.21;
+    final maxX = width * 0.79;
     final radius = nodeSize / 2;
     final minDy = topPadding + radius;
     final maxDy = contentHeight - (bottomPadding + radius);
@@ -921,7 +921,7 @@ class _BottomSpriteCluster extends StatelessWidget {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
         final baseSize = math.min(width, 420.0) * 0.22;
-        final clusterHeight = math.min(240, height * 0.32);
+        final clusterHeight = math.min(240.0, height * 0.32);
 
         return SizedBox(
           width: width,
