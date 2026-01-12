@@ -202,11 +202,7 @@ class _ParallaxBackgroundState extends State<ParallaxBackground>
         }
         final width = constraints.maxWidth * overscan;
         final height = constraints.maxHeight * overscan;
-        return SizedBox(
-          width: width,
-          height: height,
-          child: layer.child,
-        );
+        return SizedBox(width: width, height: height, child: layer.child);
       },
     );
   }

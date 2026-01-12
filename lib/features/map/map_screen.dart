@@ -95,8 +95,8 @@ class MapScreen extends ConsumerWidget {
       ),
       body: CandyBackground(
         backgroundOpacity: 0.55,
-        scrimOpacity: 0.38,
-        vignetteOpacity: 0.55,
+        scrimOpacity: 0.28,
+        vignetteOpacity: 0.22,
         tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
         tileOpacity: 0.08,
         child: SafeArea(
@@ -319,17 +319,19 @@ class _MapPath extends StatefulWidget {
 
 class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
-  static const double _topPadding = 150;
-  static const double _bottomPadding = 240;
+  static const double _minTopPadding = 200;
+  static const double _minBottomPadding = 420;
+  static const double _nodeHorizontalSafe = 16;
   static const double _mapPlaneOverscanFactor = 1.45;
-  static const double _mapPlaneEdgeFadeStrength = 0.55;
-  static const List<double> _mapPlaneEdgeFadeStops = [
+  static const double _mapPlaneEdgeFadeStrength = 0.56;
+  static const List<double> _mapPlaneHorizontalFadeStops = [
     0.0,
     0.10,
     0.50,
     0.90,
     1.0,
   ];
+  static const List<double> _mapPlaneVerticalFadeStops = [0.0, 0.06, 1.0];
   static const double _foregroundParallaxFactor = 0.09;
   static const double _backgroundOverscanFactor = 1.35;
   static const double _seamBlendCenterFraction = 0.64;
@@ -413,21 +415,29 @@ class _MapPathState extends State<_MapPath>
             final stationCount = widget.world.stations.length;
             final width = constraints.maxWidth;
             final height = constraints.maxHeight;
+            final nodeSize = _nodeSize(width);
+            final topPadding = _topPaddingFor(nodeSize);
+            final bottomPadding = _bottomPaddingFor(height, nodeSize);
             final baseSpacing = _baseSpacing(height, stationCount);
             final contentHeight = _contentHeight(
               height,
               stationCount,
               baseSpacing,
+              topPadding,
+              bottomPadding,
             );
             final placements = _buildNodePlacements(
               count: stationCount,
               width: width,
               spacing: baseSpacing,
+              nodeSize: nodeSize,
+              topPadding: topPadding,
+              bottomPadding: bottomPadding,
+              contentHeight: contentHeight,
             );
             final pathPoints = placements
                 .map((placement) => placement.center)
                 .toList(growable: false);
-            final nodeSize = _nodeSize(width);
             final mapPlacements = placements
                 .map((placement) {
                   final station = widget.world.stations[placement.index];
@@ -527,11 +537,10 @@ class _MapPathState extends State<_MapPath>
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.white.withOpacity(0.05),
-                              Colors.white.withOpacity(0.02),
+                              Colors.white.withOpacity(0.06),
                               Colors.transparent,
                             ],
-                            stops: const [0.0, 0.5, 0.8],
+                            stops: const [0.0, 0.8],
                           ),
                         ),
                       ),
@@ -568,8 +577,11 @@ class _MapPathState extends State<_MapPath>
               ),
             );
 
+            final mapScrollPadding = const EdgeInsets.only(top: 8);
+
             final mapScroll = SingleChildScrollView(
               controller: _scrollController,
+              padding: mapScrollPadding,
               child: _buildMapPlane(
                 width: width,
                 contentHeight: contentHeight,
@@ -601,8 +613,12 @@ class _MapPathState extends State<_MapPath>
     required Widget child,
   }) {
     assert(
-      _mapPlaneEdgeFadeStops.length == 5,
-      'Map plane edge fade stops must match the colors produced in the shader',
+      _mapPlaneHorizontalFadeStops.length == 5,
+      'Map plane horizontal fade stops must match the shader colors',
+    );
+    assert(
+      _mapPlaneVerticalFadeStops.length == 3,
+      'Map plane vertical fade stops must match the shader colors',
     );
     final overscanWidth = width * _mapPlaneOverscanFactor;
     final overscanHeight = contentHeight * _mapPlaneOverscanFactor;
@@ -623,7 +639,7 @@ class _MapPathState extends State<_MapPath>
               Colors.white.withOpacity(fadeStrength),
               Colors.white.withOpacity(0.0),
             ],
-            stops: _mapPlaneEdgeFadeStops,
+            stops: _mapPlaneHorizontalFadeStops,
           ).createShader(bounds),
           blendMode: BlendMode.dstIn,
           child: ShaderMask(
@@ -632,12 +648,10 @@ class _MapPathState extends State<_MapPath>
               end: Alignment.bottomCenter,
               colors: [
                 Colors.white.withOpacity(0.0),
-                Colors.white.withOpacity(fadeStrength),
                 Colors.white,
-                Colors.white.withOpacity(fadeStrength),
-                Colors.white.withOpacity(0.0),
+                Colors.white,
               ],
-              stops: _mapPlaneEdgeFadeStops,
+              stops: _mapPlaneVerticalFadeStops,
             ).createShader(bounds),
             blendMode: BlendMode.dstIn,
             child: OverflowBox(
@@ -760,14 +774,31 @@ class _MapPathState extends State<_MapPath>
     ];
   }
 
+  double _topPaddingFor(double nodeSize) {
+    return math.max(_minTopPadding, nodeSize * 1.6);
+  }
+
+  double _bottomPaddingFor(double screenHeight, double nodeSize) {
+    return math.max(
+      _minBottomPadding,
+      math.max(nodeSize * 2.2, screenHeight * 0.18),
+    );
+  }
+
   double _baseSpacing(double height, int stationCount) {
     final baseSpacing = height / (stationCount + 1);
     return baseSpacing.clamp(125.0, 190.0);
   }
 
-  double _contentHeight(double height, int stationCount, double spacing) {
+  double _contentHeight(
+    double height,
+    int stationCount,
+    double spacing,
+    double topPadding,
+    double bottomPadding,
+  ) {
     final pathHeight =
-        _topPadding + math.max(0, stationCount - 1) * spacing + _bottomPadding;
+        topPadding + math.max(0, stationCount - 1) * spacing + bottomPadding;
     return math.max(height, pathHeight);
   }
 
@@ -801,23 +832,34 @@ class _MapPathState extends State<_MapPath>
     required int count,
     required double width,
     required double spacing,
+    required double nodeSize,
+    required double topPadding,
+    required double bottomPadding,
+    required double contentHeight,
   }) {
     final centerX = width * 0.5;
     final amplitude = width * 0.26;
     final secondary = width * 0.1;
     final minX = width * 0.16;
     final maxX = width * 0.84;
+    final radius = nodeSize / 2;
+    final minDy = topPadding + radius;
+    final maxDy = contentHeight - (bottomPadding + radius);
+    final minDx = radius + _nodeHorizontalSafe;
+    final maxDx = width - (radius + _nodeHorizontalSafe);
     return List.generate(count, (index) {
       final verticalIndex = count - 1 - index;
       final wave = math.sin(index * 0.9);
       final wave2 = math.sin(index * 1.65 + 0.6);
-      final dx = (centerX + wave * amplitude + wave2 * secondary)
+      var dx = (centerX + wave * amplitude + wave2 * secondary)
           .clamp(minX, maxX)
           .toDouble();
-      final dy =
-          _topPadding +
+      dx = dx.clamp(minDx, maxDx).toDouble();
+      var dy =
+          topPadding +
           verticalIndex * spacing +
           math.sin(verticalIndex * 0.55) * spacing * 0.08;
+      dy = dy.clamp(minDy, math.max(minDy, maxDy)).toDouble();
       return _NodePlacement(index: index, center: Offset(dx, dy));
     });
   }
@@ -866,7 +908,7 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
     this.parallaxFactor = 0.08,
   });
 
-  static const double _bubbleOpacity = 0.08;
+  static const double _bubbleOpacity = 0.04;
 
   final ValueListenable<double> scrollOffsetNotifier;
   final double parallaxFactor;

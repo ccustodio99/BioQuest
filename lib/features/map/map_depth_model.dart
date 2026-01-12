@@ -185,7 +185,7 @@ class MapDepthStyleValues {
 class MapAtmosphereConfig {
   const MapAtmosphereConfig({
     this.minPathOpacity = 0.45,
-    this.minNodeOpacity = 0.70,
+    this.minNodeOpacity = 0.80,
     this.decorationFadeStrength = 0.65,
     this.currentNodeContrastBoost = 0.15,
   });
