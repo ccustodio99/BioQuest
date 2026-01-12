@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 const MapDepthTaperConfig kDefaultMapDepthTaperConfig = MapDepthTaperConfig();
 const MapDepthStyleConfig kDefaultMapDepthStyleConfig = MapDepthStyleConfig();
+const MapAtmosphereConfig kDefaultMapAtmosphereConfig = MapAtmosphereConfig();
 
 @immutable
 class MapDepthModel {
@@ -43,6 +44,7 @@ class MapDepthModel {
       colorFilter: styleValues.colorFilter,
       opacity: styleValues.opacity,
       blurSigma: styleValues.blurSigma,
+      atmosphereConfig: styleConfig.atmosphereConfig,
     );
   }
 }
@@ -55,6 +57,7 @@ class MapDepthStyleInfo {
     required this.colorFilter,
     required this.opacity,
     required this.blurSigma,
+    required this.atmosphereConfig,
   });
 
   final double depthT;
@@ -62,6 +65,7 @@ class MapDepthStyleInfo {
   final ColorFilter colorFilter;
   final double opacity;
   final double blurSigma;
+  final MapAtmosphereConfig atmosphereConfig;
 }
 
 @immutable
@@ -80,6 +84,7 @@ class MapDepthStyleConfig {
     this.hazeTopOpacity = 0.42,
     this.hazeBottomOpacity = 0.0,
     this.hazeStops = const [0.0, 0.35, 1.0],
+    this.atmosphereConfig = kDefaultMapAtmosphereConfig,
   });
 
   final Curve styleCurve;
@@ -95,6 +100,7 @@ class MapDepthStyleConfig {
   final double hazeTopOpacity;
   final double hazeBottomOpacity;
   final List<double> hazeStops;
+  final MapAtmosphereConfig atmosphereConfig;
 
   MapDepthStyleValues valuesForDepth(double depthT) {
     final styleT = styleCurve.transform(depthT);
@@ -108,8 +114,8 @@ class MapDepthStyleConfig {
         lerpDouble(minBlurSigma, maxBlurSigma, blurWeight) ?? minBlurSigma;
 
     return MapDepthStyleValues(
-      colorFilter: ColorFilter.matrix(_colorMatrix(saturation, contrast)),
-      opacity: opacity,
+      colorFilter: ColorFilter.matrix(buildColorMatrix(saturation, contrast)),
+      opacity: opacity.clamp(atmosphereConfig.minNodeOpacity, 1.0),
       blurSigma: blurSigma,
     );
   }
@@ -175,7 +181,22 @@ class MapDepthStyleValues {
   final double blurSigma;
 }
 
-List<double> _colorMatrix(double saturation, double contrast) {
+@immutable
+class MapAtmosphereConfig {
+  const MapAtmosphereConfig({
+    this.minPathOpacity = 0.45,
+    this.minNodeOpacity = 0.70,
+    this.decorationFadeStrength = 0.65,
+    this.currentNodeContrastBoost = 0.15,
+  });
+
+  final double minPathOpacity;
+  final double minNodeOpacity;
+  final double decorationFadeStrength;
+  final double currentNodeContrastBoost;
+}
+
+List<double> buildColorMatrix(double saturation, double contrast) {
   final invSat = 1.0 - saturation;
   final red = 0.2126 * invSat;
   final green = 0.7152 * invSat;

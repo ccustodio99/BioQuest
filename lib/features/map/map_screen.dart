@@ -323,14 +323,12 @@ class _MapPathState extends State<_MapPath>
   static const double _bottomPadding = 240;
   static const double _mapPlaneOverscanFactor = 1.45;
   static const double _mapPlaneEdgeFadeStrength = 0.72;
-  static const List<double> _mapPlaneEdgeFadeStops = [
-    0.0,
-    0.2,
-    0.5,
-    0.8,
-    1.0,
-  ];
+  static const List<double> _mapPlaneEdgeFadeStops = [0.0, 0.2, 0.5, 0.8, 1.0];
   static const double _foregroundParallaxFactor = 0.09;
+  static const double _backgroundOverscanFactor = 1.35;
+  static const double _seamBlendCenterFraction = 0.64;
+  static const double _seamBlendHeight = 180;
+  static const double _seamBlendOpacity = 0.22;
 
   late final ScrollController _scrollController;
   late final AnimationController _pathGlowController;
@@ -485,6 +483,8 @@ class _MapPathState extends State<_MapPath>
                         gradient: AppTheme.candyPulseGradient,
                         lightDirection: lightDirection,
                         depthModel: depthModel,
+                        atmosphereConfig:
+                            depthModel.styleConfig.atmosphereConfig,
                         animation: _pathGlowController,
                       ),
                     ),
@@ -664,6 +664,25 @@ class _MapPathState extends State<_MapPath>
     final accentColor = AppTheme.worldInfoGradient.colors.isNotEmpty
         ? AppTheme.worldInfoGradient.colors.first.withOpacity(0.45)
         : Colors.white.withOpacity(0.45);
+    final screenHeight = math.max(1.0, MediaQuery.sizeOf(context).height);
+    final seamCenter = _seamBlendCenterFraction.clamp(0.0, 1.0);
+    final seamFraction = (_seamBlendHeight / screenHeight).clamp(0.0, 1.0);
+    final halfFade = seamFraction * 0.5;
+    final seamStart = (seamCenter - halfFade).clamp(0.0, 1.0);
+    final seamEnd = (seamCenter + halfFade).clamp(0.0, 1.0);
+    final seamColor = Colors.white.withOpacity(_seamBlendOpacity);
+    final seamGradient = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Colors.transparent,
+        seamColor,
+        seamColor,
+        Colors.transparent,
+        Colors.transparent,
+      ],
+      stops: [0.0, seamStart, seamCenter, seamEnd, 1.0],
+    );
 
     return [
       ParallaxLayer(
@@ -700,6 +719,7 @@ class _MapPathState extends State<_MapPath>
       ParallaxLayer(
         parallaxRatio: 0.02,
         idleAmplitude: 6,
+        overscanFactor: _backgroundOverscanFactor,
         child: Image.asset(
           'assets/backgrounds/bio_pattern_tile.png',
           repeat: ImageRepeat.repeat,
@@ -711,6 +731,7 @@ class _MapPathState extends State<_MapPath>
       ParallaxLayer(
         parallaxRatio: 0.015,
         idleAmplitude: 6,
+        overscanFactor: _backgroundOverscanFactor,
         child: Image.asset(
           'assets/backgrounds/background.png',
           fit: BoxFit.cover,
@@ -718,6 +739,11 @@ class _MapPathState extends State<_MapPath>
           colorBlendMode: BlendMode.lighten,
           filterQuality: FilterQuality.high,
         ),
+      ),
+      ParallaxLayer(
+        parallaxRatio: 0.015,
+        overscanFactor: _backgroundOverscanFactor,
+        child: DecoratedBox(decoration: BoxDecoration(gradient: seamGradient)),
       ),
     ];
   }
@@ -850,6 +876,18 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Image.asset(
+                'assets/backgrounds/FG_NEAR_BUBBLES.png',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                color: Colors.white.withOpacity(0.35),
+                colorBlendMode: BlendMode.screen,
+                filterQuality: FilterQuality.high,
+              ),
+            ),
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: RadialGradient(
@@ -860,6 +898,20 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
                     Colors.transparent,
                   ],
                   stops: const [0.0, 0.92],
+                ),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    _bubbleColor.withOpacity(_bubbleOpacity * 0.8),
+                    _bubbleColor.withOpacity(_bubbleOpacity * 0.3),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.35, 1.0],
                 ),
               ),
             ),
@@ -1001,6 +1053,29 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
       ),
     );
 
+    final atmosphere = depthStyle.atmosphereConfig;
+    final highlightFilter = widget.highlighted
+        ? ColorFilter.matrix(
+            buildColorMatrix(
+              1.0,
+              (1.0 + atmosphere.currentNodeContrastBoost).clamp(1.0, 1.25),
+            ),
+          )
+        : null;
+    Widget decoratedNode = ColorFiltered(
+      colorFilter: depthStyle.colorFilter,
+      child: Opacity(
+        opacity: depthStyle.opacity.clamp(0.0, 1.0),
+        child: button,
+      ),
+    );
+    if (highlightFilter != null) {
+      decoratedNode = ColorFiltered(
+        colorFilter: highlightFilter,
+        child: decoratedNode,
+      );
+    }
+
     return Semantics(
       button: true,
       label: widget.station.title,
@@ -1010,13 +1085,7 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
         scale: depthStyle.scale,
         alignment: Alignment.center,
         transformHitTests: true,
-        child: ColorFiltered(
-          colorFilter: depthStyle.colorFilter,
-          child: Opacity(
-            opacity: depthStyle.opacity.clamp(0.0, 1.0),
-            child: button,
-          ),
-        ),
+        child: decoratedNode,
       ),
     );
   }

@@ -445,10 +445,14 @@ class _MapDecorationSprite extends StatelessWidget {
     final isLandmark = decoration.size >= maxDecorationSize * 0.82;
     final style = depthStyle;
 
-    final combinedOpacity = (decoration.opacity * style.opacity).clamp(
+    final atmosphere = style.atmosphereConfig;
+    final fadeFactor = (style.depthT * atmosphere.decorationFadeStrength).clamp(
       0.0,
       1.0,
     );
+    final decorationOpacity = (decoration.opacity * (1.0 - fadeFactor * 0.6))
+        .clamp(0.0, 1.0);
+    final combinedOpacity = (decorationOpacity * style.opacity).clamp(0.0, 1.0);
     final filteredSprite = ColorFiltered(
       colorFilter: style.colorFilter,
       child: Opacity(
@@ -465,15 +469,25 @@ class _MapDecorationSprite extends StatelessWidget {
         style.depthT <= 0.28 &&
         style.blurSigma > 0.2;
 
+    final fadeSaturation = (1.0 - fadeFactor * 0.45).clamp(0.45, 1.0);
+    final fadeContrast = (1.0 - fadeFactor * 0.25).clamp(0.7, 1.0);
+    final fadeFilter = ColorFilter.matrix(
+      buildColorMatrix(fadeSaturation, fadeContrast),
+    );
+    final decorationSprite = ColorFiltered(
+      colorFilter: fadeFilter,
+      child: filteredSprite,
+    );
+
     final spriteWithBlur = shouldBlur
         ? ImageFiltered(
             imageFilter: ImageFilter.blur(
               sigmaX: style.blurSigma,
               sigmaY: style.blurSigma,
             ),
-            child: filteredSprite,
+            child: decorationSprite,
           )
-        : filteredSprite;
+        : decorationSprite;
 
     return Positioned(
       left: decoration.position.dx - decoration.size / 2,

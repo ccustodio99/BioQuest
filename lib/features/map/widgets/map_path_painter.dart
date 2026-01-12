@@ -49,6 +49,7 @@ class MapPathPainter extends CustomPainter {
     required this.gradient,
     required this.lightDirection,
     required this.depthModel,
+    required this.atmosphereConfig,
     Animation<double>? animation,
   }) : animation = animation ?? const AlwaysStoppedAnimation(0.0),
        super(repaint: animation ?? const AlwaysStoppedAnimation(0.0)) {
@@ -75,6 +76,7 @@ class MapPathPainter extends CustomPainter {
   final Gradient gradient;
   final Offset lightDirection;
   final MapDepthModel depthModel;
+  final MapAtmosphereConfig atmosphereConfig;
   final Animation<double> animation;
   late final Path _path;
   late final List<PathMetric> _metrics;
@@ -142,6 +144,7 @@ class MapPathPainter extends CustomPainter {
     canvas.restore();
 
     _drawSprinkles(canvas, shimmer);
+    _applyPathVisibility(canvas);
   }
 
   void _drawAmbientOcclusion(Canvas canvas) {
@@ -322,6 +325,22 @@ class MapPathPainter extends CustomPainter {
     return segments;
   }
 
+  void _applyPathVisibility(Canvas canvas) {
+    final minOpacity = atmosphereConfig.minPathOpacity.clamp(0.0, 1.0);
+    if (minOpacity <= 0 || _segments.isEmpty) {
+      return;
+    }
+    final visibilityPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..blendMode = BlendMode.screen
+      ..color = Colors.white.withValues(alpha: minOpacity);
+    for (final segment in _segments) {
+      visibilityPaint.strokeWidth = segment.width;
+      canvas.drawPath(segment.path, visibilityPaint);
+    }
+  }
+
   static Offset _normalFor(Offset vector) {
     final length = vector.distance;
     if (length == 0) {
@@ -367,25 +386,28 @@ class MapDepthPainter extends CustomPainter {
 
     final bounds = Offset.zero & size;
     final corridorPath = Path()..addPath(_path, Offset.zero);
-    final corridorStrokeWidth = thickness * 3.6;
+    final corridorStrokeWidth = thickness * 4.2;
     const corridorBlurSigma = 14.0;
+    final corridorBounds = corridorPath.getBounds().inflate(
+      corridorStrokeWidth * 0.6,
+    );
     final depthGradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        Colors.white.withOpacity(0.08),
+        Colors.white.withOpacity(0.05),
         Colors.transparent,
-        styleConfig.hazeColor.withOpacity(0.14),
+        styleConfig.hazeColor.withOpacity(0.12),
       ],
       stops: const [0.0, 0.35, 1.0],
     );
 
     final hazeColors = [
-      styleConfig.hazeColor.withOpacity(styleConfig.hazeTopOpacity),
+      styleConfig.hazeColor.withOpacity(styleConfig.hazeTopOpacity * 0.7),
       styleConfig.hazeColor.withOpacity(
-        (styleConfig.hazeTopOpacity + styleConfig.hazeBottomOpacity) * 0.5,
+        (styleConfig.hazeTopOpacity + styleConfig.hazeBottomOpacity) * 0.35,
       ),
-      styleConfig.hazeColor.withOpacity(styleConfig.hazeBottomOpacity),
+      styleConfig.hazeColor.withOpacity(styleConfig.hazeBottomOpacity * 0.8),
     ];
 
     final centroid = _centroid(points);
@@ -394,46 +416,52 @@ class MapDepthPainter extends CustomPainter {
       size.height == 0 ? 0 : (centroid.dy / size.height) * 2 - 1,
     );
 
-    canvas.saveLayer(bounds, Paint());
+    canvas.saveLayer(corridorBounds, Paint());
+    canvas.clipRect(corridorBounds);
+    canvas.clipPath(corridorPath);
     canvas.drawRect(
-      bounds,
+      corridorBounds,
       Paint()
-        ..shader = depthGradient.createShader(bounds)
+        ..shader = depthGradient.createShader(corridorBounds)
         ..blendMode = BlendMode.screen,
     );
     canvas.drawRect(
-      bounds,
+      corridorBounds,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: hazeColors,
           stops: styleConfig.hazeStops,
-        ).createShader(bounds)
+        ).createShader(corridorBounds)
         ..blendMode = BlendMode.screen,
     );
     canvas.drawRect(
-      bounds,
+      corridorBounds,
       Paint()
         ..shader = RadialGradient(
           center: alignedCentroid,
           radius: 0.65,
           colors: [Colors.white.withValues(alpha: 0.18), Colors.transparent],
-        ).createShader(bounds),
-    );
-
-    // Apply a blurred corridor mask so the gradients only show near the path.
-    canvas.drawPath(
-      corridorPath,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = corridorStrokeWidth
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, corridorBlurSigma)
-        ..blendMode = BlendMode.dstIn
-        ..color = Colors.white,
+        ).createShader(corridorBounds),
     );
     canvas.restore();
+
+    final maskPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = corridorStrokeWidth
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, corridorBlurSigma)
+      ..blendMode = BlendMode.dstIn
+      ..color = Colors.white;
+    canvas.drawPath(corridorPath, maskPaint);
+    maskPaint
+      ..strokeWidth = corridorStrokeWidth * 0.7
+      ..maskFilter = const MaskFilter.blur(
+        BlurStyle.normal,
+        corridorBlurSigma * 0.6,
+      );
+    canvas.drawPath(corridorPath, maskPaint);
 
     final shadowPaint = Paint()
       ..style = PaintingStyle.stroke
