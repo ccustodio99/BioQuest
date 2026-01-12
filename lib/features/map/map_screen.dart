@@ -320,8 +320,8 @@ class _MapPath extends StatefulWidget {
 class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
   static const double _minTopPadding = 200;
-  static const double _minBottomPadding = 420;
-  static const double _nodeHorizontalSafe = 16;
+  static const double _minBottomPadding = 320;
+  static const double _nodeHorizontalSafe = 20;
   static const double _mapPlaneOverscanFactor = 1.45;
   static const double _mapPlaneEdgeFadeStrength = 0.56;
   static const List<double> _mapPlaneHorizontalFadeStops = [
@@ -767,6 +767,13 @@ class _MapPathState extends State<_MapPath>
         ),
       ),
       ParallaxLayer(
+        parallaxRatio: 0.02,
+        idleAmplitude: 4,
+        alignment: Alignment.bottomCenter,
+        overscanFactor: 1.0,
+        child: const _BottomSpriteCluster(),
+      ),
+      ParallaxLayer(
         parallaxRatio: 0.015,
         overscanFactor: _backgroundOverscanFactor,
         child: DecoratedBox(decoration: BoxDecoration(gradient: seamGradient)),
@@ -781,7 +788,7 @@ class _MapPathState extends State<_MapPath>
   double _bottomPaddingFor(double screenHeight, double nodeSize) {
     return math.max(
       _minBottomPadding,
-      math.max(nodeSize * 2.2, screenHeight * 0.18),
+      math.max(nodeSize * 2.0, screenHeight * 0.14),
     );
   }
 
@@ -838,10 +845,10 @@ class _MapPathState extends State<_MapPath>
     required double contentHeight,
   }) {
     final centerX = width * 0.5;
-    final amplitude = width * 0.26;
-    final secondary = width * 0.1;
-    final minX = width * 0.16;
-    final maxX = width * 0.84;
+    final amplitude = width * 0.24;
+    final secondary = width * 0.08;
+    final minX = width * 0.18;
+    final maxX = width * 0.82;
     final radius = nodeSize / 2;
     final minDy = topPadding + radius;
     final maxDy = contentHeight - (bottomPadding + radius);
@@ -900,6 +907,90 @@ class _NodePlacement {
 
   final int index;
   final Offset center;
+}
+
+class _BottomSpriteCluster extends StatelessWidget {
+  const _BottomSpriteCluster();
+
+  static const double _baseOpacity = 0.22;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final baseSize = math.min(width, 420.0) * 0.22;
+        final clusterHeight = math.min(240, height * 0.32);
+
+        return SizedBox(
+          width: width,
+          height: clusterHeight,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: width * 0.10,
+                bottom: -baseSize * 0.12,
+                child: _sprite(
+                  asset: 'assets/sprites/unit_cells/microbe_spikeball_blue.png',
+                  size: baseSize * 0.95,
+                  opacity: _baseOpacity,
+                  rotation: -0.08,
+                ),
+              ),
+              Positioned(
+                left: width * 0.42,
+                bottom: -baseSize * 0.04,
+                child: _sprite(
+                  asset:
+                      'assets/sprites/unit_metabolism/mitochondrion_ets_chemiosmosis.png',
+                  size: baseSize * 1.2,
+                  opacity: _baseOpacity + 0.06,
+                  rotation: 0.04,
+                ),
+              ),
+              Positioned(
+                right: width * 0.12,
+                bottom: baseSize * 0.06,
+                child: _sprite(
+                  asset:
+                      'assets/sprites/unit_cells/organelle_capsule_orange.png',
+                  size: baseSize * 1.05,
+                  opacity: _baseOpacity,
+                  rotation: 0.06,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sprite({
+    required String asset,
+    required double size,
+    required double opacity,
+    required double rotation,
+  }) {
+    return Transform.rotate(
+      angle: rotation,
+      child: Opacity(
+        opacity: opacity,
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          color: Colors.white.withOpacity(0.9),
+          colorBlendMode: BlendMode.screen,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
 }
 
 class _ForegroundBubbleOverlay extends StatelessWidget {
