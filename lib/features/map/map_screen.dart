@@ -482,6 +482,12 @@ class _MapPathState extends State<_MapPath>
                   ),
                 )
                 .toList(growable: false);
+            final pathProgressGradient = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFF7E0), Color(0xFFFEC65C), Color(0xFFFF5A1A)],
+            );
+            final pathProgress = _calculatePathProgress();
 
             final mapContent = SizedBox(
               height: contentHeight,
@@ -512,10 +518,12 @@ class _MapPathState extends State<_MapPath>
                       painter: MapPathPainter(
                         points: pathPoints,
                         gradient: AppTheme.candyPulseGradient,
+                        progressGradient: pathProgressGradient,
                         lightDirection: lightDirection,
                         depthModel: depthModel,
                         atmosphereConfig:
                             depthModel.styleConfig.atmosphereConfig,
+                        progress: pathProgress,
                         animation: _pathGlowController,
                       ),
                     ),
@@ -698,6 +706,31 @@ class _MapPathState extends State<_MapPath>
     return widget.world.stations.isEmpty
         ? -1
         : widget.world.stations.length - 1;
+  }
+
+  double _calculatePathProgress() {
+    final stations = widget.world.stations;
+    if (stations.isEmpty) {
+      return 0.0;
+    }
+    var completed = 0;
+    double partial = 0.0;
+    for (final station in stations) {
+      final bestPercent =
+          widget.progress
+              .progressFor(widget.world.worldId, station.id)
+              ?.bestPercent ??
+          0.0;
+      if (bestPercent >= station.passPercent) {
+        completed++;
+        continue;
+      }
+      final threshold = station.passPercent > 0 ? station.passPercent : 1.0;
+      partial = (bestPercent / threshold).clamp(0.0, 1.0);
+      break;
+    }
+    final total = stations.length;
+    return ((completed + partial) / total).clamp(0.0, 1.0);
   }
 
   List<ParallaxLayer> _mapParallaxLayers(BuildContext context) {

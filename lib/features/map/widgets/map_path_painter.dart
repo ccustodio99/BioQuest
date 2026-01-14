@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show MaskFilter, PathMetric;
+import 'dart:ui' show MaskFilter, PathMetric, Rect;
 
 import 'package:flutter/material.dart';
 import 'package:bioquest/features/map/map_depth_model.dart';
@@ -47,9 +47,11 @@ class MapPathPainter extends CustomPainter {
   MapPathPainter({
     required this.points,
     required this.gradient,
+    required this.progressGradient,
     required this.lightDirection,
     required this.depthModel,
     required this.atmosphereConfig,
+    required this.progress,
     Animation<double>? animation,
   }) : animation = animation ?? const AlwaysStoppedAnimation(0.0),
        super(repaint: animation ?? const AlwaysStoppedAnimation(0.0)) {
@@ -58,6 +60,7 @@ class MapPathPainter extends CustomPainter {
         ? const []
         : _path.computeMetrics().toList(growable: false);
     _segments = _buildSegments();
+    _totalLength = _metrics.fold(0.0, (sum, metric) => sum + metric.length);
   }
 
   static const double _segmentLength = 18.0;
@@ -74,13 +77,16 @@ class MapPathPainter extends CustomPainter {
 
   final List<Offset> points;
   final Gradient gradient;
+  final Gradient progressGradient;
   final Offset lightDirection;
   final MapDepthModel depthModel;
   final MapAtmosphereConfig atmosphereConfig;
+  final double progress;
   final Animation<double> animation;
   late final Path _path;
   late final List<PathMetric> _metrics;
   late final List<_TaperedPathSegment> _segments;
+  late final double _totalLength;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -115,6 +121,7 @@ class MapPathPainter extends CustomPainter {
       paint.strokeWidth = segment.width;
       canvas.drawPath(segment.path, paint);
     }
+    _drawProgressStroke(canvas, shaderBounds);
 
     final innerGlowPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -194,6 +201,8 @@ class MapPathPainter extends CustomPainter {
   bool shouldRepaint(covariant MapPathPainter oldDelegate) {
     return oldDelegate.points != points ||
         oldDelegate.gradient != gradient ||
+        oldDelegate.progressGradient != progressGradient ||
+        oldDelegate.progress != progress ||
         oldDelegate.animation != animation ||
         oldDelegate.lightDirection != lightDirection ||
         !_depthModelEquals(oldDelegate.depthModel, depthModel);
@@ -201,6 +210,37 @@ class MapPathPainter extends CustomPainter {
 
   bool _depthModelEquals(MapDepthModel a, MapDepthModel b) {
     return a.contentHeight == b.contentHeight && a.taperConfig == b.taperConfig;
+  }
+
+  void _drawProgressStroke(Canvas canvas, Rect shaderBounds) {
+    if (_metrics.isEmpty || _totalLength <= 0) {
+      return;
+    }
+    final normalizedProgress = progress.clamp(0.0, 1.0);
+    if (normalizedProgress <= 0) {
+      return;
+    }
+
+    var remaining = normalizedProgress * _totalLength;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..shader = progressGradient.createShader(shaderBounds);
+
+    for (final metric in _metrics) {
+      if (remaining <= 0) {
+        break;
+      }
+      final length = math.min(metric.length, remaining);
+      if (length <= 0) {
+        break;
+      }
+      final segmentPath = metric.extractPath(0, length);
+      final width = _strokeWidthAtMetric(metric, length * 0.5);
+      paint.strokeWidth = width;
+      canvas.drawPath(segmentPath, paint);
+      remaining -= length;
+    }
   }
 
   void _drawCandyStripes(Canvas canvas, double phase) {

@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+  <key>NSMotionUsageDescription</key>
+  <string>BioQuest uses motion input to add subtle 2.5D depth to the world map.</string>
 </dict>
 </plist>

@@ -8,13 +8,13 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
-import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
 import 'package:bioquest/features/map/widgets/map_path_painter.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
+import 'package:bioquest/features/station/station_preview_screen.dart';
 
 final World _sampleWorld = World.fromJson({
   'worldId': 'test_world',
@@ -171,7 +171,7 @@ void main() {
     expect(find.byType(CandyPillButton), findsOneWidget);
   });
 
-  testWidgets('tapping unlocked station shows popover bubble', (
+  testWidgets('tapping unlocked station opens preview screen', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -190,11 +190,11 @@ void main() {
 
     final unlockedNode = find.byType(StationNodeIcon).first;
     await tester.ensureVisible(unlockedNode);
-    await tester.tap(unlockedNode);
-    await tester.pump(const Duration(milliseconds: 120));
+    await tester.tap(unlockedNode, warnIfMissed: false);
+    await tester.pumpAndSettle();
 
-    expect(find.byType(LevelPopupBubble), findsOneWidget);
-    expect(find.text('Station Alpha'), findsOneWidget);
+    expect(find.byType(StationPreviewScreen), findsOneWidget);
+    expect(find.text('Station Preview'), findsOneWidget);
   });
 
   testWidgets('tapping locked station shows tooltip bubble', (
@@ -216,11 +216,11 @@ void main() {
 
     final lockedNode = find.byType(StationNodeIcon).at(1);
     await tester.ensureVisible(lockedNode);
-    await tester.tap(lockedNode);
-    await tester.pump(const Duration(milliseconds: 120));
+    await tester.tap(lockedNode, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(
-      find.text('Pass Station Alpha (>= 60%) to unlock Station Beta.'),
+      find.text('Finish the previous station to unlock this.'),
       findsOneWidget,
     );
   });

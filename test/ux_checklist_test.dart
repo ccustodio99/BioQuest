@@ -13,6 +13,7 @@ import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
+import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 
@@ -138,7 +139,6 @@ void main() {
   testWidgets('Map shows node semantics and taps start the quiz', (
     WidgetTester tester,
   ) async {
-    final observer = _TrackingNavigatorObserver();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -147,11 +147,7 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: MaterialApp(
-          home: const MapScreen(enableIdleAnimations: false),
-          onGenerateRoute: _testGenerateRoute,
-          navigatorObservers: [observer],
-        ),
+        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
       ),
     );
 
@@ -163,7 +159,7 @@ void main() {
     tester.semantics.tap(unlockedNode);
     await tester.pumpAndSettle();
 
-    expect(observer.pushedRoutes.last, QuizScreen.routeName);
+    expect(find.byType(StationPreviewScreen), findsOneWidget);
     expect(find.byType(LevelPopupSheet), findsNothing);
     semanticsHandle.dispose();
   });

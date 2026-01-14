@@ -3,13 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import 'package:bioquest/shared/theme/app_theme.dart';
-
 /// A single layer rendered inside [ParallaxBackground].
 class ParallaxLayer {
   const ParallaxLayer({
     required this.child,
     this.parallaxRatio = 0.08,
+    this.driftRatio = 0.0,
     this.idleAmplitude = 0.0,
     this.idlePhase = 0.0,
     this.baseOffset = Offset.zero,
@@ -22,6 +21,9 @@ class ParallaxLayer {
 
   /// Multiplier used to translate the layer during scrolling (higher = faster).
   final double parallaxRatio;
+
+  /// Multiplier used to translate the layer during camera drift (higher = faster).
+  final double driftRatio;
 
   /// Idle bobbing amplitude in logical pixels.
   final double idleAmplitude;
@@ -39,13 +41,15 @@ class ParallaxLayer {
   final double overscanFactor;
 }
 
-/// Wraps content with layered visuals that shift based on scroll or idle motion.
+/// Wraps content with layered visuals that shift based on scroll, drift, or idle motion.
 class ParallaxBackground extends StatefulWidget {
   const ParallaxBackground({
     super.key,
     required this.layers,
     required this.child,
     this.scrollOffset,
+    this.driftOffset,
+    this.driftAmplitude = 16.0,
     this.enableIdleMotion = true,
     this.idleDuration = const Duration(seconds: 10),
   });
@@ -58,6 +62,12 @@ class ParallaxBackground extends StatefulWidget {
 
   /// Optional notifier used to drive scroll-based parallax.
   final ValueListenable<double>? scrollOffset;
+
+  /// Optional notifier used to drive pointer/tilt drift (normalized -1..1).
+  final ValueListenable<Offset>? driftOffset;
+
+  /// Pixel amplitude applied to [driftOffset] before multiplying per layer.
+  final double driftAmplitude;
 
   /// When true, runs a subtle idle animation when no scroll input is available.
   final bool enableIdleMotion;
@@ -123,155 +133,135 @@ class _ParallaxBackgroundState extends State<ParallaxBackground>
 
   @override
   Widget build(BuildContext context) {
-    final animation = _idleAnimation;
-
+    final listenables = <Listenable>[_idleAnimation];
     if (widget.scrollOffset != null) {
-      return ValueListenableBuilder<double>(
-        valueListenable: widget.scrollOffset!,
-        builder: (context, offset, _) {
-          return AnimatedBuilder(
-            animation: animation,
-            builder: (context, __) {
-              return _buildLayers(offset, animation.value);
-            },
-          );
-        },
-      );
+      listenables.add(widget.scrollOffset!);
+    }
+    if (widget.driftOffset != null) {
+      listenables.add(widget.driftOffset!);
     }
 
     return AnimatedBuilder(
-      animation: animation,
+      animation: Listenable.merge(listenables),
       builder: (context, _) {
-        return _buildLayers(0, animation.value);
+        final scrollOffset = widget.scrollOffset?.value ?? 0.0;
+        final drift = widget.driftOffset?.value ?? Offset.zero;
+        final idleAngle = _idleAnimation.value;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ..._buildLayers(scrollOffset, drift, idleAngle),
+            widget.child,
+          ],
+        );
       },
     );
   }
 
-  Widget _buildLayers(double offset, double idlePhase) {
-    return Stack(
-      fit: StackFit.expand,
-      clipBehavior: Clip.none,
-      children: [
-        for (final layer in widget.layers)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Transform.translate(
-                offset: Offset(
-                  layer.baseOffset.dx,
-                  layer.baseOffset.dy +
-                      _verticalShift(layer, offset, idlePhase),
-                ),
-                child: Align(
-                  alignment: layer.alignment,
-                  child: _buildLayerChild(layer),
+  List<Widget> _buildLayers(
+    double scrollOffset,
+    Offset drift,
+    double idleAngle,
+  ) {
+    final driftPixels = Offset(
+      drift.dx * widget.driftAmplitude,
+      drift.dy * widget.driftAmplitude,
+    );
+
+    return widget.layers
+        .map((layer) {
+          final yShift = scrollOffset * layer.parallaxRatio;
+          final idleShift = layer.idleAmplitude == 0.0
+              ? 0.0
+              : math.sin(idleAngle + layer.idlePhase) * layer.idleAmplitude;
+          final driftShift = Offset(
+            driftPixels.dx * layer.driftRatio,
+            driftPixels.dy * layer.driftRatio,
+          );
+
+          return Positioned.fill(
+            child: Transform.translate(
+              offset:
+                  layer.baseOffset +
+                  Offset(driftShift.dx, driftShift.dy + yShift + idleShift),
+              child: Align(
+                alignment: layer.alignment,
+                child: FractionallySizedBox(
+                  widthFactor: layer.overscanFactor,
+                  heightFactor: layer.overscanFactor,
+                  child: layer.child,
                 ),
               ),
             ),
-          ),
-        widget.child,
-      ],
-    );
-  }
-
-  double _verticalShift(ParallaxLayer layer, double offset, double idlePhase) {
-    final scrollShift = -offset * layer.parallaxRatio;
-    final idleShift = layer.idleAmplitude > 0
-        ? math.sin(idlePhase + layer.idlePhase) * layer.idleAmplitude
-        : 0.0;
-    return scrollShift + idleShift;
+          );
+        })
+        .toList(growable: false);
   }
 
   bool _isTestEnvironment() {
-    var isTest = false;
-    assert(() {
-      isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
-      return true;
-    }());
-    return isTest;
-  }
-
-  Widget _buildLayerChild(ParallaxLayer layer) {
-    final overscan = math.max(layer.overscanFactor, 1.0);
-    if (overscan <= 1.0) {
-      return SizedBox.expand(child: layer.child);
+    if (!kDebugMode) {
+      return false;
     }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (!constraints.hasBoundedWidth || !constraints.hasBoundedHeight) {
-          return SizedBox.expand(child: layer.child);
-        }
-        final width = constraints.maxWidth * overscan;
-        final height = constraints.maxHeight * overscan;
-        return SizedBox(width: width, height: height, child: layer.child);
-      },
+    final testFlag = const String.fromEnvironment(
+      'FLUTTER_TEST',
+      defaultValue: '',
     );
+    if (testFlag == 'true') {
+      return true;
+    }
+    final bindingType = WidgetsBinding.instance.runtimeType.toString();
+    return bindingType.contains('Test');
   }
 }
 
-/// Helpers for screens that want a soft ambient parallax layer set.
-List<ParallaxLayer> ambientParallaxLayers({
-  Color? accentColor,
-  Alignment accentAlignment = const Alignment(-0.35, -0.4),
-}) {
-  final accent =
-      accentColor ??
-      (AppTheme.worldInfoGradient.colors.isNotEmpty
-          ? AppTheme.worldInfoGradient.colors.first.withOpacity(0.45)
-          : Colors.white.withOpacity(0.45));
-
-  return [
+/// Default layered background used by quiz, results, and station preview screens.
+List<ParallaxLayer> ambientParallaxLayers() {
+  return const [
     ParallaxLayer(
-      parallaxRatio: 0.025,
-      idleAmplitude: 12,
-      alignment: accentAlignment,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: accentAlignment,
-            radius: 0.8,
-            colors: [accent, Colors.transparent],
-            stops: const [0.0, 1.0],
-          ),
-        ),
-      ),
-    ),
-    ParallaxLayer(
-      parallaxRatio: 0.035,
-      idleAmplitude: 8,
-      idlePhase: 1.3,
+      parallaxRatio: 0.018,
+      driftRatio: 0.10,
+      idleAmplitude: 10,
+      overscanFactor: 1.2,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppTheme.candyPulseGradient.colors.last.withOpacity(0.3),
-              Colors.transparent,
-            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0D2036), Color(0xFF0F2A44)],
           ),
         ),
       ),
     ),
     ParallaxLayer(
-      parallaxRatio: 0.015,
-      idleAmplitude: 5,
-      child: Image.asset(
-        'assets/backgrounds/bio_pattern_tile.png',
-        repeat: ImageRepeat.repeat,
-        color: Colors.white.withOpacity(0.06),
-        colorBlendMode: BlendMode.screen,
-        filterQuality: FilterQuality.high,
+      parallaxRatio: 0.032,
+      driftRatio: 0.16,
+      idleAmplitude: 14,
+      overscanFactor: 1.25,
+      baseOffset: Offset(0, -24),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(-0.2, -0.45),
+            radius: 1.15,
+            colors: [Color(0x334CC9FF), Colors.transparent],
+          ),
+        ),
       ),
     ),
     ParallaxLayer(
-      parallaxRatio: 0.01,
-      idleAmplitude: 4,
-      child: Image.asset(
-        'assets/backgrounds/background.png',
-        fit: BoxFit.cover,
-        color: Colors.white.withOpacity(0.12),
-        colorBlendMode: BlendMode.lighten,
-        filterQuality: FilterQuality.high,
+      parallaxRatio: 0.05,
+      driftRatio: 0.22,
+      idleAmplitude: 18,
+      overscanFactor: 1.3,
+      baseOffset: Offset(0, 32),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [Color(0x33000000), Colors.transparent],
+          ),
+        ),
       ),
     ),
   ];
