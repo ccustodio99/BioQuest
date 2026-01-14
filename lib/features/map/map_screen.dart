@@ -338,6 +338,9 @@ class _MapPathState extends State<_MapPath>
   static const double _seamBlendHeight = 180;
   static const double _seamBlendOpacity = 0.22;
   static const int _episodeChunkSize = 12;
+  static const double _episodeGapFactor = 0.24;
+  static const double _episodeGapMin = 220;
+  static const double _episodeGapMax = 320;
   static const double _separatorHeightFactor = 0.18;
   static const double _separatorMinHeight = 140;
   static const double _separatorMaxHeight = 220;
@@ -517,14 +520,12 @@ class _MapPathState extends State<_MapPath>
                       width: width,
                       height: separator.height,
                       child: _EpisodeSeparator(
+                        key: ValueKey(
+                          'episode_separator_${separator.fromEpisodeIndex}',
+                        ),
                         width: width,
                         height: separator.height,
-                        decorations: separator.decorations,
-                        yOffset: separator.yOffset,
-                        depthModel: depthModel,
                         lightDirection: lightDirection,
-                        animation: _pathGlowController,
-                        enableIdleAnimations: widget.enableIdleAnimations,
                         nodeSize: layout.nodeSize,
                       ),
                     ),
@@ -931,125 +932,112 @@ class _MapPathState extends State<_MapPath>
     final topPadding = _topPaddingFor(nodeSize);
     final bottomPadding = _bottomPaddingFor(height, nodeSize);
     final baseSpacing = _baseSpacing(height, stationCount);
-    final boundaries = _buildEpisodeBoundaries();
+    final boundaries = _buildEpisodeRanges();
+    final episodeGapY = _episodeGapY(height, nodeSize);
+    final gapOffsets = _buildEpisodeGapOffsets(
+      stationCount: stationCount,
+      boundaries: boundaries,
+      episodeGapY: episodeGapY,
+    );
+    final gapCount = math.max(0, boundaries.length - 1);
+    final baseContentHeight = _contentHeight(
+      height,
+      stationCount,
+      baseSpacing,
+      topPadding,
+      bottomPadding,
+    );
+    final totalContentHeight = baseContentHeight + gapCount * episodeGapY;
+
+    final placements = _buildNodePlacements(
+      count: stationCount,
+      width: width,
+      spacing: baseSpacing,
+      nodeSize: nodeSize,
+      topPadding: topPadding,
+      bottomPadding: bottomPadding,
+      contentHeight: totalContentHeight,
+      gapOffsets: gapOffsets,
+    );
     final globalPlacements = <MapNodePlacement>[];
     final uiPlacements = <EpisodeNodePlacement>[];
     final pathPoints = <Offset>[];
-    final decorations = <MapDecoration>[];
-    final separators = <EpisodeSeparatorLayout>[];
 
-    var yOffset = 0.0;
-    for (var index = 0; index < boundaries.length; index += 1) {
-      final boundary = boundaries[index];
-      final contentHeight = _contentHeight(
-        height,
-        boundary.stationCount,
-        baseSpacing,
-        topPadding,
-        bottomPadding,
+    for (final placement in placements) {
+      final station = widget.world.stations[placement.index];
+      globalPlacements.add(
+        MapNodePlacement(
+          index: placement.index,
+          stationId: station.id,
+          center: placement.center,
+          isCheckpoint: station.isCheckpoint,
+          isBoss: station.isBoss,
+        ),
       );
-      final placements = _buildNodePlacements(
-        count: boundary.stationCount,
-        width: width,
-        spacing: baseSpacing,
-        nodeSize: nodeSize,
-        topPadding: topPadding,
-        bottomPadding: bottomPadding,
-        contentHeight: contentHeight,
+      uiPlacements.add(
+        EpisodeNodePlacement(
+          globalIndex: placement.index,
+          localIndex: placement.index,
+          center: placement.center,
+        ),
       );
-      final localPathPoints = placements
-          .map((placement) => placement.center)
-          .toList(growable: false);
-      final localMapPlacements = placements
-          .map((placement) {
-            final globalIndex = boundary.startGlobalIndex + placement.index;
-            final station = widget.world.stations[globalIndex];
-            return MapNodePlacement(
-              index: placement.index,
-              stationId: station.id,
-              center: placement.center,
-              isCheckpoint: station.isCheckpoint,
-              isBoss: station.isBoss,
-            );
-          })
-          .toList(growable: false);
-      for (final placement in placements) {
-        final globalIndex = boundary.startGlobalIndex + placement.index;
-        final station = widget.world.stations[globalIndex];
-        final globalCenter = placement.center + Offset(0, yOffset);
-        globalPlacements.add(
-          MapNodePlacement(
-            index: globalIndex,
-            stationId: station.id,
-            center: globalCenter,
-            isCheckpoint: station.isCheckpoint,
-            isBoss: station.isBoss,
-          ),
-        );
-        uiPlacements.add(
-          EpisodeNodePlacement(
-            globalIndex: globalIndex,
-            localIndex: placement.index,
-            center: globalCenter,
-          ),
-        );
-        pathPoints.add(globalCenter);
-      }
-      final episodeDecorations = generateMapDecorations(
+      pathPoints.add(placement.center);
+    }
+
+    final decorations = <MapDecoration>[
+      ...generateMapDecorations(
         world: widget.world,
-        pathPoints: localPathPoints,
+        pathPoints: pathPoints,
         nodeSize: nodeSize,
-        placements: localMapPlacements,
-        canvasSize: Size(width, contentHeight),
+        placements: globalPlacements,
+        canvasSize: Size(width, totalContentHeight),
         devicePixelRatio: devicePixelRatio,
         decorationAssets: kMapDecorationSpriteAssets,
-      );
-      final bottomBandDecorations = index == boundaries.length - 1
-          ? _buildBottomBandDecorations(
-              width: width,
-              contentHeight: contentHeight,
-              placements: localMapPlacements,
-              pathPoints: localPathPoints,
-              nodeSize: nodeSize,
-            )
-          : const <MapDecoration>[];
-      final combinedDecorations = [
-        ...episodeDecorations,
-        ...bottomBandDecorations,
-      ];
-      for (final decoration in combinedDecorations) {
-        decorations.add(
-          MapDecoration(
-            asset: decoration.asset,
-            position: decoration.position + Offset(0, yOffset),
-            size: decoration.size,
-            rotation: decoration.rotation,
-            depth: decoration.depth,
-            opacity: decoration.opacity,
-          ),
-        );
-      }
+      ),
+      ..._buildBottomBandDecorations(
+        width: width,
+        contentHeight: totalContentHeight,
+        placements: globalPlacements,
+        pathPoints: pathPoints,
+        nodeSize: nodeSize,
+      ),
+    ];
 
-      yOffset += contentHeight;
-      if (index < boundaries.length - 1) {
-        final separatorHeight = _episodeSeparatorHeight(height, nodeSize);
+    final separatorHeight = _episodeSeparatorHeight(height, nodeSize);
+    final separatorDecorations = <MapDecoration>[];
+    final separators = <EpisodeSeparatorLayout>[];
+
+    if (boundaries.length > 1) {
+      for (final boundary in boundaries.take(boundaries.length - 1)) {
+        final endIndex = boundary.endGlobalIndex;
+        final nextIndex = endIndex + 1;
+        if (nextIndex >= placements.length) {
+          continue;
+        }
+        final boundaryY =
+            (placements[endIndex].center.dy + placements[nextIndex].center.dy) /
+            2;
         separators.add(
           EpisodeSeparatorLayout(
             fromEpisodeIndex: boundary.episodeIndex,
-            yOffset: yOffset,
+            centerY: boundaryY,
             height: separatorHeight,
-            decorations: _buildSeparatorDecorations(
-              width: width,
-              height: separatorHeight,
-              nodeSize: nodeSize,
-              worldId: worldId,
-              separatorIndex: boundary.episodeIndex,
-            ),
           ),
         );
-        yOffset += separatorHeight;
+        separatorDecorations.addAll(
+          _buildSeparatorDecorations(
+            width: width,
+            height: separatorHeight,
+            centerY: boundaryY,
+            nodeSize: nodeSize,
+            worldId: worldId,
+            separatorIndex: boundary.episodeIndex,
+          ),
+        );
       }
     }
+
+    decorations.addAll(separatorDecorations);
     decorations.sort(_decorationCompare);
 
     final cache = _MapLayoutCache(
@@ -1065,7 +1053,7 @@ class _MapPathState extends State<_MapPath>
       pathPoints: pathPoints,
       decorations: decorations,
       separators: separators,
-      totalContentHeight: yOffset,
+      totalContentHeight: totalContentHeight,
     );
     _layoutCache = cache;
     return cache;
@@ -1076,7 +1064,45 @@ class _MapPathState extends State<_MapPath>
     return base.clamp(_separatorMinHeight, _separatorMaxHeight).toDouble();
   }
 
-  List<EpisodeBoundary> _buildEpisodeBoundaries() {
+  double _episodeGapY(double height, double nodeSize) {
+    final base = math.max(nodeSize * 2.6, height * _episodeGapFactor);
+    return base.clamp(_episodeGapMin, _episodeGapMax).toDouble();
+  }
+
+  List<double> _buildEpisodeGapOffsets({
+    required int stationCount,
+    required List<EpisodeBoundary> boundaries,
+    required double episodeGapY,
+  }) {
+    if (stationCount <= 0) {
+      return const [];
+    }
+    if (boundaries.length <= 1 || episodeGapY <= 0) {
+      return List<double>.filled(stationCount, 0.0);
+    }
+    final boundaryEnds = boundaries
+        .take(boundaries.length - 1)
+        .map((boundary) => boundary.endGlobalIndex)
+        .toList();
+    if (boundaryEnds.isEmpty) {
+      return List<double>.filled(stationCount, 0.0);
+    }
+    boundaryEnds.sort();
+
+    final offsets = List<double>.filled(stationCount, 0.0);
+    var gapCount = 0;
+    var boundaryIndex = boundaryEnds.length - 1;
+    for (var index = stationCount - 1; index >= 0; index -= 1) {
+      while (boundaryIndex >= 0 && index <= boundaryEnds[boundaryIndex]) {
+        gapCount += 1;
+        boundaryIndex -= 1;
+      }
+      offsets[index] = gapCount * episodeGapY;
+    }
+    return offsets;
+  }
+
+  List<EpisodeBoundary> _buildEpisodeRanges() {
     final stations = widget.world.stations;
     if (stations.isEmpty) {
       return const [];
@@ -1133,6 +1159,7 @@ class _MapPathState extends State<_MapPath>
   List<MapDecoration> _buildSeparatorDecorations({
     required double width,
     required double height,
+    required double centerY,
     required double nodeSize,
     required String worldId,
     required int separatorIndex,
@@ -1153,9 +1180,10 @@ class _MapPathState extends State<_MapPath>
 
     final count = 2 + rng.nextInt(4);
     final padding = nodeSize * 0.6;
+    final zoneTop = centerY - height / 2;
     final safeRect = Rect.fromLTWH(
       padding,
-      height * 0.18,
+      zoneTop + height * 0.18,
       math.max(0.0, width - padding * 2),
       height * 0.64,
     );
@@ -1210,6 +1238,7 @@ class _MapPathState extends State<_MapPath>
     required double topPadding,
     required double bottomPadding,
     required double contentHeight,
+    List<double>? gapOffsets,
   }) {
     const minXFraction = 0.21;
     const maxXFraction = 0.79;
@@ -1243,10 +1272,14 @@ class _MapPathState extends State<_MapPath>
           .clamp(minX, maxX)
           .toDouble();
       dx = dx.clamp(clampedMinX, clampedMaxX).toDouble();
+      final gapOffset = (gapOffsets != null && index < gapOffsets.length)
+          ? gapOffsets[index]
+          : 0.0;
       var dy =
           topPadding +
           verticalIndex * spacing +
-          math.sin(verticalIndex * 0.55) * spacing * 0.08;
+          math.sin(verticalIndex * 0.55) * spacing * 0.08 +
+          gapOffset;
       dy = dy.clamp(minDy, math.max(minDy, maxDy)).toDouble();
       return _NodePlacement(index: index, center: Offset(dx, dy));
     });
@@ -1460,25 +1493,16 @@ class _MapPathState extends State<_MapPath>
 
 class _EpisodeSeparator extends StatelessWidget {
   const _EpisodeSeparator({
+    super.key,
     required this.width,
     required this.height,
-    required this.decorations,
-    required this.yOffset,
-    required this.depthModel,
     required this.lightDirection,
-    required this.animation,
-    required this.enableIdleAnimations,
     required this.nodeSize,
   });
 
   final double width;
   final double height;
-  final List<MapDecoration> decorations;
-  final double yOffset;
-  final MapDepthModel depthModel;
   final Offset lightDirection;
-  final Animation<double> animation;
-  final bool enableIdleAnimations;
   final double nodeSize;
 
   @override
@@ -1487,29 +1511,11 @@ class _EpisodeSeparator extends StatelessWidget {
       width: width,
       height: height,
       child: IgnorePointer(
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _EpisodePortalPainter(
-                  nodeSize: nodeSize,
-                  lightDirection: lightDirection,
-                ),
-              ),
-            ),
-            if (decorations.isNotEmpty)
-              Positioned.fill(
-                child: MapDecorationsLayer(
-                  decorations: decorations,
-                  animation: animation,
-                  enableIdleAnimations: enableIdleAnimations,
-                  renderBehindPath: false,
-                  depthModel: depthModel,
-                  yOffset: yOffset,
-                ),
-              ),
-          ],
+        child: CustomPaint(
+          painter: _EpisodePortalPainter(
+            nodeSize: nodeSize,
+            lightDirection: lightDirection,
+          ),
         ),
       ),
     );

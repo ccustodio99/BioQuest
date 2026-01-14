@@ -86,6 +86,104 @@ final World _lockTestWorld = World.fromJson({
   ],
 });
 
+final World _episodeWorld = World.fromJson({
+  'worldId': 'episode_world',
+  'title': 'Episode World',
+  'subtitle': 'Episode separators',
+  'stations': [
+    {
+      'id': 'station_one',
+      'title': 'Station One',
+      'passPercent': 60,
+      'isCheckpoint': true,
+      'isBoss': false,
+      'microLesson': 'Intro',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'episode_q1',
+          'prompt': 'Start here?',
+          'difficulty': 'easy',
+          'answerBool': true,
+          'explanation': 'Yes.',
+        },
+      ],
+    },
+    {
+      'id': 'station_two',
+      'title': 'Station Two',
+      'passPercent': 65,
+      'isCheckpoint': false,
+      'isBoss': false,
+      'microLesson': 'Second stop',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'episode_q2',
+          'prompt': 'Second?',
+          'difficulty': 'easy',
+          'answerBool': true,
+          'explanation': 'Yes.',
+        },
+      ],
+    },
+    {
+      'id': 'station_three',
+      'title': 'Station Three',
+      'passPercent': 70,
+      'isCheckpoint': true,
+      'isBoss': false,
+      'microLesson': 'Checkpoint',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'episode_q3',
+          'prompt': 'Checkpoint?',
+          'difficulty': 'easy',
+          'answerBool': true,
+          'explanation': 'Yes.',
+        },
+      ],
+    },
+    {
+      'id': 'station_four',
+      'title': 'Station Four',
+      'passPercent': 75,
+      'isCheckpoint': false,
+      'isBoss': false,
+      'microLesson': 'Fourth stop',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'episode_q4',
+          'prompt': 'Fourth?',
+          'difficulty': 'easy',
+          'answerBool': true,
+          'explanation': 'Yes.',
+        },
+      ],
+    },
+    {
+      'id': 'station_five',
+      'title': 'Station Five',
+      'passPercent': 80,
+      'isCheckpoint': false,
+      'isBoss': true,
+      'microLesson': 'Boss',
+      'questions': [
+        {
+          'type': 'tf',
+          'id': 'episode_q5',
+          'prompt': 'Boss?',
+          'difficulty': 'easy',
+          'answerBool': true,
+          'explanation': 'Yes.',
+        },
+      ],
+    },
+  ],
+});
+
 class _FakeContentRepository implements ContentRepository {
   _FakeContentRepository(this.world);
 
@@ -169,6 +267,32 @@ void main() {
     expect(find.text('Unable to load stations.'), findsOneWidget);
     expect(find.text('bad json'), findsOneWidget);
     expect(find.byType(CandyPillButton), findsOneWidget);
+  });
+
+  testWidgets('MapScreen keeps one path painter with episode separators', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          contentRepositoryProvider.overrideWithValue(
+            _FakeContentRepository(_episodeWorld),
+          ),
+          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
+        ],
+        child: const MaterialApp(home: MapScreen()),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.painter is MapPathPainter,
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('episode_separator_0')), findsOneWidget);
   });
 
   testWidgets('tapping unlocked station opens preview screen', (
