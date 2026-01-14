@@ -16,6 +16,21 @@ class EpisodeNodePlacement {
 }
 
 @immutable
+class EpisodeBoundary {
+  const EpisodeBoundary({
+    required this.episodeIndex,
+    required this.startGlobalIndex,
+    required this.endGlobalIndex,
+  });
+
+  final int episodeIndex;
+  final int startGlobalIndex;
+  final int endGlobalIndex;
+
+  int get stationCount => endGlobalIndex - startGlobalIndex + 1;
+}
+
+@immutable
 class EpisodeLayout {
   const EpisodeLayout({
     required this.episodeIndex,
