@@ -357,6 +357,7 @@ class MapDecorationsLayer extends StatelessWidget {
     required this.enableIdleAnimations,
     required this.renderBehindPath,
     required this.depthModel,
+    this.yOffset = 0.0,
   });
 
   final List<MapDecoration> decorations;
@@ -364,6 +365,7 @@ class MapDecorationsLayer extends StatelessWidget {
   final bool enableIdleAnimations;
   final bool renderBehindPath;
   final MapDepthModel depthModel;
+  final double yOffset;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +400,9 @@ class MapDecorationsLayer extends StatelessWidget {
                   maxDecorationSize: maxSize,
                   animationT: t,
                   animate: enableIdleAnimations,
-                  depthStyle: depthModel.styleInfoForY(decoration.position.dy),
+                  depthStyle: depthModel.styleInfoForY(
+                    decoration.position.dy + yOffset,
+                  ),
                 ),
             ],
           ),

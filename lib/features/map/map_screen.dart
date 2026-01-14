@@ -9,6 +9,7 @@ import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/widgets/locked_tooltip_bubble.dart';
 import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
 import 'package:bioquest/features/map/map_depth_model.dart';
+import 'package:bioquest/features/map/episode_layout.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
@@ -336,6 +337,11 @@ class _MapPathState extends State<_MapPath>
   static const double _seamBlendCenterFraction = 0.64;
   static const double _seamBlendHeight = 180;
   static const double _seamBlendOpacity = 0.22;
+  static const int _episodeChunkSize = 12;
+  static const double _separatorHeightFactor = 0.18;
+  static const double _separatorMinHeight = 140;
+  static const double _separatorMaxHeight = 220;
+  static const double _initialScrollFocusFactor = 0.42;
 
   late final ScrollController _scrollController;
   late final AnimationController _pathGlowController;
@@ -343,6 +349,8 @@ class _MapPathState extends State<_MapPath>
   late final VoidCallback _scrollListener;
   bool _initialScrollPerformed = false;
   bool _initialScrollScheduled = false;
+  double? _pendingInitialScrollTarget;
+  _MapLayoutCache? _layoutCache;
 
   @override
   void initState() {
@@ -368,6 +376,8 @@ class _MapPathState extends State<_MapPath>
     if (oldWidget.world.worldId != widget.world.worldId) {
       _initialScrollPerformed = false;
       _initialScrollScheduled = false;
+      _pendingInitialScrollTarget = null;
+      _layoutCache = null;
     }
   }
 
@@ -399,7 +409,6 @@ class _MapPathState extends State<_MapPath>
     }
 
     final currentIndex = _currentStationIndex();
-    _ensureInitialScroll();
 
     return Transform(
       alignment: Alignment.topCenter,
@@ -411,187 +420,72 @@ class _MapPathState extends State<_MapPath>
         enableIdleMotion: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final stationCount = widget.world.stations.length;
             final width = constraints.maxWidth;
             final height = constraints.maxHeight;
-            final nodeSize = _nodeSize(width);
-            final topPadding = _topPaddingFor(nodeSize);
-            final bottomPadding = _bottomPaddingFor(height, nodeSize);
-            final baseSpacing = _baseSpacing(height, stationCount);
-            final contentHeight = _contentHeight(
-              height,
-              stationCount,
-              baseSpacing,
-              topPadding,
-              bottomPadding,
-            );
-            final placements = _buildNodePlacements(
-              count: stationCount,
+            final layout = _resolveLayout(
               width: width,
-              spacing: baseSpacing,
-              nodeSize: nodeSize,
-              topPadding: topPadding,
-              bottomPadding: bottomPadding,
-              contentHeight: contentHeight,
-            );
-            final pathPoints = placements
-                .map((placement) => placement.center)
-                .toList(growable: false);
-            final mapPlacements = placements
-                .map((placement) {
-                  final station = widget.world.stations[placement.index];
-                  return MapNodePlacement(
-                    index: placement.index,
-                    stationId: station.id,
-                    center: placement.center,
-                    isCheckpoint: station.isCheckpoint,
-                    isBoss: station.isBoss,
-                  );
-                })
-                .toList(growable: false);
-            final decorations = generateMapDecorations(
-              world: widget.world,
-              pathPoints: pathPoints,
-              nodeSize: nodeSize,
-              placements: mapPlacements,
-              canvasSize: Size(width, contentHeight),
+              height: height,
               devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-              decorationAssets: kMapDecorationSpriteAssets,
             );
-            final bottomBandDecorations = _buildBottomBandDecorations(
-              width: width,
-              contentHeight: contentHeight,
-              placements: mapPlacements,
-              pathPoints: pathPoints,
-              nodeSize: nodeSize,
+            final depthModel = MapDepthModel(
+              contentHeight: layout.totalContentHeight,
             );
-            final combinedDecorations = [
-              ...decorations,
-              ...bottomBandDecorations,
-            ]..sort(_decorationCompare);
-            final depthModel = MapDepthModel(contentHeight: contentHeight);
             final lightDirection = _defaultMapLightingConfig.resolve(
               yaw: _defaultMapCameraConfig.yaw,
             );
-            final nodeShadows = placements
-                .map(
-                  (placement) => NodeShadowEntry(
-                    center: placement.center,
-                    depthT: depthModel.normalizedDepth(placement.center.dy),
-                    nodeSize: nodeSize,
-                  ),
-                )
-                .toList(growable: false);
             final pathProgressGradient = const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [Color(0xFFFFF7E0), Color(0xFFFEC65C), Color(0xFFFF5A1A)],
             );
-            final pathProgress = _calculatePathProgress();
+            final mapChildren = <Widget>[];
+            for (var index = 0; index < layout.episodes.length; index++) {
+              final episode = layout.episodes[index];
+              final episodeProgress = _calculatePathProgressForRange(
+                startIndex: episode.startStationIndex,
+                stationCount: episode.stationCount,
+              );
+              mapChildren.add(
+                _EpisodeIslandSection(
+                  episode: episode,
+                  world: widget.world,
+                  progress: widget.progress,
+                  currentIndex: currentIndex,
+                  nodeSize: layout.nodeSize,
+                  depthModel: depthModel,
+                  lightDirection: lightDirection,
+                  pathProgress: episodeProgress,
+                  pathProgressGradient: pathProgressGradient,
+                  pathGlowController: _pathGlowController,
+                  enableIdleAnimations: widget.enableIdleAnimations,
+                  scrollController: _scrollController,
+                  pathThickness: _pathThickness(width),
+                ),
+              );
+              if (index < layout.separators.length) {
+                final separator = layout.separators[index];
+                mapChildren.add(
+                  _EpisodeSeparator(
+                    width: width,
+                    height: separator.height,
+                    decorations: separator.decorations,
+                    yOffset: separator.yOffset,
+                    depthModel: depthModel,
+                    lightDirection: lightDirection,
+                    animation: _pathGlowController,
+                    enableIdleAnimations: widget.enableIdleAnimations,
+                    nodeSize: layout.nodeSize,
+                  ),
+                );
+              }
+            }
 
             final mapContent = SizedBox(
-              height: contentHeight,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: MapDepthPainter(
-                        points: pathPoints,
-                        thickness: _pathThickness(width),
-                        lightDirection: lightDirection,
-                        styleConfig: depthModel.styleConfig,
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: MapDecorationsLayer(
-                      decorations: combinedDecorations,
-                      animation: _pathGlowController,
-                      enableIdleAnimations: widget.enableIdleAnimations,
-                      renderBehindPath: true,
-                      depthModel: depthModel,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: MapPathPainter(
-                        points: pathPoints,
-                        gradient: AppTheme.candyPulseGradient,
-                        progressGradient: pathProgressGradient,
-                        lightDirection: lightDirection,
-                        depthModel: depthModel,
-                        atmosphereConfig:
-                            depthModel.styleConfig.atmosphereConfig,
-                        progress: pathProgress,
-                        animation: _pathGlowController,
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: NodeShadowPainter(
-                          shadows: nodeShadows,
-                          lightDirection: lightDirection,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: MapDecorationsLayer(
-                      decorations: combinedDecorations,
-                      animation: _pathGlowController,
-                      enableIdleAnimations: widget.enableIdleAnimations,
-                      renderBehindPath: false,
-                      depthModel: depthModel,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withOpacity(0.06),
-                              Colors.transparent,
-                            ],
-                            stops: const [0.0, 0.8],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: () {
-                        _LockedTooltipController.dismiss();
-                        _LevelPopupController.dismiss();
-                      },
-                    ),
-                  ),
-                  for (final placement in placements)
-                    Positioned(
-                      left: placement.center.dx - nodeSize / 2,
-                      top: placement.center.dy - nodeSize / 2,
-                      child: _StationNodeButton(
-                        station: widget.world.stations[placement.index],
-                        world: widget.world,
-                        progress: widget.progress,
-                        highlighted: placement.index == currentIndex,
-                        size: nodeSize,
-                        scrollController: _scrollController,
-                        enableIdleAnimations: widget.enableIdleAnimations,
-                        depthStyle: depthModel.styleInfoForY(
-                          placement.center.dy,
-                        ),
-                        lightDirection: lightDirection,
-                      ),
-                    ),
-                ],
+              height: layout.totalContentHeight,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: mapChildren,
               ),
             );
 
@@ -601,12 +495,19 @@ class _MapPathState extends State<_MapPath>
               bottom: _mapScrollBottomPadding + safeAreaInsets.bottom,
             );
 
+            _ensureInitialScroll(
+              episodes: layout.episodes,
+              currentIndex: currentIndex,
+              viewportHeight: height,
+              scrollPadding: mapScrollPadding,
+            );
+
             final mapScroll = SingleChildScrollView(
               controller: _scrollController,
               padding: mapScrollPadding,
               child: _buildMapPlane(
                 width: width,
-                contentHeight: contentHeight,
+                contentHeight: layout.totalContentHeight,
                 child: mapContent,
               ),
             );
@@ -708,14 +609,22 @@ class _MapPathState extends State<_MapPath>
         : widget.world.stations.length - 1;
   }
 
-  double _calculatePathProgress() {
+  double _calculatePathProgressForRange({
+    required int startIndex,
+    required int stationCount,
+  }) {
     final stations = widget.world.stations;
-    if (stations.isEmpty) {
+    if (stations.isEmpty || stationCount <= 0) {
       return 0.0;
     }
+
+    final start = startIndex.clamp(0, stations.length - 1);
+    final end = (start + stationCount).clamp(start, stations.length);
     var completed = 0;
     double partial = 0.0;
-    for (final station in stations) {
+
+    for (var i = start; i < end; i += 1) {
+      final station = stations[i];
       final bestPercent =
           widget.progress
               .progressFor(widget.world.worldId, station.id)
@@ -729,7 +638,8 @@ class _MapPathState extends State<_MapPath>
       partial = (bestPercent / threshold).clamp(0.0, 1.0);
       break;
     }
-    final total = stations.length;
+
+    final total = (end - start).clamp(1, stations.length);
     return ((completed + partial) / total).clamp(0.0, 1.0);
   }
 
@@ -909,6 +819,256 @@ class _MapPathState extends State<_MapPath>
       return 26;
     }
     return 30;
+  }
+
+  _MapLayoutCache _resolveLayout({
+    required double width,
+    required double height,
+    required double devicePixelRatio,
+  }) {
+    final worldId = widget.world.worldId;
+    final stationCount = widget.world.stations.length;
+    final cached = _layoutCache;
+    if (cached != null &&
+        cached.matches(
+          worldId: worldId,
+          stationCount: stationCount,
+          width: width,
+          height: height,
+          devicePixelRatio: devicePixelRatio,
+        )) {
+      return cached;
+    }
+
+    final nodeSize = _nodeSize(width);
+    final topPadding = _topPaddingFor(nodeSize);
+    final bottomPadding = _bottomPaddingFor(height, nodeSize);
+    final baseSpacing = _baseSpacing(height, stationCount);
+    final ranges = _buildEpisodeRanges();
+    final episodes = <EpisodeLayout>[];
+    final separators = <EpisodeSeparatorLayout>[];
+
+    var yOffset = 0.0;
+    for (var index = 0; index < ranges.length; index += 1) {
+      final range = ranges[index];
+      final contentHeight = _contentHeight(
+        height,
+        range.count,
+        baseSpacing,
+        topPadding,
+        bottomPadding,
+      );
+      final placements = _buildNodePlacements(
+        count: range.count,
+        width: width,
+        spacing: baseSpacing,
+        nodeSize: nodeSize,
+        topPadding: topPadding,
+        bottomPadding: bottomPadding,
+        contentHeight: contentHeight,
+      );
+      final pathPoints = placements
+          .map((placement) => placement.center)
+          .toList(growable: false);
+      final mapPlacements = placements
+          .map((placement) {
+            final globalIndex = range.startIndex + placement.index;
+            final station = widget.world.stations[globalIndex];
+            return MapNodePlacement(
+              index: placement.index,
+              stationId: station.id,
+              center: placement.center,
+              isCheckpoint: station.isCheckpoint,
+              isBoss: station.isBoss,
+            );
+          })
+          .toList(growable: false);
+      final uiPlacements = placements
+          .map(
+            (placement) => EpisodeNodePlacement(
+              globalIndex: range.startIndex + placement.index,
+              localIndex: placement.index,
+              center: placement.center,
+            ),
+          )
+          .toList(growable: false);
+      final decorations = generateMapDecorations(
+        world: widget.world,
+        pathPoints: pathPoints,
+        nodeSize: nodeSize,
+        placements: mapPlacements,
+        canvasSize: Size(width, contentHeight),
+        devicePixelRatio: devicePixelRatio,
+        decorationAssets: kMapDecorationSpriteAssets,
+      );
+      final bottomBandDecorations = index == ranges.length - 1
+          ? _buildBottomBandDecorations(
+              width: width,
+              contentHeight: contentHeight,
+              placements: mapPlacements,
+              pathPoints: pathPoints,
+              nodeSize: nodeSize,
+            )
+          : const <MapDecoration>[];
+      final combinedDecorations = [...decorations, ...bottomBandDecorations]
+        ..sort(_decorationCompare);
+
+      episodes.add(
+        EpisodeLayout(
+          episodeIndex: index,
+          startStationIndex: range.startIndex,
+          localPlacements: mapPlacements,
+          uiPlacements: uiPlacements,
+          pathPoints: pathPoints,
+          decorations: combinedDecorations,
+          islandHeight: contentHeight,
+          yOffset: yOffset,
+        ),
+      );
+
+      yOffset += contentHeight;
+      if (index < ranges.length - 1) {
+        final separatorHeight = _episodeSeparatorHeight(height, nodeSize);
+        separators.add(
+          EpisodeSeparatorLayout(
+            fromEpisodeIndex: index,
+            yOffset: yOffset,
+            height: separatorHeight,
+            decorations: _buildSeparatorDecorations(
+              width: width,
+              height: separatorHeight,
+              nodeSize: nodeSize,
+              worldId: worldId,
+              separatorIndex: index,
+            ),
+          ),
+        );
+        yOffset += separatorHeight;
+      }
+    }
+
+    final cache = _MapLayoutCache(
+      worldId: worldId,
+      stationCount: stationCount,
+      width: width,
+      height: height,
+      devicePixelRatio: devicePixelRatio,
+      nodeSize: nodeSize,
+      episodes: episodes,
+      separators: separators,
+      totalContentHeight: yOffset,
+    );
+    _layoutCache = cache;
+    return cache;
+  }
+
+  double _episodeSeparatorHeight(double height, double nodeSize) {
+    final base = math.max(nodeSize * 1.4, height * _separatorHeightFactor);
+    return base.clamp(_separatorMinHeight, _separatorMaxHeight).toDouble();
+  }
+
+  List<_EpisodeRange> _buildEpisodeRanges() {
+    final stations = widget.world.stations;
+    if (stations.isEmpty) {
+      return const [];
+    }
+
+    final hasCheckpoint = stations.any((station) => station.isCheckpoint);
+    final ranges = <_EpisodeRange>[];
+    if (hasCheckpoint) {
+      var start = 0;
+      for (var index = 1; index < stations.length; index += 1) {
+        if (stations[index].isCheckpoint) {
+          if (index > start) {
+            ranges.add(_EpisodeRange(start, index - 1));
+          }
+          start = index;
+        }
+      }
+      ranges.add(_EpisodeRange(start, stations.length - 1));
+    } else {
+      for (var start = 0; start < stations.length; start += _episodeChunkSize) {
+        final end = math.min(
+          stations.length - 1,
+          start + _episodeChunkSize - 1,
+        );
+        ranges.add(_EpisodeRange(start, end));
+      }
+    }
+
+    return ranges;
+  }
+
+  List<MapDecoration> _buildSeparatorDecorations({
+    required double width,
+    required double height,
+    required double nodeSize,
+    required String worldId,
+    required int separatorIndex,
+  }) {
+    if (width <= 0 || height <= 0 || kMapDecorationSpriteAssets.isEmpty) {
+      return const [];
+    }
+
+    final seed = _stableSeed('$worldId|episode_gap|$separatorIndex');
+    final rng = math.Random(seed);
+    final assets = kMapDecorationSpriteAssets
+        .where((asset) => asset.isNotEmpty)
+        .toList(growable: false);
+    if (assets.isEmpty) {
+      return const [];
+    }
+    assets.shuffle(rng);
+
+    final count = 2 + rng.nextInt(4);
+    final padding = nodeSize * 0.6;
+    final safeRect = Rect.fromLTWH(
+      padding,
+      height * 0.18,
+      math.max(0.0, width - padding * 2),
+      height * 0.64,
+    );
+    final decorations = <MapDecoration>[];
+
+    for (var i = 0; i < count; i += 1) {
+      final asset = assets[i % assets.length];
+      Offset position = Offset(
+        safeRect.left + rng.nextDouble() * safeRect.width,
+        safeRect.top + rng.nextDouble() * safeRect.height,
+      );
+      for (var attempt = 0; attempt < 6; attempt += 1) {
+        final candidate = Offset(
+          safeRect.left + rng.nextDouble() * safeRect.width,
+          safeRect.top + rng.nextDouble() * safeRect.height,
+        );
+        final minDistance = nodeSize * 0.55;
+        final collides = decorations.any(
+          (decoration) =>
+              (decoration.position - candidate).distance < minDistance,
+        );
+        if (!collides) {
+          position = candidate;
+          break;
+        }
+      }
+
+      final size = nodeSize * (0.55 + rng.nextDouble() * 0.45);
+      final rotation = (rng.nextDouble() - 0.5) * 0.5;
+      final opacity = 0.78 + rng.nextDouble() * 0.18;
+      decorations.add(
+        MapDecoration(
+          asset: asset,
+          position: position,
+          size: size,
+          rotation: rotation,
+          depth: 1,
+          opacity: opacity,
+        ),
+      );
+    }
+
+    decorations.sort(_decorationCompare);
+    return decorations;
   }
 
   List<_NodePlacement> _buildNodePlacements({
@@ -1093,10 +1253,43 @@ class _MapPathState extends State<_MapPath>
     return (p - closest).distance;
   }
 
-  void _ensureInitialScroll() {
+  double? _targetScrollOffset({
+    required List<EpisodeLayout> episodes,
+    required int currentIndex,
+    required double viewportHeight,
+    required EdgeInsets scrollPadding,
+  }) {
+    if (currentIndex < 0 || episodes.isEmpty) {
+      return null;
+    }
+    for (final episode in episodes) {
+      for (final placement in episode.uiPlacements) {
+        if (placement.globalIndex != currentIndex) {
+          continue;
+        }
+        final focusOffset = viewportHeight * _initialScrollFocusFactor;
+        final globalY = episode.yOffset + placement.center.dy;
+        return globalY - focusOffset + scrollPadding.top;
+      }
+    }
+    return null;
+  }
+
+  void _ensureInitialScroll({
+    required List<EpisodeLayout> episodes,
+    required int currentIndex,
+    required double viewportHeight,
+    required EdgeInsets scrollPadding,
+  }) {
     if (_initialScrollPerformed || _initialScrollScheduled) {
       return;
     }
+    _pendingInitialScrollTarget = _targetScrollOffset(
+      episodes: episodes,
+      currentIndex: currentIndex,
+      viewportHeight: viewportHeight,
+      scrollPadding: scrollPadding,
+    );
     _initialScrollScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initialScrollScheduled = false;
@@ -1104,11 +1297,23 @@ class _MapPathState extends State<_MapPath>
         return;
       }
       if (!_scrollController.hasClients) {
-        _ensureInitialScroll();
+        _ensureInitialScroll(
+          episodes: episodes,
+          currentIndex: currentIndex,
+          viewportHeight: viewportHeight,
+          scrollPadding: scrollPadding,
+        );
         return;
       }
-      final targetExtent = _scrollController.position.maxScrollExtent;
-      _scrollController.jumpTo(targetExtent);
+      final position = _scrollController.position;
+      final minExtent = position.minScrollExtent;
+      final maxExtent = position.maxScrollExtent;
+      var target = _pendingInitialScrollTarget ?? maxExtent;
+      if (!target.isFinite) {
+        target = maxExtent;
+      }
+      final clampedTarget = target.clamp(minExtent, maxExtent).toDouble();
+      _scrollController.jumpTo(clampedTarget);
       _initialScrollPerformed = true;
     });
   }
@@ -1124,11 +1329,375 @@ class _MapPathState extends State<_MapPath>
   }
 }
 
+class _EpisodeIslandSection extends StatelessWidget {
+  const _EpisodeIslandSection({
+    required this.episode,
+    required this.world,
+    required this.progress,
+    required this.currentIndex,
+    required this.nodeSize,
+    required this.depthModel,
+    required this.lightDirection,
+    required this.pathProgress,
+    required this.pathProgressGradient,
+    required this.pathGlowController,
+    required this.enableIdleAnimations,
+    required this.scrollController,
+    required this.pathThickness,
+  });
+
+  final EpisodeLayout episode;
+  final World world;
+  final ProgressState progress;
+  final int currentIndex;
+  final double nodeSize;
+  final MapDepthModel depthModel;
+  final Offset lightDirection;
+  final double pathProgress;
+  final Gradient pathProgressGradient;
+  final Animation<double> pathGlowController;
+  final bool enableIdleAnimations;
+  final ScrollController scrollController;
+  final double pathThickness;
+
+  @override
+  Widget build(BuildContext context) {
+    final nodeShadows = episode.uiPlacements
+        .map(
+          (placement) => NodeShadowEntry(
+            center: placement.center,
+            depthT: depthModel.normalizedDepth(
+              placement.center.dy + episode.yOffset,
+            ),
+            nodeSize: nodeSize,
+          ),
+        )
+        .toList(growable: false);
+
+    return SizedBox(
+      width: double.infinity,
+      height: episode.islandHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: MapDepthPainter(
+                points: episode.pathPoints,
+                thickness: pathThickness,
+                lightDirection: lightDirection,
+                styleConfig: depthModel.styleConfig,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: MapDecorationsLayer(
+              decorations: episode.decorations,
+              animation: pathGlowController,
+              enableIdleAnimations: enableIdleAnimations,
+              renderBehindPath: true,
+              depthModel: depthModel,
+              yOffset: episode.yOffset,
+            ),
+          ),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: MapPathPainter(
+                points: episode.pathPoints,
+                gradient: AppTheme.candyPulseGradient,
+                progressGradient: pathProgressGradient,
+                lightDirection: lightDirection,
+                depthModel: depthModel,
+                atmosphereConfig: depthModel.styleConfig.atmosphereConfig,
+                progress: pathProgress,
+                animation: pathGlowController,
+                yOffset: episode.yOffset,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: NodeShadowPainter(
+                  shadows: nodeShadows,
+                  lightDirection: lightDirection,
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: MapDecorationsLayer(
+              decorations: episode.decorations,
+              animation: pathGlowController,
+              enableIdleAnimations: enableIdleAnimations,
+              renderBehindPath: false,
+              depthModel: depthModel,
+              yOffset: episode.yOffset,
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withOpacity(0.06),
+                      Colors.transparent,
+                    ],
+                    stops: const [0.0, 0.8],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                _LockedTooltipController.dismiss();
+                _LevelPopupController.dismiss();
+              },
+            ),
+          ),
+          for (final placement in episode.uiPlacements)
+            Positioned(
+              left: placement.center.dx - nodeSize / 2,
+              top: placement.center.dy - nodeSize / 2,
+              child: _StationNodeButton(
+                station: world.stations[placement.globalIndex],
+                world: world,
+                progress: progress,
+                highlighted: placement.globalIndex == currentIndex,
+                size: nodeSize,
+                scrollController: scrollController,
+                enableIdleAnimations: enableIdleAnimations,
+                depthStyle: depthModel.styleInfoForY(
+                  placement.center.dy + episode.yOffset,
+                ),
+                lightDirection: lightDirection,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EpisodeSeparator extends StatelessWidget {
+  const _EpisodeSeparator({
+    required this.width,
+    required this.height,
+    required this.decorations,
+    required this.yOffset,
+    required this.depthModel,
+    required this.lightDirection,
+    required this.animation,
+    required this.enableIdleAnimations,
+    required this.nodeSize,
+  });
+
+  final double width;
+  final double height;
+  final List<MapDecoration> decorations;
+  final double yOffset;
+  final MapDepthModel depthModel;
+  final Offset lightDirection;
+  final Animation<double> animation;
+  final bool enableIdleAnimations;
+  final double nodeSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: IgnorePointer(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _EpisodePortalPainter(
+                  nodeSize: nodeSize,
+                  lightDirection: lightDirection,
+                ),
+              ),
+            ),
+            if (decorations.isNotEmpty)
+              Positioned.fill(
+                child: MapDecorationsLayer(
+                  decorations: decorations,
+                  animation: animation,
+                  enableIdleAnimations: enableIdleAnimations,
+                  renderBehindPath: false,
+                  depthModel: depthModel,
+                  yOffset: yOffset,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EpisodePortalPainter extends CustomPainter {
+  const _EpisodePortalPainter({
+    required this.nodeSize,
+    required this.lightDirection,
+  });
+
+  final double nodeSize;
+  final Offset lightDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) {
+      return;
+    }
+
+    final center = Offset(size.width / 2, size.height / 2);
+    final ringRadius = math.max(
+      nodeSize * 0.55,
+      math.min(size.width, size.height) * 0.22,
+    );
+    final ringWidth = math.max(8.0, nodeSize * 0.18);
+    final ringRect = Rect.fromCircle(center: center, radius: ringRadius);
+
+    final glowPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = ringWidth * 1.6
+      ..color = Colors.white.withOpacity(0.18)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, ringWidth * 0.9);
+    canvas.drawCircle(center, ringRadius, glowPaint);
+
+    final ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = ringWidth
+      ..shader = SweepGradient(
+        colors: [
+          const Color(0xFFFFF3E6),
+          const Color(0xFF7FE8FF),
+          const Color(0xFFFF8FD6),
+          const Color(0xFFFFF3E6),
+        ],
+      ).createShader(ringRect);
+    canvas.drawCircle(center, ringRadius, ringPaint);
+
+    final innerRingPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = ringWidth * 0.5
+      ..color = Colors.white.withOpacity(0.65);
+    canvas.drawCircle(center, ringRadius * 0.72, innerRingPaint);
+
+    final bridgeY = center.dy + ringRadius * 0.18;
+    final bridgePath = Path()
+      ..moveTo(size.width * 0.12, bridgeY)
+      ..cubicTo(
+        size.width * 0.32,
+        bridgeY - ringRadius * 0.7,
+        size.width * 0.68,
+        bridgeY - ringRadius * 0.7,
+        size.width * 0.88,
+        bridgeY,
+      );
+    final bridgePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = ringWidth * 0.7
+      ..shader = AppTheme.unlockedStationGradient.createShader(
+        Rect.fromLTWH(0, bridgeY - ringRadius, size.width, ringRadius * 2),
+      );
+    canvas.drawPath(bridgePath, bridgePaint);
+
+    final highlightPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = ringWidth * 0.26
+      ..color = Colors.white.withOpacity(0.5);
+    final highlightOffset = Offset(
+      -lightDirection.dx * ringWidth * 0.35,
+      -lightDirection.dy * ringWidth * 0.35,
+    );
+    canvas.save();
+    canvas.translate(highlightOffset.dx, highlightOffset.dy);
+    canvas.drawPath(bridgePath, highlightPaint);
+    canvas.restore();
+
+    final sparklePaint = Paint()..style = PaintingStyle.fill;
+    final sparkleRadius = ringWidth * 0.25;
+    final sparklePoints = [
+      Offset(center.dx - ringRadius * 0.72, center.dy - ringRadius * 0.15),
+      Offset(center.dx + ringRadius * 0.65, center.dy - ringRadius * 0.28),
+      Offset(center.dx + ringRadius * 0.15, center.dy + ringRadius * 0.55),
+    ];
+    for (final point in sparklePoints) {
+      sparklePaint.color = Colors.white.withOpacity(0.6);
+      canvas.drawCircle(point, sparkleRadius, sparklePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _EpisodePortalPainter oldDelegate) {
+    return oldDelegate.nodeSize != nodeSize ||
+        oldDelegate.lightDirection != lightDirection;
+  }
+}
+
 class _NodePlacement {
   const _NodePlacement({required this.index, required this.center});
 
   final int index;
   final Offset center;
+}
+
+class _MapLayoutCache {
+  const _MapLayoutCache({
+    required this.worldId,
+    required this.stationCount,
+    required this.width,
+    required this.height,
+    required this.devicePixelRatio,
+    required this.nodeSize,
+    required this.episodes,
+    required this.separators,
+    required this.totalContentHeight,
+  });
+
+  final String worldId;
+  final int stationCount;
+  final double width;
+  final double height;
+  final double devicePixelRatio;
+  final double nodeSize;
+  final List<EpisodeLayout> episodes;
+  final List<EpisodeSeparatorLayout> separators;
+  final double totalContentHeight;
+
+  bool matches({
+    required String worldId,
+    required int stationCount,
+    required double width,
+    required double height,
+    required double devicePixelRatio,
+  }) {
+    return this.worldId == worldId &&
+        this.stationCount == stationCount &&
+        this.width == width &&
+        this.height == height &&
+        this.devicePixelRatio == devicePixelRatio;
+  }
+}
+
+class _EpisodeRange {
+  const _EpisodeRange(this.startIndex, this.endIndex);
+
+  final int startIndex;
+  final int endIndex;
+
+  int get count => endIndex - startIndex + 1;
 }
 
 class _BottomSpriteCluster extends StatelessWidget {

@@ -52,6 +52,7 @@ class MapPathPainter extends CustomPainter {
     required this.depthModel,
     required this.atmosphereConfig,
     required this.progress,
+    this.yOffset = 0.0,
     Animation<double>? animation,
   }) : animation = animation ?? const AlwaysStoppedAnimation(0.0),
        super(repaint: animation ?? const AlwaysStoppedAnimation(0.0)) {
@@ -82,6 +83,7 @@ class MapPathPainter extends CustomPainter {
   final MapDepthModel depthModel;
   final MapAtmosphereConfig atmosphereConfig;
   final double progress;
+  final double yOffset;
   final Animation<double> animation;
   late final Path _path;
   late final List<PathMetric> _metrics;
@@ -205,6 +207,7 @@ class MapPathPainter extends CustomPainter {
         oldDelegate.progress != progress ||
         oldDelegate.animation != animation ||
         oldDelegate.lightDirection != lightDirection ||
+        oldDelegate.yOffset != yOffset ||
         !_depthModelEquals(oldDelegate.depthModel, depthModel);
   }
 
@@ -330,9 +333,9 @@ class MapPathPainter extends CustomPainter {
       distance.clamp(0.0, metric.length),
     );
     if (tangent == null) {
-      return depthModel.pathWidthForY(0);
+      return depthModel.pathWidthForY(yOffset);
     }
-    return depthModel.pathWidthForY(tangent.position.dy);
+    return depthModel.pathWidthForY(tangent.position.dy + yOffset);
   }
 
   List<_TaperedPathSegment> _buildSegments() {
@@ -354,8 +357,9 @@ class MapPathPainter extends CustomPainter {
           distance = end;
           continue;
         }
-        final width = depthModel.pathWidthForY(tangent.position.dy);
-        final depthT = depthModel.normalizedDepth(tangent.position.dy);
+        final globalY = tangent.position.dy + yOffset;
+        final width = depthModel.pathWidthForY(globalY);
+        final depthT = depthModel.normalizedDepth(globalY);
         segments.add(
           _TaperedPathSegment(path: segmentPath, width: width, depthT: depthT),
         );
