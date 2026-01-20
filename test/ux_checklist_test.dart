@@ -7,13 +7,12 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
-import 'package:bioquest/features/map/widgets/level_popup_sheet.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
-import 'package:bioquest/features/station/station_preview_screen.dart';
+import 'package:bioquest/features/map/widgets/station_preview_sheet.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 
@@ -138,7 +137,7 @@ void main() {
     );
   });
 
-  testWidgets('Map shows node semantics and taps start the quiz', (
+  testWidgets('Map shows node semantics and starts the quiz', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -149,10 +148,24 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
+        child: MaterialApp(
+          onGenerateRoute: (settings) {
+            if (settings.name == QuizScreen.routeName) {
+              final session = settings.arguments as QuizSession;
+              return MaterialPageRoute(
+                builder: (_) => QuizScreen(session: session),
+              );
+            }
+            return null;
+          },
+          home: const MapScreen(enableIdleAnimations: false),
+        ),
       ),
     );
 
+    await tester.pumpAndSettle();
+    final nodeFinder = find.byKey(const ValueKey('quest_node_station_alpha'));
+    await tester.ensureVisible(nodeFinder);
     await tester.pumpAndSettle();
     final semanticsHandle = tester.ensureSemantics();
     expect(find.semantics.byLabel('Station Alpha'), findsOneWidget);
@@ -161,8 +174,12 @@ void main() {
     tester.semantics.tap(unlockedNode);
     await tester.pumpAndSettle();
 
-    expect(find.byType(StationPreviewScreen), findsOneWidget);
-    expect(find.byType(LevelPopupSheet), findsNothing);
+    expect(find.byType(StationPreviewSheet), findsOneWidget);
+
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(QuizScreen), findsOneWidget);
     semanticsHandle.dispose();
   });
 }

@@ -224,4 +224,62 @@ void main() {
     expect(store.saveCalled, isTrue);
     expect(store.lastSaved, ProgressState.empty);
   });
+
+  test('setStationProgress persists station updates', () async {
+    final store = _DummyProgressStore();
+    final container = ProviderContainer(
+      overrides: [progressStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(progressControllerProvider.future);
+    final controller = container.read(progressControllerProvider.notifier);
+
+    await controller.setStationProgress(
+      worldId: _progressTestWorld.worldId,
+      stationId: 'station_one',
+      percent: 80,
+      stars: 2,
+    );
+
+    final state = container.read(progressControllerProvider).value!;
+    expect(
+      state.progressFor(_progressTestWorld.worldId, 'station_one')?.bestPercent,
+      80,
+    );
+    expect(
+      state.progressFor(_progressTestWorld.worldId, 'station_one')?.bestStars,
+      2,
+    );
+    expect(store.saveCalled, isTrue);
+  });
+
+  test('resetStations clears station progress entries', () async {
+    final store = _DummyProgressStore();
+    final container = ProviderContainer(
+      overrides: [progressStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(progressControllerProvider.future);
+    final controller = container.read(progressControllerProvider.notifier);
+
+    await controller.setStationProgress(
+      worldId: _progressTestWorld.worldId,
+      stationId: 'station_one',
+      percent: 80,
+      stars: 2,
+    );
+
+    await controller.resetStations(
+      worldId: _progressTestWorld.worldId,
+      stationIds: ['station_one'],
+    );
+
+    final state = container.read(progressControllerProvider).value!;
+    expect(
+      state.progressFor(_progressTestWorld.worldId, 'station_one'),
+      isNull,
+    );
+  });
 }

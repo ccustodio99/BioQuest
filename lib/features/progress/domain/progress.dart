@@ -385,6 +385,45 @@ class ProgressState {
     );
   }
 
+  ProgressState resetStations({
+    required String worldId,
+    required Iterable<String> stationIds,
+  }) {
+    if (stationIds.isEmpty) {
+      return this;
+    }
+
+    final updatedWorlds = _cloneWorldRecords();
+    final worldMap = updatedWorlds[worldId];
+    if (worldMap == null) {
+      return this;
+    }
+
+    var changed = false;
+    for (final stationId in stationIds) {
+      if (worldMap.remove(stationId) != null) {
+        changed = true;
+      }
+    }
+
+    if (!changed) {
+      return this;
+    }
+
+    if (worldMap.isEmpty) {
+      updatedWorlds.remove(worldId);
+    } else {
+      updatedWorlds[worldId] = worldMap;
+    }
+
+    return ProgressState(
+      worldRecords: updatedWorlds,
+      attemptLogs: attemptLogs,
+      boosters: boosters,
+      dailyChallenge: dailyChallenge,
+    );
+  }
+
   ProgressState logAttempt(AttemptLog attempt) {
     final updated = List<AttemptLog>.from(attemptLogs)..add(attempt);
     final trimmed = updated.length > _maxAttempts

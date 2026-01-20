@@ -8,13 +8,13 @@ import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/map_screen.dart';
-import 'package:bioquest/features/map/widgets/map_path_painter.dart';
+import 'package:bioquest/features/map/widgets/neon_dashed_path_painter.dart';
+import 'package:bioquest/features/map/widgets/station_preview_sheet.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/data/progress_store.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
 import 'package:bioquest/widgets/station_node_icon.dart';
-import 'package:bioquest/features/station/station_preview_screen.dart';
 
 final World _sampleWorld = World.fromJson({
   'worldId': 'test_world',
@@ -86,104 +86,6 @@ final World _lockTestWorld = World.fromJson({
   ],
 });
 
-final World _episodeWorld = World.fromJson({
-  'worldId': 'episode_world',
-  'title': 'Episode World',
-  'subtitle': 'Episode separators',
-  'stations': [
-    {
-      'id': 'station_one',
-      'title': 'Station One',
-      'passPercent': 60,
-      'isCheckpoint': true,
-      'isBoss': false,
-      'microLesson': 'Intro',
-      'questions': [
-        {
-          'type': 'tf',
-          'id': 'episode_q1',
-          'prompt': 'Start here?',
-          'difficulty': 'easy',
-          'answerBool': true,
-          'explanation': 'Yes.',
-        },
-      ],
-    },
-    {
-      'id': 'station_two',
-      'title': 'Station Two',
-      'passPercent': 65,
-      'isCheckpoint': false,
-      'isBoss': false,
-      'microLesson': 'Second stop',
-      'questions': [
-        {
-          'type': 'tf',
-          'id': 'episode_q2',
-          'prompt': 'Second?',
-          'difficulty': 'easy',
-          'answerBool': true,
-          'explanation': 'Yes.',
-        },
-      ],
-    },
-    {
-      'id': 'station_three',
-      'title': 'Station Three',
-      'passPercent': 70,
-      'isCheckpoint': true,
-      'isBoss': false,
-      'microLesson': 'Checkpoint',
-      'questions': [
-        {
-          'type': 'tf',
-          'id': 'episode_q3',
-          'prompt': 'Checkpoint?',
-          'difficulty': 'easy',
-          'answerBool': true,
-          'explanation': 'Yes.',
-        },
-      ],
-    },
-    {
-      'id': 'station_four',
-      'title': 'Station Four',
-      'passPercent': 75,
-      'isCheckpoint': false,
-      'isBoss': false,
-      'microLesson': 'Fourth stop',
-      'questions': [
-        {
-          'type': 'tf',
-          'id': 'episode_q4',
-          'prompt': 'Fourth?',
-          'difficulty': 'easy',
-          'answerBool': true,
-          'explanation': 'Yes.',
-        },
-      ],
-    },
-    {
-      'id': 'station_five',
-      'title': 'Station Five',
-      'passPercent': 80,
-      'isCheckpoint': false,
-      'isBoss': true,
-      'microLesson': 'Boss',
-      'questions': [
-        {
-          'type': 'tf',
-          'id': 'episode_q5',
-          'prompt': 'Boss?',
-          'difficulty': 'easy',
-          'answerBool': true,
-          'explanation': 'Yes.',
-        },
-      ],
-    },
-  ],
-});
-
 class _FakeContentRepository implements ContentRepository {
   _FakeContentRepository(this.world);
 
@@ -208,15 +110,20 @@ class _FakeContentRepository implements ContentRepository {
 }
 
 class _FakeProgressStore implements ProgressStore {
+  _FakeProgressStore([ProgressState? initialProgress])
+    : initialProgress = initialProgress ?? ProgressState.empty;
+
+  final ProgressState initialProgress;
+
   @override
-  Future<ProgressState> loadProgress() async => ProgressState.empty;
+  Future<ProgressState> loadProgress() async => initialProgress;
 
   @override
   Future<void> saveProgress(ProgressState state) async {}
 }
 
 void main() {
-  testWidgets('MapScreen renders nodes without overflow', (
+  testWidgets('MapScreen renders quest nodes and neon path', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -227,18 +134,19 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen()),
+        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
       ),
     );
 
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(StationNodeIcon), findsOneWidget);
-    expect(find.byIcon(Icons.settings), findsOneWidget);
+    expect(find.text('Test World'), findsOneWidget);
+    expect(find.byType(StationNodeIcon), findsWidgets);
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is CustomPaint && widget.painter is MapPathPainter,
+        (widget) =>
+            widget is CustomPaint && widget.painter is NeonDashedPathPainter,
       ),
       findsOneWidget,
     );
@@ -258,7 +166,7 @@ void main() {
           }),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen()),
+        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
       ),
     );
 
@@ -269,59 +177,7 @@ void main() {
     expect(find.byType(CandyPillButton), findsOneWidget);
   });
 
-  testWidgets('MapScreen keeps one path painter with episode separators', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          contentRepositoryProvider.overrideWithValue(
-            _FakeContentRepository(_episodeWorld),
-          ),
-          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
-        ],
-        child: const MaterialApp(home: MapScreen()),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CustomPaint && widget.painter is MapPathPainter,
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('episode_separator_0')), findsOneWidget);
-  });
-
-  testWidgets('tapping unlocked station opens preview screen', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          contentRepositoryProvider.overrideWithValue(
-            _FakeContentRepository(_sampleWorld),
-          ),
-          progressStoreProvider.overrideWithValue(_FakeProgressStore()),
-        ],
-        child: const MaterialApp(home: MapScreen()),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    final unlockedNode = find.byType(StationNodeIcon).first;
-    await tester.ensureVisible(unlockedNode);
-    await tester.tap(unlockedNode, warnIfMissed: false);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(StationPreviewScreen), findsOneWidget);
-    expect(find.text('Station Preview'), findsOneWidget);
-  });
-
-  testWidgets('tapping locked station shows tooltip bubble', (
+  testWidgets('Locked nodes stay locked until progress updates', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -332,20 +188,59 @@ void main() {
           ),
           progressStoreProvider.overrideWithValue(_FakeProgressStore()),
         ],
-        child: const MaterialApp(home: MapScreen()),
+        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
       ),
     );
 
     await tester.pumpAndSettle();
 
-    final lockedNode = find.byType(StationNodeIcon).at(1);
+    final lockedNode = find.byKey(const ValueKey('quest_node_station_beta'));
     await tester.ensureVisible(lockedNode);
     await tester.tap(lockedNode, warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    expect(find.byType(StationPreviewSheet), findsOneWidget);
+    expect(find.textContaining('Complete Station Alpha'), findsOneWidget);
 
-    expect(
-      find.text('Finish the previous station to unlock this.'),
-      findsOneWidget,
+    Navigator.of(tester.element(find.byType(StationPreviewSheet))).pop();
+    await tester.pumpAndSettle();
+
+    final unlockedNode = find.byKey(const ValueKey('quest_node_station_alpha'));
+    await tester.ensureVisible(unlockedNode);
+    await tester.tap(unlockedNode, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(StationPreviewSheet), findsOneWidget);
+
+    final completedProgress = ProgressState(
+      worldRecords: {
+        _lockTestWorld.worldId: {
+          'station_alpha': const StationProgress(
+            stationId: 'station_alpha',
+            bestPercent: 80,
+            bestStars: 2,
+          ),
+        },
+      },
     );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          contentRepositoryProvider.overrideWithValue(
+            _FakeContentRepository(_lockTestWorld),
+          ),
+          progressStoreProvider.overrideWithValue(
+            _FakeProgressStore(completedProgress),
+          ),
+        ],
+        child: const MaterialApp(home: MapScreen(enableIdleAnimations: false)),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(lockedNode);
+    await tester.tap(lockedNode, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(StationPreviewSheet), findsOneWidget);
   });
 }

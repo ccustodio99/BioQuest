@@ -2,6 +2,67 @@
   "worldId": "world_1",
   "title": "General Biology 1: BioQuest Stations",
   "subtitle": "Cells to Energy Pathway (Grade 11 STEM)",
+  "zones": [
+    {
+      "label": "Cell Foundations",
+      "stationIds": [
+        "station_01_cell_theory",
+        "station_02_organelles_eukaryotes",
+        "station_03_prok_vs_euk",
+        "station_04_cell_types_tissues",
+        "station_05_cell_modifications"
+      ]
+    },
+    {
+      "label": "Cell Division",
+      "stationIds": [
+        "station_06_cell_cycle_checkpoints",
+        "station_07_mitosis_2n6",
+        "station_08_meiosis_2n6",
+        "station_09_cell_cycle_malfunction"
+      ]
+    },
+    {
+      "label": "Membrane Kingdom",
+      "stationIds": [
+        "station_10_membrane_structure",
+        "station_11_passive_transport",
+        "station_12_active_bulk_transport"
+      ]
+    },
+    {
+      "label": "Biochemistry Forest",
+      "stationIds": [
+        "station_13_macromolecules",
+        "station_14_metabolism",
+        "station_15_enzymes_specificity",
+        "station_16_redox_basics",
+        "station_17_enzyme_factors",
+        "station_18_atp_adp_coupling"
+      ]
+    },
+    {
+      "label": "Sunlight Valley",
+      "stationIds": [
+        "station_19_photosynthesis_overview",
+        "station_20_pigments",
+        "station_21_light_reactions_electron_flow",
+        "station_22_calvin_cycle"
+      ]
+    },
+    {
+      "label": "Energy Powerhouse",
+      "stationIds": [
+        "station_23_aerobic_vs_anaerobic",
+        "station_24_respiration_sequence",
+        "station_25_respiration_major_features",
+        "station_26_atp_prod_vs_cons",
+        "station_27_oxygen_role",
+        "station_28_atp_accounting",
+        "station_29_fermentation_vs_aerobic"
+      ]
+    }
+  ],
   "stations": [
     {
       "id": "station_01_cell_theory",
@@ -176,8 +237,7 @@
           "Organelles divide labor: each structure has a specific job.",
           "Nucleus stores DNA; ribosomes build proteins; mitochondria supply ATP.",
           "ER and Golgi help process and ship proteins; lysosomes recycle wastes."
-        ],
-        "imageAsset": "assets/content/world_1/cell_diagram_clean.png"
+        ]
       },
       "questions": [
         {
@@ -332,8 +392,7 @@
           "Prokaryotes lack a nucleus and membrane-bound organelles.",
           "Eukaryotes have a nucleus and many organelles (compartmentalization).",
           "Both share essentials: membrane, cytoplasm, DNA, and ribosomes."
-        ],
-        "imageAsset": "assets/content/world_1/prok_vs_euk_clean.png"
+        ]
       },
       "questions": [
         {

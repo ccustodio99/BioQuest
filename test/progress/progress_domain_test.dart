@@ -104,4 +104,38 @@ void main() {
     expect(stored.bestPercent, 70);
     expect(stored.bestStars, 3);
   });
+
+  test('resetStations clears progress and relocks downstream stations', () {
+    final stationOne = _progressTestWorld.stations[0];
+    final stationTwo = _progressTestWorld.stations[1];
+
+    var state = ProgressState();
+    state = state.updateStationResult(
+      worldId: _progressTestWorld.worldId,
+      stationId: stationOne.id,
+      percent: stationOne.passPercent,
+      stars: 2,
+    );
+    state = state.updateStationResult(
+      worldId: _progressTestWorld.worldId,
+      stationId: stationTwo.id,
+      percent: stationTwo.passPercent,
+      stars: 3,
+    );
+
+    state = state.resetStations(
+      worldId: _progressTestWorld.worldId,
+      stationIds: [stationOne.id, stationTwo.id],
+    );
+
+    expect(
+      state.progressFor(_progressTestWorld.worldId, stationOne.id),
+      isNull,
+    );
+    expect(
+      state.progressFor(_progressTestWorld.worldId, stationTwo.id),
+      isNull,
+    );
+    expect(state.isStationUnlocked(_progressTestWorld, stationTwo), isFalse);
+  });
 }

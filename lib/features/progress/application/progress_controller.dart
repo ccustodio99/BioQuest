@@ -59,6 +59,44 @@ class ProgressController extends AsyncNotifier<ProgressState> {
     await store.saveProgress(updated);
   }
 
+  Future<void> setStationProgress({
+    required String worldId,
+    required String stationId,
+    required double percent,
+    required int stars,
+  }) async {
+    final store = ref.read(progressStoreProvider);
+    final currentState = state.value ?? ProgressState.empty;
+    final updated = currentState.updateStationResult(
+      worldId: worldId,
+      stationId: stationId,
+      percent: percent,
+      stars: stars,
+    );
+    if (identical(updated, currentState)) {
+      return;
+    }
+    state = AsyncValue.data(updated);
+    await store.saveProgress(updated);
+  }
+
+  Future<void> resetStations({
+    required String worldId,
+    required Iterable<String> stationIds,
+  }) async {
+    final store = ref.read(progressStoreProvider);
+    final currentState = state.value ?? ProgressState.empty;
+    final updated = currentState.resetStations(
+      worldId: worldId,
+      stationIds: stationIds,
+    );
+    if (identical(updated, currentState)) {
+      return;
+    }
+    state = AsyncValue.data(updated);
+    await store.saveProgress(updated);
+  }
+
   Future<bool> spendBooster(BoosterType type) async {
     final store = ref.read(progressStoreProvider);
     final currentState = state.value ?? ProgressState.empty;

@@ -9,6 +9,7 @@ import 'package:bioquest/features/quiz/domain/quiz_session.dart';
 import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
+import 'package:bioquest/shared/ui/star_row.dart';
 import 'package:bioquest/shared/ui/candy_button.dart';
 import 'package:bioquest/shared/widgets/candy_background.dart';
 import 'package:bioquest/shared/widgets/parallax_background.dart';
@@ -37,7 +38,7 @@ class StationPreviewScreen extends ConsumerWidget {
           child: SafeArea(
             child: worldAsync.when(
               data: (world) => progressAsync.when(
-                data: (progress) => _StationPreviewContent(
+                data: (progress) => StationPreviewContent(
                   world: world,
                   stationId: stationId,
                   progress: progress,
@@ -59,16 +60,21 @@ class StationPreviewScreen extends ConsumerWidget {
   }
 }
 
-class _StationPreviewContent extends StatelessWidget {
-  const _StationPreviewContent({
+class StationPreviewContent extends StatelessWidget {
+  const StationPreviewContent({
+    super.key,
     required this.world,
     required this.stationId,
     required this.progress,
+    this.zoneLabel,
+    this.onStart,
   });
 
   final World world;
   final String stationId;
   final ProgressState progress;
+  final String? zoneLabel;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -82,15 +88,16 @@ class _StationPreviewContent extends StatelessWidget {
 
     final station = world.stations[stationIndex];
     final unlocked = progress.isStationUnlocked(world, station);
+    final record = progress.progressFor(world.worldId, station.id);
+    final bestStars = record?.bestStars ?? 0;
+    final bestPercent = record?.bestPercent ?? 0.0;
+    final percentValue = (bestPercent / 100).clamp(0.0, 1.0);
+    final description = _resolveLessonDescription(station);
     String? requirementMessage;
     if (!unlocked) {
-      if (stationIndex > 0) {
-        final previousStation = world.stations[stationIndex - 1];
-        requirementMessage =
-            'Pass ${previousStation.title} (>= ${previousStation.passPercent.toStringAsFixed(0)}%) to unlock this station.';
-      } else {
-        requirementMessage = 'This station is locked for now.';
-      }
+      requirementMessage = (stationIndex > 0)
+          ? 'Pass ${world.stations[stationIndex - 1].title} (>= ${world.stations[stationIndex - 1].passPercent.toStringAsFixed(0)}%) to unlock this station.'
+          : 'This station is locked for now.';
     }
 
     return SingleChildScrollView(
@@ -98,7 +105,15 @@ class _StationPreviewContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildStationHeader(context, station, unlocked),
+          _buildStationHeader(
+            context,
+            station,
+            unlocked,
+            percentValue,
+            bestStars,
+            bestPercent,
+            description,
+          ),
           const SizedBox(height: 20),
           MicroLessonCard(microLesson: station.microLesson),
           const SizedBox(height: 14),
@@ -125,59 +140,18 @@ class _StationPreviewContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (requirementMessage != null) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.redAccent.withValues(alpha: 0.24),
-                    Colors.redAccent.withValues(alpha: 0.08),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.redAccent.withValues(alpha: 0.7),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info_outline, color: Colors.redAccent),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      requirementMessage,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.white,
-                        height: 1.3,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _LockedRequirementBanner(message: requirementMessage),
             const SizedBox(height: 16),
           ],
           SizedBox(
             width: double.infinity,
             child: CandyButton(
-              label: 'Start',
+              label: 'Start Station',
               icon: Icons.play_arrow,
-              onPressed: unlocked
-                  ? () {
-                      final session = QuizSession.fromStation(
-                        world,
-                        station,
-                        seed: DateTime.now().millisecondsSinceEpoch,
-                      );
-                      Navigator.of(
-                        context,
-                      ).pushNamed(QuizScreen.routeName, arguments: session);
-                    }
-                  : null,
-              gradient: AppTheme.candyPulseGradient,
+              gradient: unlocked
+                  ? AppTheme.candyPulseGradient
+                  : AppTheme.buttonDisabledGradient,
+              onPressed: unlocked ? () => _handleStart(context, station) : null,
             ),
           ),
         ],
@@ -185,19 +159,31 @@ class _StationPreviewContent extends StatelessWidget {
     );
   }
 
+  void _handleStart(BuildContext context, Station station) {
+    if (onStart != null) {
+      onStart!();
+      return;
+    }
+    final session = QuizSession.fromStation(
+      world,
+      station,
+      seed: DateTime.now().millisecondsSinceEpoch,
+    );
+    Navigator.of(context).pushNamed(QuizScreen.routeName, arguments: session);
+  }
+
   Widget _buildStationHeader(
     BuildContext context,
     Station station,
     bool unlocked,
+    double percentValue,
+    int bestStars,
+    double bestPercent,
+    String description,
   ) {
     final gradient = unlocked
         ? AppTheme.stationCardGradient
         : AppTheme.lockedStationGradient;
-    final lessonTitle = station.microLesson.title.trim();
-    final description = lessonTitle.isEmpty || lessonTitle == 'Micro-lesson'
-        ? 'Master the checkpoint questions'
-        : lessonTitle;
-    final heroGraphic = _buildStationGraphic(station);
 
     return TiltSurface(
       child: Container(
@@ -253,16 +239,41 @@ class _StationPreviewContent extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        heroGraphic,
+                        _buildStationHero(station, percentValue),
                         const SizedBox(width: 14),
                         Expanded(
-                          child: Text(
-                            station.title,
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                station.title,
+                                style: Theme.of(context).textTheme.headlineSmall
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                              if (zoneLabel != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  zoneLabel!,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: Colors.white60),
                                 ),
+                              ],
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  StarRow(count: bestStars, size: 16),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    'Best ${bestPercent.toStringAsFixed(0)}%',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(color: Colors.white70),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -308,9 +319,32 @@ class _StationPreviewContent extends StatelessWidget {
     );
   }
 
-  Widget _buildStationGraphic(Station station) {
+  Widget _buildStationHero(Station station, double percentValue) {
+    const double ringSize = 88;
+    const double iconSize = 62;
+
+    return SizedBox(
+      width: ringSize,
+      height: ringSize,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CircularProgressIndicator(
+            value: percentValue,
+            strokeWidth: 5,
+            backgroundColor: Colors.white.withOpacity(0.15),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              Colors.cyanAccent.withOpacity(0.9),
+            ),
+          ),
+          _buildStationGraphic(station, iconSize),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStationGraphic(Station station, double size) {
     final asset = station.stationHeroAsset ?? station.stationSpriteAsset;
-    const double size = 70;
     if (asset != null) {
       return TiltSurface(
         maxTilt: 0.04,
@@ -355,8 +389,8 @@ class _StationPreviewContent extends StatelessWidget {
 
     final icon = station.isBoss ? Icons.bug_report : Icons.biotech;
     return Container(
-      width: 52,
-      height: 52,
+      width: size * 0.85,
+      height: size * 0.85,
       decoration: BoxDecoration(
         gradient: AppTheme.worldInfoGradient,
         borderRadius: BorderRadius.circular(16),
@@ -370,6 +404,14 @@ class _StationPreviewContent extends StatelessWidget {
       ),
       child: Icon(icon, color: Colors.white, size: 28),
     );
+  }
+
+  static String _resolveLessonDescription(Station station) {
+    final lessonTitle = station.microLesson.title.trim();
+    if (lessonTitle.isEmpty || lessonTitle == 'Micro-lesson') {
+      return 'Master the checkpoint questions';
+    }
+    return lessonTitle;
   }
 }
 
@@ -433,6 +475,47 @@ class _StationStatCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LockedRequirementBanner extends StatelessWidget {
+  const _LockedRequirementBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.redAccent.withOpacity(0.24),
+            Colors.redAccent.withOpacity(0.08),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.redAccent.withOpacity(0.7)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: Colors.redAccent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.white,
+                height: 1.3,
+              ),
+            ),
           ),
         ],
       ),
