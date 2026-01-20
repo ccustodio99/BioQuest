@@ -10,7 +10,7 @@
           "grade_level": 11,
           "track": "STEM"
       },
-      "cover_asset": "assets/world_1/cell_diagram_clean.png"
+      "cover_asset": "assets/content/world_1/cell_diagram_clean.png"
     },
     {
       "worldId": "world_2",

@@ -7,14 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/widgets/locked_tooltip_bubble.dart';
-import 'package:bioquest/features/map/widgets/level_popup_bubble.dart';
 import 'package:bioquest/features/map/map_depth_model.dart';
+import 'package:bioquest/features/map/map_path_helpers.dart';
 import 'package:bioquest/features/map/episode_layout.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/settings/settings_screen.dart';
-import 'package:bioquest/features/quiz/domain/quiz_session.dart';
-import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 import 'package:bioquest/features/worlds/world_select_screen.dart';
@@ -39,8 +37,6 @@ class MapScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final worldAsync = ref.watch(worldProvider);
     final progressAsync = ref.watch(progressControllerProvider);
-    final world = worldAsync.asData?.value;
-    final mapTitle = world != null ? '${world.title} Map' : 'BioQuest Map';
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -57,15 +53,7 @@ class MapScreen extends ConsumerWidget {
           padding: const EdgeInsets.only(left: 12),
           child: _brandIcon(context),
         ),
-        title: Text(
-          mapTitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: Colors.white,
-            letterSpacing: 0.4,
-          ),
-        ),
+        title: const SizedBox.shrink(),
         actions: [
           CandyIconButton(
             icon: Icons.public,
@@ -95,9 +83,21 @@ class MapScreen extends ConsumerWidget {
         ],
       ),
       body: CandyBackground(
-        backgroundOpacity: 0.55,
-        scrimOpacity: 0.28,
-        vignetteOpacity: 0.22,
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF1A0F2E),
+            Color(0xFF2D1B4E),
+            Color(0xFF1E3A5F),
+            Color(0xFF1F1133),
+            Color(0xFF0F0A1F),
+          ],
+          stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+        ),
+        backgroundOpacity: 0.25,
+        scrimOpacity: 0.24,
+        vignetteOpacity: 0.18,
         child: SafeArea(
           child: worldAsync.when(
             data: (world) => progressAsync.when(
@@ -254,7 +254,11 @@ class _MapError extends StatelessWidget {
   }
 }
 
-const MapCameraConfig _defaultMapCameraConfig = MapCameraConfig();
+const MapCameraConfig _defaultMapCameraConfig = MapCameraConfig(
+  pitch: 0.04,
+  yaw: 0.0,
+  perspectiveDepth: 0.001,
+);
 const MapLightingConfig _defaultMapLightingConfig = MapLightingConfig();
 
 /// Simple configuration for the map camera transform so the tilt can be tuned.
@@ -318,10 +322,11 @@ class _MapPath extends StatefulWidget {
 
 class _MapPathState extends State<_MapPath>
     with SingleTickerProviderStateMixin {
-  static const double _minTopPadding = 200;
+  static const double _minTopPadding = 210;
   static const double _minBottomPadding = 65;
   static const double _mapScrollBottomPadding = 60;
-  static const double _nodeHorizontalSafe = 27;
+  static const double _nodeHorizontalSafe = 32;
+  static const double _nodeSideMargin = 48;
   static const double _mapPlaneOverscanFactor = 1.45;
   static const double _mapPlaneEdgeFadeStrength = 0.56;
   static const List<double> _mapPlaneHorizontalFadeStops = [
@@ -432,18 +437,45 @@ class _MapPathState extends State<_MapPath>
             );
             final depthModel = MapDepthModel(
               contentHeight: layout.totalContentHeight,
+              taperConfig: const MapDepthTaperConfig(
+                minNodeScale: 0.86,
+                maxNodeScale: 1.06,
+                minPathWidth: 10.0,
+                maxPathWidth: 16.0,
+              ),
             );
             final lightDirection = _defaultMapLightingConfig.resolve(
               yaw: _defaultMapCameraConfig.yaw,
             );
+            final pathBaseGradient = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF6BD9FF), Color(0xFF9F82FF), Color(0xFFF49AD9)],
+            );
             final pathProgressGradient = const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFFFF7E0), Color(0xFFFEC65C), Color(0xFFFF5A1A)],
+              colors: [Color(0xFFFFD77A), Color(0xFFFF8BD3), Color(0xFF7CF3D8)],
             );
             final pathProgress = _calculatePathProgressForRange(
               startIndex: 0,
               stationCount: widget.world.stations.length,
+            );
+            final progressSummary = _MapProgressSummary.from(
+              world: widget.world,
+              progress: widget.progress,
+            );
+            final zoneDefinitions = _resolveZoneDefinitions(
+              world: widget.world,
+              boundaries: layout.boundaries,
+            );
+            final zoneInfo = _zoneDefinitionForIndex(
+              zoneDefinitions,
+              currentIndex,
+            );
+            final zoneMarkers = _buildZoneMarkers(
+              zones: zoneDefinitions,
+              layout: layout,
             );
             final nodeShadows = layout.uiPlacements
                 .map(
@@ -483,7 +515,7 @@ class _MapPathState extends State<_MapPath>
                     child: CustomPaint(
                       painter: MapPathPainter(
                         points: layout.pathPoints,
-                        gradient: AppTheme.candyPulseGradient,
+                        gradient: pathBaseGradient,
                         progressGradient: pathProgressGradient,
                         lightDirection: lightDirection,
                         depthModel: depthModel,
@@ -529,6 +561,19 @@ class _MapPathState extends State<_MapPath>
                         nodeSize: layout.nodeSize,
                       ),
                     ),
+                  for (final marker in zoneMarkers)
+                    Positioned(
+                      top: marker.y,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: _MapZoneMarker(
+                          label: marker.label,
+                          accent: marker.color,
+                          asset: marker.spriteAsset,
+                        ),
+                      ),
+                    ),
                   Positioned.fill(
                     child: IgnorePointer(
                       child: DecoratedBox(
@@ -551,7 +596,6 @@ class _MapPathState extends State<_MapPath>
                       behavior: HitTestBehavior.translucent,
                       onTap: () {
                         _LockedTooltipController.dismiss();
-                        _LevelPopupController.dismiss();
                       },
                     ),
                   ),
@@ -564,6 +608,10 @@ class _MapPathState extends State<_MapPath>
                         world: widget.world,
                         progress: widget.progress,
                         highlighted: placement.globalIndex == currentIndex,
+                        accentColor: _zoneDefinitionForIndex(
+                          zoneDefinitions,
+                          placement.globalIndex,
+                        ).color,
                         size: layout.nodeSize,
                         scrollController: _scrollController,
                         enableIdleAnimations: widget.enableIdleAnimations,
@@ -608,6 +656,16 @@ class _MapPathState extends State<_MapPath>
                   child: _ForegroundBubbleOverlay(
                     scrollOffsetNotifier: _scrollOffsetNotifier,
                     parallaxFactor: _foregroundParallaxFactor,
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: _MapHud(
+                    world: widget.world,
+                    summary: progressSummary,
+                    zone: zoneInfo,
                   ),
                 ),
               ],
@@ -731,6 +789,97 @@ class _MapPathState extends State<_MapPath>
     return ((completed + partial) / total).clamp(0.0, 1.0);
   }
 
+  List<_ZoneDefinition> _resolveZoneDefinitions({
+    required World world,
+    required List<EpisodeBoundary> boundaries,
+  }) {
+    if (world.worldId == 'world_1' && world.stations.length >= 29) {
+      return _bioQuestZoneDefinitions;
+    }
+
+    if (boundaries.isNotEmpty) {
+      return boundaries
+          .map((boundary) {
+            final episodeIndex = boundary.episodeIndex;
+            final sprite =
+                _fallbackZoneSprites[episodeIndex %
+                    _fallbackZoneSprites.length];
+            final color =
+                _fallbackZoneColors[episodeIndex % _fallbackZoneColors.length];
+            return _ZoneDefinition(
+              label: 'Zone ${episodeIndex + 1}',
+              startIndex: boundary.startGlobalIndex,
+              endIndex: boundary.endGlobalIndex,
+              color: color,
+              spriteAsset: sprite,
+            );
+          })
+          .toList(growable: false);
+    }
+
+    return [
+      _ZoneDefinition(
+        label: 'Zone 1',
+        startIndex: 0,
+        endIndex: math.max(0, world.stations.length - 1),
+        color: _fallbackZoneColors.first,
+        spriteAsset: _fallbackZoneSprites.first,
+      ),
+    ];
+  }
+
+  _ZoneDefinition _zoneDefinitionForIndex(
+    List<_ZoneDefinition> zones,
+    int index,
+  ) {
+    final resolvedIndex = index < 0 ? 0 : index;
+    for (final zone in zones) {
+      if (zone.containsIndex(resolvedIndex)) {
+        return zone;
+      }
+    }
+    return zones.isEmpty ? _bioQuestZoneDefinitions.first : zones.last;
+  }
+
+  List<_ZoneMarkerPlacement> _buildZoneMarkers({
+    required List<_ZoneDefinition> zones,
+    required _MapLayoutCache layout,
+  }) {
+    if (zones.isEmpty || layout.uiPlacements.isEmpty) {
+      return const [];
+    }
+
+    final placements = <_ZoneMarkerPlacement>[];
+    final minSpacing = layout.nodeSize * 1.4;
+    double lastY = -double.infinity;
+
+    for (final zone in zones) {
+      final startIndex = zone.startIndex.clamp(
+        0,
+        layout.uiPlacements.length - 1,
+      );
+      final anchor = layout.uiPlacements[startIndex].center;
+      var y = anchor.dy - layout.nodeSize * 1.25;
+      if (y < 16) {
+        y = 16;
+      }
+      if ((y - lastY).abs() < minSpacing) {
+        y = lastY + minSpacing;
+      }
+      placements.add(
+        _ZoneMarkerPlacement(
+          y: y,
+          label: zone.label,
+          color: zone.color,
+          spriteAsset: zone.spriteAsset,
+        ),
+      );
+      lastY = y;
+    }
+
+    return placements;
+  }
+
   List<ParallaxLayer> _mapParallaxLayers(BuildContext context) {
     final accentColor = AppTheme.worldInfoGradient.colors.isNotEmpty
         ? AppTheme.worldInfoGradient.colors.first.withOpacity(0.45)
@@ -777,6 +926,7 @@ class _MapPathState extends State<_MapPath>
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
           filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ),
       ParallaxLayer(
@@ -791,6 +941,7 @@ class _MapPathState extends State<_MapPath>
           color: Colors.white.withOpacity(0.35),
           colorBlendMode: BlendMode.screen,
           filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ),
       ParallaxLayer(
@@ -805,6 +956,7 @@ class _MapPathState extends State<_MapPath>
           color: Colors.white.withOpacity(0.4),
           colorBlendMode: BlendMode.screen,
           filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ),
       ParallaxLayer(
@@ -819,6 +971,7 @@ class _MapPathState extends State<_MapPath>
           color: Colors.white.withOpacity(0.35),
           colorBlendMode: BlendMode.screen,
           filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
         ),
       ),
       ParallaxLayer(
@@ -898,15 +1051,15 @@ class _MapPathState extends State<_MapPath>
 
   double _pathThickness(double width) {
     if (width < 360) {
-      return 20;
+      return 10;
     }
     if (width < 420) {
-      return 22;
+      return 12;
     }
     if (width < 600) {
-      return 26;
+      return 14;
     }
-    return 30;
+    return 16;
   }
 
   _MapLayoutCache _resolveLayout({
@@ -1240,11 +1393,16 @@ class _MapPathState extends State<_MapPath>
     required double contentHeight,
     List<double>? gapOffsets,
   }) {
-    const minXFraction = 0.21;
-    const maxXFraction = 0.79;
-    const sideScale = 1.10;
-    const amplitudeFraction = 0.22;
-    const secondaryFraction = 0.07;
+    const minXFraction = 0.25;
+    const maxXFraction = 0.75;
+    const sideScale = 1.05;
+    const amplitudeFraction = 0.185;
+    const secondaryFraction = 0.055;
+    const primaryCycleCount = 3.1;
+    const secondaryCycleCount = 5.4;
+    const rippleVerticalFactor = 0.65;
+    const rippleProgressFactor = 0.6;
+    const rippleStrength = 0.25;
 
     final centerX = width * 0.5;
     final amplitude = width * amplitudeFraction * 0.90;
@@ -1252,25 +1410,42 @@ class _MapPathState extends State<_MapPath>
     final minX = width * (minXFraction * sideScale);
     final maxX = width * (1.0 - (1.0 - maxXFraction) * sideScale);
     final nodeRadius = nodeSize / 2;
-    final minDy = topPadding + nodeRadius;
-    final maxDy = contentHeight - (bottomPadding + nodeRadius);
-    final safeMinX = math.max(
-      minX + nodeRadius,
-      nodeRadius + _nodeHorizontalSafe,
-    );
-    final safeMaxX = math.min(
-      maxX - nodeRadius,
-      width - (nodeRadius + _nodeHorizontalSafe),
-    );
+    final horizontalMargin = math.min(_nodeSideMargin, width * 0.25);
+    final minXWithMargin = minX + horizontalMargin;
+    final maxXWithMargin = maxX - horizontalMargin;
+    final inset = nodeRadius + _nodeHorizontalSafe + horizontalMargin;
+    final safeMinX = math.max(minXWithMargin + nodeRadius, inset);
+    final safeMaxX = math.min(maxXWithMargin - nodeRadius, width - inset);
     final clampedMinX = math.min(safeMinX, safeMaxX);
     final clampedMaxX = math.max(safeMinX, safeMaxX);
+    final minDy = topPadding + nodeRadius;
+    final maxDy = contentHeight - (bottomPadding + nodeRadius);
+
     return List.generate(count, (index) {
       final verticalIndex = count - 1 - index;
-      final wave = math.sin(index * 0.9);
-      final wave2 = math.sin(index * 1.65 + 0.6);
-      var dx = (centerX + wave * amplitude + wave2 * secondary)
-          .clamp(minX, maxX)
-          .toDouble();
+      final progress = count <= 1 ? 0.0 : index / math.max(1, count - 1);
+      final primaryWave = math.sin(
+        progress * math.pi * primaryCycleCount + math.pi / 5,
+      );
+      final secondaryWave = math.sin(
+        progress * math.pi * secondaryCycleCount + math.pi / 8,
+      );
+      final rippleWave = math.sin(
+        verticalIndex * rippleVerticalFactor +
+            progress * math.pi * rippleProgressFactor,
+      );
+      final amplitudeScale = 0.6 + (1.0 - (progress - 0.5).abs()) * 0.75;
+      var dx =
+          centerX +
+          primaryWave * amplitude * amplitudeScale +
+          secondaryWave * secondary * (0.7 + progress * 0.35) +
+          rippleWave * secondary * rippleStrength;
+      final turnOffset = calculateHorizontalTurnOffset(
+        width: width,
+        progress: progress,
+      );
+      dx += turnOffset;
+      dx = dx.clamp(minX, maxX).toDouble();
       dx = dx.clamp(clampedMinX, clampedMaxX).toDouble();
       final gapOffset = (gapOffsets != null && index < gapOffsets.length)
           ? gapOffsets[index]
@@ -1479,15 +1654,633 @@ class _MapPathState extends State<_MapPath>
       _initialScrollPerformed = true;
     });
   }
+}
 
-  // Keep idle animations off in widget tests so pumpAndSettle can complete.
-  bool _isTestEnvironment() {
-    var isTest = false;
-    assert(() {
-      isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
-      return true;
-    }());
-    return isTest;
+class _MapProgressSummary {
+  const _MapProgressSummary({
+    required this.completedCount,
+    required this.totalStars,
+    required this.totalStations,
+  });
+
+  final int completedCount;
+  final int totalStars;
+  final int totalStations;
+
+  double get completionRatio =>
+      totalStations <= 0 ? 0.0 : completedCount / totalStations;
+  int get progressPercent => (completionRatio * 100).round();
+  int get maxStars => totalStations * 3;
+
+  static _MapProgressSummary from({
+    required World world,
+    required ProgressState progress,
+  }) {
+    var completed = 0;
+    var stars = 0;
+    for (final station in world.stations) {
+      final record = progress.progressFor(world.worldId, station.id);
+      if (record == null) {
+        continue;
+      }
+      stars += record.bestStars;
+      if (record.bestPercent >= station.passPercent) {
+        completed += 1;
+      }
+    }
+    return _MapProgressSummary(
+      completedCount: completed,
+      totalStars: stars,
+      totalStations: world.stations.length,
+    );
+  }
+}
+
+class _ZoneDefinition {
+  const _ZoneDefinition({
+    required this.label,
+    required this.startIndex,
+    required this.endIndex,
+    required this.color,
+    required this.spriteAsset,
+  });
+
+  final String label;
+  final int startIndex;
+  final int endIndex;
+  final Color color;
+  final String spriteAsset;
+
+  bool containsIndex(int index) => index >= startIndex && index <= endIndex;
+}
+
+class _ZoneMarkerPlacement {
+  const _ZoneMarkerPlacement({
+    required this.y,
+    required this.label,
+    required this.color,
+    required this.spriteAsset,
+  });
+
+  final double y;
+  final String label;
+  final Color color;
+  final String spriteAsset;
+}
+
+const List<_ZoneDefinition> _bioQuestZoneDefinitions = [
+  _ZoneDefinition(
+    label: 'Cell Foundations',
+    startIndex: 0,
+    endIndex: 4,
+    color: Color(0xFFFF7BAA),
+    spriteAsset: 'assets/sprites/unit_cells/cell_theory_icon.png',
+  ),
+  _ZoneDefinition(
+    label: 'Cell Division',
+    startIndex: 5,
+    endIndex: 8,
+    color: Color(0xFFB196FF),
+    spriteAsset: 'assets/sprites/unit_cells/mitosis_metaphase_2n6.png',
+  ),
+  _ZoneDefinition(
+    label: 'Membrane Kingdom',
+    startIndex: 9,
+    endIndex: 11,
+    color: Color(0xFF6BE3FF),
+    spriteAsset: 'assets/sprites/unit_membranes/membrane_structure_ring.png',
+  ),
+  _ZoneDefinition(
+    label: 'Biochemistry Forest',
+    startIndex: 12,
+    endIndex: 17,
+    color: Color(0xFFFFD27C),
+    spriteAsset:
+        'assets/sprites/unit_metabolism/macromolecule_protein_block.png',
+  ),
+  _ZoneDefinition(
+    label: 'Sunlight Valley',
+    startIndex: 18,
+    endIndex: 21,
+    color: Color(0xFF7CF3D8),
+    spriteAsset:
+        'assets/sprites/unit_metabolism/photosynthesis_overview_icon.png',
+  ),
+  _ZoneDefinition(
+    label: 'Energy Powerhouse',
+    startIndex: 22,
+    endIndex: 28,
+    color: Color(0xFFFF9CEB),
+    spriteAsset:
+        'assets/sprites/unit_metabolism/mitochondrion_ets_chemiosmosis.png',
+  ),
+];
+
+const List<Color> _fallbackZoneColors = [
+  Color(0xFF7CF3D8),
+  Color(0xFFFF8BD3),
+  Color(0xFF9F82FF),
+];
+
+const List<String> _fallbackZoneSprites = [
+  'assets/sprites/unit_cells/microbe_spikeball_teal.png',
+  'assets/sprites/unit_membranes/fluid_mosaic_tile.png',
+  'assets/sprites/unit_metabolism/atp_token_gem.png',
+];
+
+class _MapHud extends StatelessWidget {
+  const _MapHud({
+    required this.world,
+    required this.summary,
+    required this.zone,
+  });
+
+  final World world;
+  final _MapProgressSummary summary;
+  final _ZoneDefinition zone;
+
+  @override
+  Widget build(BuildContext context) {
+    final appBarHeight =
+        AppBarTheme.of(context).toolbarHeight ?? kToolbarHeight;
+    final title = world.title.isNotEmpty ? world.title : 'BioQuest Map';
+    final subtitle = world.subtitle.isNotEmpty
+        ? world.subtitle
+        : 'Follow the biology trail.';
+
+    return IgnorePointer(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, appBarHeight + 8, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _MapProgressBar(value: summary.completionRatio),
+            const SizedBox(height: 14),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isNarrow = constraints.maxWidth < 360;
+                final statSize = isNarrow ? 72.0 : 82.0;
+                final stats = Flex(
+                  direction: isNarrow ? Axis.horizontal : Axis.vertical,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _MapStatCard(
+                      size: statSize,
+                      label: 'Stars',
+                      value: summary.totalStars.toString(),
+                      helper: '${summary.totalStars}/${summary.maxStars}',
+                      accent: const Color(0xFFFFD770),
+                      asset: 'assets/sprites/unit_metabolism/atp_token_gem.png',
+                      gradient: AppTheme.unlockedStationGradient,
+                    ),
+                    SizedBox(
+                      width: isNarrow ? 10 : 0,
+                      height: isNarrow ? 0 : 10,
+                    ),
+                    _MapStatCard(
+                      size: statSize,
+                      label: 'Complete',
+                      value: summary.completedCount.toString(),
+                      helper:
+                          '${summary.completedCount}/${summary.totalStations}',
+                      accent: const Color(0xFF7CF3D8),
+                      asset:
+                          'assets/sprites/unit_cells/cell_icon_generic_cross_section.png',
+                      gradient: AppTheme.stationCardGradient,
+                    ),
+                  ],
+                );
+
+                final titleBlock = _MapTitleBlock(
+                  title: title,
+                  subtitle: subtitle,
+                  accent: zone.color,
+                  asset: 'assets/branding/bioquest_quizpath_icon.png',
+                );
+
+                if (isNarrow) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleBlock,
+                      const SizedBox(height: 12),
+                      Align(alignment: Alignment.centerRight, child: stats),
+                    ],
+                  );
+                }
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: titleBlock),
+                    const SizedBox(width: 12),
+                    stats,
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.center,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  _MapInfoChip(
+                    label: 'Current Zone',
+                    value: zone.label,
+                    asset: zone.spriteAsset,
+                    accent: zone.color,
+                  ),
+                  _MapInfoChip(
+                    label: 'Progress',
+                    value: '${summary.progressPercent}%',
+                    asset:
+                        'assets/sprites/unit_metabolism/atp_accounting_calculator.png',
+                    accent: AppTheme.worldInfoGradient.colors.first,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MapProgressBar extends StatelessWidget {
+  const _MapProgressBar({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = value.clamp(0.0, 1.0);
+    const progressGradient = LinearGradient(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+      colors: [
+        Color(0xFFFF8BD3),
+        Color(0xFF9F82FF),
+        Color(0xFF6BD9FF),
+        Color(0xFF7CF3D8),
+      ],
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        height: 6,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.12),
+          border: Border.all(color: Colors.white.withOpacity(0.2)),
+        ),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: clamped),
+          duration: const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
+          builder: (context, progress, child) {
+            return FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: progress,
+              child: child,
+            );
+          },
+          child: DecoratedBox(
+            decoration: const BoxDecoration(gradient: progressGradient),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MapTitleBlock extends StatelessWidget {
+  const _MapTitleBlock({
+    required this.title,
+    required this.subtitle,
+    required this.accent,
+    required this.asset,
+  });
+
+  final String title;
+  final String subtitle;
+  final Color accent;
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
+    final titleGradient = const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFFF8BD3), Color(0xFF9F82FF), Color(0xFF6BD9FF)],
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.black.withOpacity(0.35),
+            border: Border.all(color: accent.withOpacity(0.7), width: 2),
+            boxShadow: [tokens.softShadow],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: _MapSpriteIcon(
+              asset: asset,
+              size: 38,
+              tint: Colors.white.withOpacity(0.92),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (bounds) => titleGradient.createShader(bounds),
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black.withOpacity(0.4),
+                        blurRadius: 14,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: Colors.white.withOpacity(0.75),
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MapStatCard extends StatelessWidget {
+  const _MapStatCard({
+    required this.label,
+    required this.value,
+    required this.asset,
+    required this.gradient,
+    required this.accent,
+    this.size,
+    this.helper,
+  });
+
+  final String label;
+  final String value;
+  final String asset;
+  final Gradient gradient;
+  final Color accent;
+  final double? size;
+  final String? helper;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
+
+    final card = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.18)),
+        boxShadow: [tokens.softShadow],
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _MapSpriteIcon(
+              asset: asset,
+              size: 22,
+              tint: Colors.white.withOpacity(0.95),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (helper != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                helper!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: Colors.white.withOpacity(0.7),
+                  fontSize: 11,
+                ),
+              ),
+            ],
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: accent.withOpacity(0.9),
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (size == null) {
+      return card;
+    }
+    return SizedBox(width: size, height: size, child: card);
+  }
+}
+
+class _MapInfoChip extends StatelessWidget {
+  const _MapInfoChip({
+    required this.label,
+    required this.value,
+    required this.asset,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final String asset;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens =
+        Theme.of(context).extension<BioCandyTokens>() ??
+        AppTheme.bioCandyTokens;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(color: accent.withOpacity(0.45)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withOpacity(0.08),
+            Colors.black.withOpacity(0.28),
+          ],
+        ),
+        boxShadow: [tokens.softShadow],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _MapSpriteIcon(
+            asset: asset,
+            size: 20,
+            tint: Colors.white.withOpacity(0.9),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: Colors.white.withOpacity(0.7),
+                  fontSize: 11,
+                ),
+              ),
+              Text(
+                value,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MapSpriteIcon extends StatelessWidget {
+  const _MapSpriteIcon({required this.asset, required this.size, this.tint});
+
+  final String asset;
+  final double size;
+  final Color? tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      asset,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      color: tint,
+      colorBlendMode: BlendMode.screen,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _MapZoneMarker extends StatelessWidget {
+  const _MapZoneMarker({
+    required this.label,
+    required this.accent,
+    required this.asset,
+  });
+
+  final String label;
+  final Color accent;
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _MapSpriteIcon(
+                asset: asset,
+                size: 22,
+                tint: accent.withValues(alpha: 0.9),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: accent.withValues(alpha: 0.95),
+                  fontWeight: FontWeight.w700,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      blurRadius: 10,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Container(
+            width: 150,
+            height: 3,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  accent.withValues(alpha: 0.9),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -1793,6 +2586,8 @@ class _ForegroundBubbleOverlay extends StatelessWidget {
             color: const Color(0xFF8CE6FF).withOpacity(_bubbleOpacity),
             colorBlendMode: BlendMode.screen,
             filterQuality: FilterQuality.high,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
           ),
         ),
       ),
@@ -1806,6 +2601,7 @@ class _StationNodeButton extends StatefulWidget {
     required this.world,
     required this.progress,
     required this.highlighted,
+    required this.accentColor,
     required this.size,
     required this.scrollController,
     required this.enableIdleAnimations,
@@ -1817,6 +2613,7 @@ class _StationNodeButton extends StatefulWidget {
   final World world;
   final ProgressState progress;
   final bool highlighted;
+  final Color accentColor;
   final double size;
   final ScrollController scrollController;
   final bool enableIdleAnimations;
@@ -1843,33 +2640,32 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
       widget.station.id,
     );
     final bestStars = progressRecord?.bestStars ?? 0;
-    final bestPercent = progressRecord?.bestPercent ?? 0;
     final nodeState = _resolveNodeState(unlocked, bestStars);
     final message = _lockedMessage(widget.world, widget.station);
+    final badge = widget.station.isBoss
+        ? StationNodeBadge.boss
+        : widget.station.isCheckpoint
+        ? StationNodeBadge.checkpoint
+        : null;
+    final titleColor = unlocked
+        ? (bestStars > 0
+              ? widget.accentColor.withValues(alpha: 0.95)
+              : Colors.white.withValues(alpha: 0.9))
+        : Colors.white.withValues(alpha: 0.5);
     void _openStationPreview() {
       _LockedTooltipController.dismiss();
-      _LevelPopupController.dismiss();
-      Navigator.of(
-        context,
-      ).pushNamed(StationPreviewScreen.routeName, arguments: widget.station.id);
-    }
-
-    void _startQuizDirectly() {
-      _LockedTooltipController.dismiss();
-      _LevelPopupController.dismiss();
-      final session = QuizSession.fromStation(
-        widget.world,
-        widget.station,
-        seed: DateTime.now().millisecondsSinceEpoch,
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          settings: const RouteSettings(name: StationPreviewScreen.routeName),
+          builder: (_) => StationPreviewScreen(stationId: widget.station.id),
+        ),
       );
-      Navigator.of(context).pushNamed(QuizScreen.routeName, arguments: session);
     }
 
     final semanticsValue = _stateLabel(nodeState);
 
     void handleTap() {
       _LockedTooltipController.dismiss();
-      _LevelPopupController.dismiss();
       if (!unlocked) {
         _LockedTooltipController.show(
           context: context,
@@ -1878,38 +2674,61 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
         );
         return;
       }
-      _LevelPopupController.show(
-        context: context,
-        link: _layerLink,
-        station: widget.station,
-        bestPercent: bestPercent,
-        bestStars: bestStars,
-        nodeSize: Size.square(widget.size),
-        scrollController: widget.scrollController,
-        onStart: _openStationPreview,
-      );
+      _openStationPreview();
     }
 
-    final button = Material(
-      color: Colors.transparent,
-      child: InkResponse(
-        onTap: handleTap,
-        radius: widget.size * 0.65,
-        containedInkWell: true,
-        highlightShape: BoxShape.circle,
-        child: CompositedTransformTarget(
-          link: _layerLink,
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
+    final button = ExcludeSemantics(
+      child: Material(
+        color: Colors.transparent,
+        child: InkResponse(
+          onTap: handleTap,
+          radius: widget.size * 0.7,
+          containedInkWell: false,
+          highlightShape: BoxShape.circle,
+          excludeFromSemantics: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              StationNodeIcon(
-                state: nodeState,
-                highlighted: widget.highlighted,
-                size: widget.size,
-                enableIdleAnimations: widget.enableIdleAnimations,
-                depthT: depthStyle.depthT,
-                lightDirection: widget.lightDirection,
+              CompositedTransformTarget(
+                link: _layerLink,
+                child: StationNodeIcon(
+                  state: nodeState,
+                  stationAsset: widget.station.stationSpriteAsset,
+                  accentColor: widget.accentColor,
+                  highlighted: widget.highlighted,
+                  badge: badge,
+                  size: widget.size,
+                  enableIdleAnimations: widget.enableIdleAnimations,
+                  depthT: depthStyle.depthT,
+                  lightDirection: widget.lightDirection,
+                ),
+              ),
+              const SizedBox(height: 6),
+              _NodeStars(
+                stars: bestStars,
+                unlocked: unlocked,
+                accentColor: widget.accentColor,
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: widget.size * 1.6,
+                child: Text(
+                  widget.station.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: titleColor,
+                    fontWeight: FontWeight.w600,
+                    height: 1.2,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        blurRadius: 8,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -1944,13 +2763,50 @@ class _StationNodeButtonState extends State<_StationNodeButton> {
       button: true,
       label: widget.station.title,
       value: semanticsValue,
-      onTap: unlocked ? _startQuizDirectly : handleTap,
+      onTap: unlocked ? _openStationPreview : handleTap,
       child: Transform.scale(
         scale: depthStyle.scale,
         alignment: Alignment.center,
         transformHitTests: true,
         child: decoratedNode,
       ),
+    );
+  }
+}
+
+class _NodeStars extends StatelessWidget {
+  const _NodeStars({
+    required this.stars,
+    required this.unlocked,
+    required this.accentColor,
+  });
+
+  final int stars;
+  final bool unlocked;
+  final Color accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeColor = unlocked
+        ? (Color.lerp(accentColor, const Color(0xFFFFD770), 0.55) ??
+              const Color(0xFFFFD770))
+        : Colors.white.withValues(alpha: 0.25);
+    final inactiveColor = Colors.white.withValues(alpha: 0.2);
+    final iconSize = MediaQuery.sizeOf(context).width < 360 ? 12.0 : 14.0;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (index) {
+        final filled = stars > index;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 1),
+          child: Icon(
+            Icons.star_rounded,
+            size: iconSize,
+            color: filled ? activeColor : inactiveColor,
+          ),
+        );
+      }),
     );
   }
 }
@@ -2008,420 +2864,13 @@ class _LockedTooltipController {
   }
 }
 
-class _LevelPopupController {
-  static OverlayEntry? _entry;
-  static const double _bubbleMinWidth = 160;
-  static const double _bubbleMaxWidth = 230;
-  static const double _bubbleBaseHeight = 160;
-  static const double _bubbleProgressHeight = 26;
-  static const double _bubbleStarsHeight = 18;
-  static const double _pointerExtent = 10;
-  static const double _verticalGap = 8;
-  static const double _sideGap = 10;
-  static const double _edgePadding = 16;
-
-  static void show({
-    required BuildContext context,
-    required LayerLink link,
-    required Station station,
-    required double bestPercent,
-    required int bestStars,
-    required Size nodeSize,
-    required ScrollController scrollController,
-    required VoidCallback onStart,
-  }) {
-    dismiss();
-    final overlay = Overlay.of(context, rootOverlay: true);
-    final renderObject = context.findRenderObject();
-    final renderBox = renderObject is RenderBox ? renderObject : null;
-    final resolvedNodeSize = renderBox?.size ?? nodeSize;
-    final nodeCenter = renderBox?.localToGlobal(
-      resolvedNodeSize.center(Offset.zero),
-    );
-    final placement = _resolvePlacement(
-      context: context,
-      nodeCenter: nodeCenter,
-      nodeSize: resolvedNodeSize,
-      bestPercent: bestPercent,
-      bestStars: bestStars,
-    );
-    if (nodeCenter != null && scrollController.hasClients) {
-      final nodeRect = Rect.fromCenter(
-        center: nodeCenter,
-        width: resolvedNodeSize.width,
-        height: resolvedNodeSize.height,
-      );
-      _autoPanIfNeeded(
-        context: context,
-        scrollController: scrollController,
-        nodeRect: nodeRect,
-        placement: placement,
-        bubbleSize: Size(
-          _bubbleMaxWidth,
-          _estimatedBubbleHeight(bestPercent, bestStars),
-        ),
-      );
-    }
-    late final OverlayEntry entry;
-    entry = OverlayEntry(
-      builder: (context) => Positioned.fill(
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: () => _dismissIfActive(entry),
-              ),
-            ),
-            CompositedTransformFollower(
-              link: link,
-              showWhenUnlinked: false,
-              targetAnchor: placement.targetAnchor,
-              followerAnchor: placement.followerAnchor,
-              offset: placement.offset,
-              child: LevelPopupBubble(
-                station: station,
-                bestPercent: bestPercent,
-                bestStars: bestStars,
-                pointerDirection: placement.pointerDirection,
-                pointerOffset: placement.pointerOffset,
-                minWidth: _bubbleMinWidth,
-                maxWidth: _bubbleMaxWidth,
-                onStart: () {
-                  _dismissIfActive(entry);
-                  onStart();
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    _entry = entry;
-    overlay.insert(entry);
-  }
-
-  static void _dismissIfActive(OverlayEntry entry) {
-    if (_entry == entry) {
-      dismiss();
-    }
-  }
-
-  static void dismiss() {
-    _entry?.remove();
-    _entry = null;
-  }
-
-  static _PopupPlacement _resolvePlacement({
-    required BuildContext context,
-    required Offset? nodeCenter,
-    required Size nodeSize,
-    required double bestPercent,
-    required int bestStars,
-  }) {
-    final safeRect = _safeRect(context);
-    final center = nodeCenter ?? safeRect.center;
-    final nodeTop = center.dy - nodeSize.height / 2;
-    final nodeBottom = center.dy + nodeSize.height / 2;
-    final spaceAbove = nodeTop - safeRect.top;
-    final spaceBelow = safeRect.bottom - nodeBottom;
-    final spaceLeft = center.dx - safeRect.left;
-    final spaceRight = safeRect.right - center.dx;
-    final bubbleHeight = _estimatedBubbleHeight(bestPercent, bestStars);
-    final fitsAbove =
-        spaceAbove >= bubbleHeight + _pointerExtent + _verticalGap;
-    final fitsBelow =
-        spaceBelow >= bubbleHeight + _pointerExtent + _verticalGap;
-    final desiredLeft = center.dx - _bubbleMaxWidth / 2;
-    final desiredRight = center.dx + _bubbleMaxWidth / 2;
-    final overflowLeft = safeRect.left - desiredLeft;
-    final overflowRight = desiredRight - safeRect.right;
-    final maxOverflow = math.max(overflowLeft, overflowRight);
-    final largeOverflow = maxOverflow > _bubbleMaxWidth * 0.25;
-
-    if (!fitsAbove && !fitsBelow) {
-      return _sidePlacement(
-        center: center,
-        bubbleHeight: bubbleHeight,
-        safeRect: safeRect,
-        spaceLeft: spaceLeft,
-        spaceRight: spaceRight,
-      );
-    }
-
-    if (largeOverflow &&
-        (spaceLeft >= _bubbleMaxWidth + _sideGap ||
-            spaceRight >= _bubbleMaxWidth + _sideGap)) {
-      return _sidePlacement(
-        center: center,
-        bubbleHeight: bubbleHeight,
-        safeRect: safeRect,
-        spaceLeft: spaceLeft,
-        spaceRight: spaceRight,
-      );
-    }
-
-    final useAbove = fitsAbove && (!fitsBelow || spaceAbove >= spaceBelow);
-    if (useAbove) {
-      final shiftX = _horizontalShift(
-        center: center,
-        bubbleWidth: _bubbleMaxWidth,
-        safeRect: safeRect,
-      );
-      final pointerShiftX = _pointerShift(
-        shift: -shiftX,
-        extent: _bubbleMaxWidth / 2 - 16,
-      );
-      return _PopupPlacement(
-        targetAnchor: Alignment.topCenter,
-        followerAnchor: Alignment.bottomCenter,
-        offset: Offset(shiftX, -_verticalGap),
-        pointerDirection: BubblePointerDirection.down,
-        pointerOffset: Offset(pointerShiftX, -1),
-      );
-    }
-
-    final shiftX = _horizontalShift(
-      center: center,
-      bubbleWidth: _bubbleMaxWidth,
-      safeRect: safeRect,
-    );
-    final pointerShiftX = _pointerShift(
-      shift: -shiftX,
-      extent: _bubbleMaxWidth / 2 - 16,
-    );
-    return _PopupPlacement(
-      targetAnchor: Alignment.bottomCenter,
-      followerAnchor: Alignment.topCenter,
-      offset: Offset(shiftX, _verticalGap),
-      pointerDirection: BubblePointerDirection.up,
-      pointerOffset: Offset(pointerShiftX, 1),
-    );
-  }
-
-  static void _autoPanIfNeeded({
-    required BuildContext context,
-    required ScrollController scrollController,
-    required Rect nodeRect,
-    required _PopupPlacement placement,
-    required Size bubbleSize,
-  }) {
-    final safeRect = _safeRect(context);
-    final bubbleRect = _bubbleRectForPlacement(
-      nodeRect: nodeRect,
-      placement: placement,
-      bubbleSize: bubbleSize,
-    );
-    final extendedBubbleRect = _extendForPointer(
-      bubbleRect,
-      placement.pointerDirection,
-    );
-    final combinedRect = nodeRect.expandToInclude(extendedBubbleRect);
-
-    double delta = 0.0;
-    if (combinedRect.top < safeRect.top) {
-      delta = combinedRect.top - safeRect.top;
-    } else if (combinedRect.bottom > safeRect.bottom) {
-      delta = combinedRect.bottom - safeRect.bottom;
-    }
-
-    if (delta.abs() < 1) {
-      return;
-    }
-
-    final position = scrollController.position;
-    final target = (position.pixels + delta)
-        .clamp(position.minScrollExtent, position.maxScrollExtent)
-        .toDouble();
-    if ((target - position.pixels).abs() < 1) {
-      return;
-    }
-
-    scrollController.animateTo(
-      target,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
-  static Rect _safeRect(BuildContext context) {
-    final screenSize = MediaQuery.sizeOf(context);
-    final padding = MediaQuery.paddingOf(context);
-    return Rect.fromLTWH(
-      padding.left + _edgePadding,
-      padding.top + _edgePadding,
-      screenSize.width - padding.left - padding.right - _edgePadding * 2,
-      screenSize.height - padding.top - padding.bottom - _edgePadding * 2,
-    );
-  }
-
-  static Rect _bubbleRectForPlacement({
-    required Rect nodeRect,
-    required _PopupPlacement placement,
-    required Size bubbleSize,
-  }) {
-    final targetPoint = _anchorPoint(nodeRect, placement.targetAnchor);
-    final followerPoint = targetPoint + placement.offset;
-    final followerOffset = _alignmentOffset(
-      bubbleSize,
-      placement.followerAnchor,
-    );
-    return Rect.fromLTWH(
-      followerPoint.dx - followerOffset.dx,
-      followerPoint.dy - followerOffset.dy,
-      bubbleSize.width,
-      bubbleSize.height,
-    );
-  }
-
-  static Offset _anchorPoint(Rect rect, Alignment alignment) {
-    return Offset(
-      rect.left + (alignment.x + 1) * 0.5 * rect.width,
-      rect.top + (alignment.y + 1) * 0.5 * rect.height,
-    );
-  }
-
-  static Offset _alignmentOffset(Size size, Alignment alignment) {
-    return Offset(
-      (alignment.x + 1) * 0.5 * size.width,
-      (alignment.y + 1) * 0.5 * size.height,
-    );
-  }
-
-  static Rect _extendForPointer(Rect rect, BubblePointerDirection direction) {
-    switch (direction) {
-      case BubblePointerDirection.down:
-        return Rect.fromLTRB(
-          rect.left,
-          rect.top,
-          rect.right,
-          rect.bottom + _pointerExtent,
-        );
-      case BubblePointerDirection.up:
-        return Rect.fromLTRB(
-          rect.left,
-          rect.top - _pointerExtent,
-          rect.right,
-          rect.bottom,
-        );
-      case BubblePointerDirection.left:
-        return Rect.fromLTRB(
-          rect.left - _pointerExtent,
-          rect.top,
-          rect.right,
-          rect.bottom,
-        );
-      case BubblePointerDirection.right:
-        return Rect.fromLTRB(
-          rect.left,
-          rect.top,
-          rect.right + _pointerExtent,
-          rect.bottom,
-        );
-    }
-  }
-
-  static _PopupPlacement _sidePlacement({
-    required Offset center,
-    required double bubbleHeight,
-    required Rect safeRect,
-    required double spaceLeft,
-    required double spaceRight,
-  }) {
-    final useRight = spaceRight >= spaceLeft;
-    final baseOffset = Offset(useRight ? _sideGap : -_sideGap, 0);
-    final shiftY = _verticalShift(
-      center: center,
-      bubbleHeight: bubbleHeight,
-      safeRect: safeRect,
-    );
-    final pointerShiftY = _pointerShift(
-      shift: -shiftY,
-      extent: bubbleHeight / 2 - 16,
-    );
-    return _PopupPlacement(
-      targetAnchor: useRight ? Alignment.centerRight : Alignment.centerLeft,
-      followerAnchor: useRight ? Alignment.centerLeft : Alignment.centerRight,
-      offset: baseOffset + Offset(0, shiftY),
-      pointerDirection: useRight
-          ? BubblePointerDirection.left
-          : BubblePointerDirection.right,
-      pointerOffset: Offset(useRight ? -1 : 1, pointerShiftY),
-    );
-  }
-
-  static double _estimatedBubbleHeight(double bestPercent, int bestStars) {
-    var height = _bubbleBaseHeight;
-    if (bestPercent > 0 || bestStars > 0) {
-      height += _bubbleProgressHeight;
-    }
-    if (bestStars > 0) {
-      height += _bubbleStarsHeight;
-    }
-    return height;
-  }
-
-  static double _horizontalShift({
-    required Offset center,
-    required double bubbleWidth,
-    required Rect safeRect,
-  }) {
-    final desiredLeft = center.dx - bubbleWidth / 2;
-    final desiredRight = center.dx + bubbleWidth / 2;
-    if (desiredLeft < safeRect.left) {
-      return safeRect.left - desiredLeft;
-    }
-    if (desiredRight > safeRect.right) {
-      return safeRect.right - desiredRight;
-    }
-    return 0;
-  }
-
-  static double _verticalShift({
-    required Offset center,
-    required double bubbleHeight,
-    required Rect safeRect,
-  }) {
-    final desiredTop = center.dy - bubbleHeight / 2;
-    final desiredBottom = center.dy + bubbleHeight / 2;
-    if (desiredTop < safeRect.top) {
-      return safeRect.top - desiredTop;
-    }
-    if (desiredBottom > safeRect.bottom) {
-      return safeRect.bottom - desiredBottom;
-    }
-    return 0;
-  }
-
-  static double _pointerShift({required double shift, required double extent}) {
-    if (extent <= 0) {
-      return 0;
-    }
-    if (shift > extent) {
-      return extent;
-    }
-    if (shift < -extent) {
-      return -extent;
-    }
-    return shift;
-  }
-}
-
-class _PopupPlacement {
-  const _PopupPlacement({
-    required this.targetAnchor,
-    required this.followerAnchor,
-    required this.offset,
-    required this.pointerDirection,
-    required this.pointerOffset,
-  });
-
-  final Alignment targetAnchor;
-  final Alignment followerAnchor;
-  final Offset offset;
-  final BubblePointerDirection pointerDirection;
-  final Offset pointerOffset;
+bool _isTestEnvironment() {
+  var isTest = false;
+  assert(() {
+    isTest = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    return true;
+  }());
+  return isTest;
 }
 
 class _EmptyMapState extends StatelessWidget {
@@ -2480,8 +2929,7 @@ String _lockedMessage(World world, Station station) {
   if (index <= 0) {
     return 'This station is locked for now.';
   }
-  final previous = world.stations[index - 1];
-  return 'Pass ${previous.title} (>= ${previous.passPercent.toStringAsFixed(0)}%) to unlock ${station.title}.';
+  return 'Finish the previous station to unlock this.';
 }
 
 String _stateLabel(StationNodeState state) {

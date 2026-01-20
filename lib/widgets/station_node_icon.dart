@@ -12,6 +12,8 @@ class StationNodeIcon extends StatefulWidget {
   const StationNodeIcon({
     super.key,
     required this.state,
+    this.stationAsset,
+    this.accentColor,
     this.size,
     this.highlighted = false,
     this.enableIdleAnimations = true,
@@ -21,6 +23,8 @@ class StationNodeIcon extends StatefulWidget {
   });
 
   final StationNodeState state;
+  final String? stationAsset;
+  final Color? accentColor;
   final double? size;
   final bool highlighted;
   final bool enableIdleAnimations;
@@ -221,24 +225,51 @@ class _StationNodeIconState extends State<StationNodeIcon>
   Widget build(BuildContext context) {
     final resolvedSize = widget.size ?? _responsiveSize(context);
     final isLocked = widget.state == StationNodeState.locked;
-    final assetPath = _nodeAssets[widget.state]!;
-    final imageSize = resolvedSize * 0.95;
-    final baseImage = Image.asset(
-      assetPath,
-      width: imageSize,
-      height: imageSize,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
-      errorBuilder: (context, error, stackTrace) => Icon(
-        Icons.help_outline,
-        size: resolvedSize * 0.45,
-        color: Colors.white70,
-      ),
+    final isCompleted = _isCompletedState(widget.state);
+    final accent =
+        widget.accentColor ?? AppTheme.unlockedStationGradient.colors.first;
+    final baseColor = isLocked
+        ? const Color(0xFF0B0E1F)
+        : const Color(0xFF141A33);
+    final ringColor = isLocked
+        ? Colors.white.withValues(alpha: 0.18)
+        : accent.withValues(alpha: isCompleted ? 0.9 : 0.55);
+    final glowColor = accent.withValues(
+      alpha: isLocked ? 0.12 : (isCompleted ? 0.48 : 0.28),
     );
-
-    final imageWidget = isLocked
-        ? Opacity(opacity: 0.82, child: baseImage)
-        : baseImage;
+    final imageSize = resolvedSize * 0.56;
+    final sprite = widget.stationAsset == null
+        ? Icon(
+            Icons.science,
+            size: imageSize * 0.9,
+            color: Colors.white.withValues(alpha: 0.9),
+          )
+        : Image.asset(
+            widget.stationAsset!,
+            width: imageSize,
+            height: imageSize,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (context, error, stackTrace) => Icon(
+              Icons.science,
+              size: imageSize * 0.9,
+              color: Colors.white70,
+            ),
+          );
+    final stateAsset = _nodeAssets[widget.state];
+    final stateImage = stateAsset == null
+        ? null
+        : Image.asset(
+            stateAsset,
+            width: resolvedSize,
+            height: resolvedSize,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            color: Colors.white.withValues(alpha: isLocked ? 0.35 : 0.55),
+            colorBlendMode: BlendMode.modulate,
+            errorBuilder: (context, error, stackTrace) =>
+                const SizedBox.shrink(),
+          );
     final normalizedLight = _normalizeDirection(widget.lightDirection);
     final dropShadowOffset = normalizedLight * (resolvedSize * 0.08);
     final dropOpacity = (lerpDouble(0.18, 0.32, widget.depthT) ?? 0.18).clamp(
@@ -246,11 +277,11 @@ class _StationNodeIconState extends State<StationNodeIcon>
       1.0,
     );
     final dropBlur = lerpDouble(16, 10, widget.depthT) ?? 16;
-    final glowAlpha = (lerpDouble(0.12, 0.32, widget.depthT) ?? 0.12).clamp(
+    final glowAlpha = (lerpDouble(0.18, 0.36, widget.depthT) ?? 0.18).clamp(
       0.0,
       1.0,
     );
-    final glowBlur = lerpDouble(14, 26, widget.depthT) ?? 14;
+    final glowBlur = lerpDouble(12, 24, widget.depthT) ?? 12;
     final glowOffset = -normalizedLight * (resolvedSize * 0.02);
 
     return AnimatedBuilder(
@@ -273,7 +304,7 @@ class _StationNodeIconState extends State<StationNodeIcon>
           offset: dropShadowOffset,
         );
         final glowShadow = BoxShadow(
-          color: Colors.white.withValues(alpha: glowAlpha),
+          color: glowColor.withValues(alpha: glowAlpha),
           blurRadius: glowBlur,
           spreadRadius: widget.highlighted ? 2.4 : 0.8,
           offset: glowOffset,
@@ -302,7 +333,7 @@ class _StationNodeIconState extends State<StationNodeIcon>
                           ),
                           radius: 0.85,
                           colors: [
-                            Colors.white.withValues(alpha: glowAlpha * 0.8),
+                            glowColor.withValues(alpha: glowAlpha * 0.85),
                             Colors.transparent,
                           ],
                           stops: const [0.1, 1.0],
@@ -310,13 +341,113 @@ class _StationNodeIconState extends State<StationNodeIcon>
                         boxShadow: [glowShadow],
                       ),
                     ),
-                  DecoratedBox(
+                  Container(
+                    width: resolvedSize,
+                    height: resolvedSize,
                     decoration: BoxDecoration(
-                      color: Colors.transparent,
                       shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.2, -0.2),
+                        radius: 0.95,
+                        colors: [
+                          baseColor.withValues(alpha: 0.95),
+                          const Color(0xFF0A0E20),
+                        ],
+                        stops: const [0.1, 1.0],
+                      ),
+                      border: Border.all(color: ringColor, width: 2.2),
                       boxShadow: [dropShadow, glowShadow],
                     ),
-                    child: imageWidget,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (stateImage != null)
+                          Opacity(
+                            opacity: isLocked ? 0.45 : 0.7,
+                            child: stateImage,
+                          ),
+                        Positioned(
+                          top: resolvedSize * 0.12,
+                          left: resolvedSize * 0.14,
+                          child: Container(
+                            width: resolvedSize * 0.38,
+                            height: resolvedSize * 0.38,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.28),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Opacity(opacity: isLocked ? 0.6 : 1.0, child: sprite),
+                        if (isCompleted)
+                          Positioned(
+                            top: resolvedSize * 0.04,
+                            right: resolvedSize * 0.04,
+                            child: Container(
+                              width: resolvedSize * 0.28,
+                              height: resolvedSize * 0.28,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xFF34D399),
+                                    Color(0xFF10B981),
+                                  ],
+                                ),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  width: 1.2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.35),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: resolvedSize * 0.18,
+                              ),
+                            ),
+                          ),
+                        if (isLocked)
+                          Container(
+                            width: resolvedSize,
+                            height: resolvedSize,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.black.withValues(alpha: 0.5),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.1),
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.lock_rounded,
+                              color: Colors.white.withValues(alpha: 0.85),
+                              size: resolvedSize * 0.32,
+                            ),
+                          ),
+                        if (widget.badge != null)
+                          _NodeBadge(
+                            badge: widget.badge!,
+                            size: resolvedSize,
+                            subdued: isLocked,
+                          ),
+                      ],
+                    ),
                   ),
                   if (sparkleOpacity > 0.02)
                     Positioned.fill(
@@ -351,12 +482,6 @@ class _StationNodeIconState extends State<StationNodeIcon>
                           ),
                         ),
                       ),
-                    ),
-                  if (widget.badge != null)
-                    _NodeBadge(
-                      badge: widget.badge!,
-                      size: resolvedSize,
-                      subdued: isLocked,
                     ),
                 ],
               ),

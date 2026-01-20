@@ -74,6 +74,7 @@ class _FakeProgressStore implements ProgressStore {
   Future<void> saveProgress(ProgressState state) async {}
 }
 
+// ignore: unused_element
 class _TrackingNavigatorObserver extends NavigatorObserver {
   final pushedRoutes = <String?>[];
 
@@ -84,6 +85,7 @@ class _TrackingNavigatorObserver extends NavigatorObserver {
   }
 }
 
+// ignore: unused_element
 Route<dynamic> _testGenerateRoute(RouteSettings settings) {
   return MaterialPageRoute(
     settings: settings,

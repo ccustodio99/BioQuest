@@ -34,15 +34,6 @@ Path _buildSmoothPath(List<Offset> points) {
   return path;
 }
 
-double _clamp01(double value) => value < 0
-    ? 0
-    : value > 1
-    ? 1
-    : value;
-
-double _lerp(double start, double end, double t) =>
-    start + (end - start) * _clamp01(t);
-
 class MapPathPainter extends CustomPainter {
   MapPathPainter({
     required this.points,
@@ -60,21 +51,25 @@ class MapPathPainter extends CustomPainter {
     _metrics = points.length < 2
         ? const []
         : _path.computeMetrics().toList(growable: false);
-    _segments = _buildSegments();
-    _totalLength = _metrics.fold(0.0, (sum, metric) => sum + metric.length);
+    _metricStarts = _buildMetricStarts(_metrics);
+    _totalLength = _metrics.isEmpty
+        ? 0.0
+        : _metricStarts.last + _metrics.last.length;
+    var widthSum = 0.0;
+    for (final metric in _metrics) {
+      widthSum += _strokeWidthAtMetric(metric, metric.length * 0.5);
+    }
+    _averageWidth = _metrics.isEmpty
+        ? depthModel.pathWidthForY(yOffset)
+        : widthSum / _metrics.length;
   }
 
-  static const double _segmentLength = 18.0;
-  static const double _ambientMinOpacity = 0.04;
-  static const double _ambientMaxOpacity = 0.18;
-  static const double _ambientNearBlur = 6.0;
-  static const double _ambientFarBlur = 16.0;
-  static const double _castMinOpacity = 0.04;
-  static const double _castMaxOpacity = 0.12;
-  static const double _castNearBlur = 10.0;
-  static const double _castFarBlur = 24.0;
-  static const double _castNearOffset = 0.28;
-  static const double _castFarOffset = 0.42;
+  static const double _minDashLength = 10.0;
+  static const double _minDashGap = 6.0;
+  static const double _baseGlowOpacity = 0.35;
+  static const double _baseGlowBlurFactor = 0.9;
+  static const double _progressGlowOpacity = 0.55;
+  static const double _progressGlowBlurFactor = 1.1;
 
   final List<Offset> points;
   final Gradient gradient;
@@ -87,116 +82,208 @@ class MapPathPainter extends CustomPainter {
   final Animation<double> animation;
   late final Path _path;
   late final List<PathMetric> _metrics;
-  late final List<_TaperedPathSegment> _segments;
+  late final List<double> _metricStarts;
   late final double _totalLength;
+  late final double _averageWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (_segments.isEmpty) {
+    if (_metrics.isEmpty || _totalLength <= 0) {
       return;
     }
 
-    final shimmer = animation.value;
-    final pulse = 0.5 + 0.5 * math.sin(shimmer * math.pi * 2);
-    final averageWidth =
-        _segments.fold<double>(0.0, (value, segment) => value + segment.width) /
-        _segments.length;
     final shaderBounds = Rect.fromLTWH(0, 0, size.width, size.height);
+    final dashLength = math.max(_minDashLength, _averageWidth * 0.9);
+    final dashGap = math.max(_minDashGap, _averageWidth * 0.65);
+    final dashStep = dashLength + dashGap;
+    final dashOffset = animation.value * dashStep;
+    final progressValue = progress.clamp(0.0, 1.0);
+    final baseOpacity = (atmosphereConfig.minPathOpacity * 0.9).clamp(
+      0.2,
+      0.75,
+    );
 
-    _drawAmbientOcclusion(canvas);
-    _drawCastShadow(canvas);
-
-    final borderPaint = Paint()
+    final baseGlowPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFE7FBFF).withValues(alpha: 0.65);
-    for (final segment in _segments) {
-      borderPaint.strokeWidth = segment.width * 1.12;
-      canvas.drawPath(segment.path, borderPaint);
-    }
+      ..strokeJoin = StrokeJoin.round
+      ..shader = gradient.createShader(shaderBounds)
+      ..colorFilter = ColorFilter.mode(
+        Colors.white.withOpacity(_baseGlowOpacity),
+        BlendMode.modulate,
+      )
+      ..maskFilter = MaskFilter.blur(
+        BlurStyle.normal,
+        _averageWidth * _baseGlowBlurFactor,
+      );
 
-    final paint = Paint()
+    final basePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..shader = gradient.createShader(shaderBounds);
-    for (final segment in _segments) {
-      paint.strokeWidth = segment.width;
-      canvas.drawPath(segment.path, paint);
-    }
-    _drawProgressStroke(canvas, shaderBounds);
+      ..strokeJoin = StrokeJoin.round
+      ..shader = gradient.createShader(shaderBounds)
+      ..colorFilter = ColorFilter.mode(
+        Colors.white.withOpacity(baseOpacity),
+        BlendMode.modulate,
+      );
 
-    final innerGlowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFF6FFFB).withValues(alpha: 0.35 + 0.1 * pulse);
-    for (final segment in _segments) {
-      innerGlowPaint.strokeWidth = segment.width * 0.6;
-      canvas.drawPath(segment.path, innerGlowPaint);
-    }
-
-    _drawCandyStripes(canvas, shimmer);
-
-    final highlightPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFEAF8FF).withValues(alpha: 0.28 + 0.12 * pulse);
-    final highlightOffset = Offset(
-      -lightDirection.dx * averageWidth * 0.12,
-      -lightDirection.dy * averageWidth * 0.12,
+    final glowOffset = Offset(
+      -lightDirection.dx * _averageWidth * 0.16,
+      -lightDirection.dy * _averageWidth * 0.16,
     );
     canvas.save();
-    canvas.translate(highlightOffset.dx, highlightOffset.dy);
-    for (final segment in _segments) {
-      highlightPaint.strokeWidth = segment.width * 0.2;
-      canvas.drawPath(segment.path, highlightPaint);
-    }
+    canvas.translate(glowOffset.dx, glowOffset.dy);
+    _drawDashedStroke(
+      canvas,
+      baseGlowPaint,
+      dashLength: dashLength,
+      dashGap: dashGap,
+      dashOffset: dashOffset,
+      progress: 1.0,
+    );
     canvas.restore();
 
-    _drawSprinkles(canvas, shimmer);
-    _applyPathVisibility(canvas);
+    _drawDashedStroke(
+      canvas,
+      basePaint,
+      dashLength: dashLength,
+      dashGap: dashGap,
+      dashOffset: dashOffset,
+      progress: 1.0,
+    );
+
+    if (progressValue <= 0) {
+      return;
+    }
+
+    final progressGlowPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..shader = progressGradient.createShader(shaderBounds)
+      ..colorFilter = ColorFilter.mode(
+        Colors.white.withOpacity(_progressGlowOpacity),
+        BlendMode.modulate,
+      )
+      ..maskFilter = MaskFilter.blur(
+        BlurStyle.normal,
+        _averageWidth * _progressGlowBlurFactor,
+      );
+    final progressPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..shader = progressGradient.createShader(shaderBounds)
+      ..colorFilter = ColorFilter.mode(
+        Colors.white.withOpacity(0.95),
+        BlendMode.modulate,
+      );
+
+    final progressOffset = Offset(
+      -lightDirection.dx * _averageWidth * 0.2,
+      -lightDirection.dy * _averageWidth * 0.2,
+    );
+    canvas.save();
+    canvas.translate(progressOffset.dx, progressOffset.dy);
+    _drawDashedStroke(
+      canvas,
+      progressGlowPaint,
+      dashLength: dashLength,
+      dashGap: dashGap,
+      dashOffset: dashOffset,
+      progress: progressValue,
+    );
+    canvas.restore();
+
+    _drawDashedStroke(
+      canvas,
+      progressPaint,
+      dashLength: dashLength,
+      dashGap: dashGap,
+      dashOffset: dashOffset,
+      progress: progressValue,
+    );
   }
 
-  void _drawAmbientOcclusion(Canvas canvas) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    for (final segment in _segments) {
-      final depth = segment.depthT;
-      paint.strokeWidth = segment.width * 0.96;
-      paint.color = Colors.black.withOpacity(
-        _lerp(_ambientMinOpacity, _ambientMaxOpacity, depth),
-      );
-      paint.maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        _lerp(_ambientFarBlur, _ambientNearBlur, depth),
-      );
-      canvas.drawPath(segment.path, paint);
+  void _drawDashedStroke(
+    Canvas canvas,
+    Paint paint, {
+    required double dashLength,
+    required double dashGap,
+    required double dashOffset,
+    required double progress,
+  }) {
+    if (_metrics.isEmpty || _totalLength <= 0) {
+      return;
     }
-    paint.maskFilter = null;
+    final step = dashLength + dashGap;
+    final progressEnd = (_totalLength * progress).clamp(0.0, _totalLength);
+    if (progressEnd <= 0) {
+      return;
+    }
+
+    for (var metricIndex = 0; metricIndex < _metrics.length; metricIndex++) {
+      final metric = _metrics[metricIndex];
+      final metricStart = _metricStarts[metricIndex];
+      final metricEnd = metricStart + metric.length;
+      if (metricStart >= progressEnd) {
+        break;
+      }
+
+      final firstIndex = ((metricStart + dashOffset - dashLength) / step)
+          .floor();
+      for (var i = firstIndex; ; i += 1) {
+        final dashStart = i * step - dashOffset;
+        final dashEnd = dashStart + dashLength;
+        if (dashStart >= metricEnd) {
+          break;
+        }
+        if (dashEnd <= metricStart || dashEnd <= 0) {
+          continue;
+        }
+        if (dashStart >= progressEnd) {
+          break;
+        }
+
+        final clampedStart = math.max(dashStart, metricStart);
+        final clampedEnd = math.min(dashEnd, metricEnd);
+        final visibleStart = math.max(clampedStart, 0.0);
+        final visibleEnd = math.min(clampedEnd, progressEnd);
+        if (visibleEnd <= visibleStart) {
+          continue;
+        }
+        final localStart = visibleStart - metricStart;
+        final localEnd = visibleEnd - metricStart;
+        if (localEnd - localStart < 0.5) {
+          continue;
+        }
+        paint.strokeWidth = _strokeWidthAtMetric(
+          metric,
+          (localStart + localEnd) * 0.5,
+        );
+        canvas.drawPath(metric.extractPath(localStart, localEnd), paint);
+      }
+    }
   }
 
-  void _drawCastShadow(Canvas canvas) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    for (final segment in _segments) {
-      final depth = segment.depthT;
-      paint.strokeWidth = segment.width * 0.94;
-      paint.color = Colors.black.withOpacity(
-        _lerp(_castMinOpacity, _castMaxOpacity, depth),
-      );
-      paint.maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        _lerp(_castFarBlur, _castNearBlur, depth),
-      );
-      final offsetFactor = _lerp(_castFarOffset, _castNearOffset, depth);
-      final offset = lightDirection * (segment.width * offsetFactor);
-      canvas.save();
-      canvas.translate(offset.dx, offset.dy);
-      canvas.drawPath(segment.path, paint);
-      canvas.restore();
+  double _strokeWidthAtMetric(PathMetric metric, double distance) {
+    final tangent = metric.getTangentForOffset(
+      distance.clamp(0.0, metric.length),
+    );
+    if (tangent == null) {
+      return depthModel.pathWidthForY(yOffset);
     }
-    paint.maskFilter = null;
+    return depthModel.pathWidthForY(tangent.position.dy + yOffset);
+  }
+
+  List<double> _buildMetricStarts(List<PathMetric> metrics) {
+    final starts = <double>[];
+    var cursor = 0.0;
+    for (final metric in metrics) {
+      starts.add(cursor);
+      cursor += metric.length;
+    }
+    return starts;
   }
 
   @override
@@ -214,196 +301,6 @@ class MapPathPainter extends CustomPainter {
   bool _depthModelEquals(MapDepthModel a, MapDepthModel b) {
     return a.contentHeight == b.contentHeight && a.taperConfig == b.taperConfig;
   }
-
-  void _drawProgressStroke(Canvas canvas, Rect shaderBounds) {
-    if (_metrics.isEmpty || _totalLength <= 0) {
-      return;
-    }
-    final normalizedProgress = progress.clamp(0.0, 1.0);
-    if (normalizedProgress <= 0) {
-      return;
-    }
-
-    var remaining = normalizedProgress * _totalLength;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..shader = progressGradient.createShader(shaderBounds);
-
-    for (final metric in _metrics) {
-      if (remaining <= 0) {
-        break;
-      }
-      final length = math.min(metric.length, remaining);
-      if (length <= 0) {
-        break;
-      }
-      final segmentPath = metric.extractPath(0, length);
-      final width = _strokeWidthAtMetric(metric, length * 0.5);
-      paint.strokeWidth = width;
-      canvas.drawPath(segmentPath, paint);
-      remaining -= length;
-    }
-  }
-
-  void _drawCandyStripes(Canvas canvas, double phase) {
-    if (_metrics.isEmpty) {
-      return;
-    }
-
-    final stripePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    for (final metric in _metrics) {
-      final baseWidth = _strokeWidthAtMetric(metric, metric.length * 0.5);
-      final stripeLength = math.max(14, baseWidth * 0.9);
-      final gap = stripeLength * 0.9;
-      final step = stripeLength + gap;
-      final offset = phase * step;
-      var stripeIndex = 0;
-      for (
-        double distance = -stripeLength + offset;
-        distance < metric.length;
-        distance += step
-      ) {
-        final start = distance.clamp(0.0, metric.length);
-        final end = (distance + stripeLength).clamp(0.0, metric.length);
-        if (end - start < 1) {
-          stripeIndex += 1;
-          continue;
-        }
-        final stripePath = metric.extractPath(start, end);
-        final wave = math.sin(phase * math.pi * 2 + distance * 0.05);
-        final alpha = 0.42 + 0.1 * wave;
-        stripePaint.color =
-            (stripeIndex.isEven
-                    ? const Color(0xFFFDF5FF)
-                    : const Color(0xFFE8FFF8))
-                .withValues(alpha: alpha);
-        final stripeMid = (start + end) * 0.5;
-        final stripeWidth = _strokeWidthAtMetric(metric, stripeMid);
-        stripePaint.strokeWidth = stripeWidth * 0.42;
-        canvas.drawPath(stripePath, stripePaint);
-        stripeIndex += 1;
-      }
-    }
-  }
-
-  void _drawSprinkles(Canvas canvas, double phase) {
-    if (_metrics.isEmpty) {
-      return;
-    }
-    final bubblePaint = Paint()..style = PaintingStyle.fill;
-
-    for (final metric in _metrics) {
-      double distance = 0;
-      while (distance < metric.length) {
-        final tangent = metric.getTangentForOffset(distance);
-        if (tangent == null) {
-          distance += 4;
-          continue;
-        }
-        final width = _strokeWidthAtMetric(metric, distance);
-        final baseSpacing = math.max(20, width * 1.05);
-        final baseRadius = math.max(2.0, width * 0.12);
-        final wobble = math.sin(distance * 0.18 + phase * math.pi * 2);
-        final radius = baseRadius + ((wobble + 1) / 2) * (baseRadius * 0.5);
-        final alpha = 0.08 + ((wobble + 1) / 2) * 0.16;
-        final normal = _normalFor(tangent.vector);
-        final drift =
-            (math.cos(distance * 0.12 + phase * math.pi * 2) * 0.5 + 0.5) *
-            (width * 0.16);
-        final position = tangent.position + normal * drift;
-
-        final color = Color.lerp(
-          const Color(0xFFFFFFFF),
-          const Color(0xFFD9F6FF),
-          (wobble + 1) / 2,
-        );
-        bubblePaint.color = (color ?? Colors.white).withValues(alpha: alpha);
-        canvas.drawCircle(position, radius, bubblePaint);
-        distance += math.max(baseSpacing, 4);
-      }
-    }
-  }
-
-  double _strokeWidthAtMetric(PathMetric metric, double distance) {
-    final tangent = metric.getTangentForOffset(
-      distance.clamp(0.0, metric.length),
-    );
-    if (tangent == null) {
-      return depthModel.pathWidthForY(yOffset);
-    }
-    return depthModel.pathWidthForY(tangent.position.dy + yOffset);
-  }
-
-  List<_TaperedPathSegment> _buildSegments() {
-    if (_metrics.isEmpty) {
-      return [];
-    }
-    final segments = <_TaperedPathSegment>[];
-    for (final metric in _metrics) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final end = math.min(distance + _segmentLength, metric.length);
-        if (end - distance < 0.5) {
-          break;
-        }
-        final segmentPath = metric.extractPath(distance, end);
-        final mid = (distance + end) * 0.5;
-        final tangent = metric.getTangentForOffset(mid);
-        if (tangent == null) {
-          distance = end;
-          continue;
-        }
-        final globalY = tangent.position.dy + yOffset;
-        final width = depthModel.pathWidthForY(globalY);
-        final depthT = depthModel.normalizedDepth(globalY);
-        segments.add(
-          _TaperedPathSegment(path: segmentPath, width: width, depthT: depthT),
-        );
-        distance = end;
-      }
-    }
-    return segments;
-  }
-
-  void _applyPathVisibility(Canvas canvas) {
-    final minOpacity = atmosphereConfig.minPathOpacity.clamp(0.0, 1.0);
-    if (minOpacity <= 0 || _segments.isEmpty) {
-      return;
-    }
-    final visibilityPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..blendMode = BlendMode.screen
-      ..color = Colors.white.withValues(alpha: minOpacity);
-    for (final segment in _segments) {
-      visibilityPaint.strokeWidth = segment.width;
-      canvas.drawPath(segment.path, visibilityPaint);
-    }
-  }
-
-  static Offset _normalFor(Offset vector) {
-    final length = vector.distance;
-    if (length == 0) {
-      return Offset.zero;
-    }
-    return Offset(-vector.dy / length, vector.dx / length);
-  }
-}
-
-class _TaperedPathSegment {
-  const _TaperedPathSegment({
-    required this.path,
-    required this.width,
-    required this.depthT,
-  });
-
-  final Path path;
-  final double width;
-  final double depthT;
 }
 
 class MapDepthPainter extends CustomPainter {

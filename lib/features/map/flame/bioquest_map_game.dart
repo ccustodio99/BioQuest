@@ -15,6 +15,7 @@ import 'package:bioquest/features/map/flame/components/map_path_component.dart';
 import 'package:bioquest/features/map/flame/components/station_info_component.dart';
 import 'package:bioquest/features/map/flame/components/station_node_component.dart';
 import 'package:bioquest/features/map/flame/components/world_gradient_overlay_component.dart';
+import 'package:bioquest/features/map/map_path_helpers.dart';
 
 typedef StationCallback = void Function(content.Station station);
 
@@ -53,6 +54,8 @@ class BioQuestMapGame extends FlameGame
 
   static const double _topPadding = 150;
   static const double _bottomPadding = 240;
+  static const double _nodeHorizontalSafe = 32;
+  static const double _nodeSideMargin = 48;
 
   @override
   Future<void> onLoad() async {
@@ -330,6 +333,7 @@ class BioQuestMapGame extends FlameGame
       count: stationCount,
       width: width,
       spacing: baseSpacing,
+      nodeSize: nodeSize,
     );
     final enriched = <_StationPlacement>[];
     for (var index = 0; index < placements.length; index++) {
@@ -394,25 +398,65 @@ class BioQuestMapGame extends FlameGame
     required int count,
     required double width,
     required double spacing,
+    required double nodeSize,
   }) {
     if (count <= 0) {
       return const [];
     }
+    const minXFraction = 0.25;
+    const maxXFraction = 0.75;
+    const sideScale = 1.05;
+    const amplitudeFraction = 0.185;
+    const secondaryFraction = 0.055;
+    const primaryCycleCount = 3.1;
+    const secondaryCycleCount = 5.4;
+    const rippleVerticalFactor = 0.65;
+    const rippleProgressFactor = 0.6;
+    const rippleStrength = 0.25;
+
     final centerX = width * 0.5;
-    final amplitude = width * 0.26;
-    final secondary = width * 0.1;
-    final minX = width * 0.16;
-    final maxX = width * 0.84;
+    final amplitude = width * amplitudeFraction * 0.90;
+    final secondary = width * secondaryFraction * 0.90;
+    final minX = width * (minXFraction * sideScale);
+    final maxX = width * (1.0 - (1.0 - maxXFraction) * sideScale);
+    final nodeRadius = nodeSize / 2;
+    final horizontalMargin = math.min(_nodeSideMargin, width * 0.25);
+    final minXWithMargin = minX + horizontalMargin;
+    final maxXWithMargin = maxX - horizontalMargin;
+    final inset = nodeRadius + _nodeHorizontalSafe + horizontalMargin;
+    final safeMinX = math.max(minXWithMargin + nodeRadius, inset);
+    final safeMaxX = math.min(maxXWithMargin - nodeRadius, width - inset);
+    final clampedMinX = math.min(safeMinX, safeMaxX);
+    final clampedMaxX = math.max(safeMinX, safeMaxX);
     return List.generate(count, (index) {
-      final wave = math.sin(index * 0.9);
-      final wave2 = math.sin(index * 1.65 + 0.6);
-      final dx = (centerX + wave * amplitude + wave2 * secondary)
-          .clamp(minX, maxX)
-          .toDouble();
-      final reversedIndex = (count - 1) - index;
+      final verticalIndex = (count - 1) - index;
+      final progress = count <= 1 ? 0.0 : index / math.max(1, count - 1);
+      final primaryWave = math.sin(
+        progress * math.pi * primaryCycleCount + math.pi / 5,
+      );
+      final secondaryWave = math.sin(
+        progress * math.pi * secondaryCycleCount + math.pi / 8,
+      );
+      final rippleWave = math.sin(
+        verticalIndex * rippleVerticalFactor +
+            progress * math.pi * rippleProgressFactor,
+      );
+      final amplitudeScale = 0.6 + (1.0 - (progress - 0.5).abs()) * 0.75;
+      var dx =
+          centerX +
+          primaryWave * amplitude * amplitudeScale +
+          secondaryWave * secondary * (0.7 + progress * 0.35) +
+          rippleWave * secondary * rippleStrength;
+      final turnOffset = calculateHorizontalTurnOffset(
+        width: width,
+        progress: progress,
+      );
+      dx += turnOffset;
+      dx = dx.clamp(minX, maxX).toDouble();
+      dx = dx.clamp(clampedMinX, clampedMaxX).toDouble();
       final dy =
           _topPadding +
-          reversedIndex * spacing +
+          verticalIndex * spacing +
           math.sin(index * 0.55) * spacing * 0.08;
       return Vector2(dx, dy);
     });

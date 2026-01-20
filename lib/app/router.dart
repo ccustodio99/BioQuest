@@ -9,6 +9,7 @@ import 'package:bioquest/features/settings/settings_screen.dart';
 import 'package:bioquest/features/splash/splash_screen.dart';
 import 'package:bioquest/features/station/station_preview_screen.dart';
 import 'package:bioquest/features/worlds/world_select_screen.dart';
+import 'package:bioquest/features/map/learning_materials_screen.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
 
 class AppRouter {
@@ -37,6 +38,11 @@ class AppRouter {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const WorldSelectScreen(),
+        );
+      case LearningMaterialsScreen.routeName:
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => const LearningMaterialsScreen(),
         );
       case DailyChallengeScreen.routeName:
         return MaterialPageRoute(

@@ -173,7 +173,7 @@
           "Nucleus stores DNA; ribosomes build proteins; mitochondria supply ATP.",
           "ER and Golgi help process and ship proteins; lysosomes recycle wastes."
         ],
-        "imageAsset": "assets/world_1/cell_diagram_clean.png"
+        "imageAsset": "assets/content/world_1/cell_diagram_clean.png"
       },
       "questions": [
         {
@@ -327,7 +327,7 @@
           "Eukaryotes have a nucleus and many organelles (compartmentalization).",
           "Both share essentials: membrane, cytoplasm, DNA, and ribosomes."
         ],
-        "imageAsset": "assets/world_1/prok_vs_euk_clean.png"
+        "imageAsset": "assets/content/world_1/prok_vs_euk_clean.png"
       },
       "questions": [
         {
