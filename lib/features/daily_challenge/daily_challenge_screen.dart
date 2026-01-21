@@ -3,10 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:bioquest/features/content/domain/question_difficulty.dart';
-import 'package:bioquest/features/content/domain/question_selection.dart';
 import 'package:bioquest/features/content/domain/questions.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
+import 'package:bioquest/features/map/world_map_models.dart';
+import 'package:bioquest/features/map/world_map_theme.dart';
+import 'package:bioquest/features/map/widgets/world_map_header_hud.dart'
+    show WorldMapProgressBar, WorldMapStatCard;
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
@@ -14,8 +16,11 @@ import 'package:bioquest/features/quiz/quiz_screen.dart';
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
 import 'package:bioquest/shared/ui/bio_candy_panel.dart';
+import 'package:bioquest/shared/ui/candy_icon_button.dart';
 import 'package:bioquest/shared/ui/candy_pill_button.dart';
-import 'package:bioquest/shared/widgets/candy_background.dart';
+import 'package:bioquest/shared/widgets/background_scrim.dart';
+import 'package:bioquest/shared/widgets/candy_background.dart'
+    show PositionedCandySpark, PositionedGlowingOrb;
 
 class DailyChallengeScreen extends ConsumerWidget {
   const DailyChallengeScreen({super.key});
@@ -32,39 +37,25 @@ class DailyChallengeScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Daily Challenge')),
-      body: CandyBackground(
-        tileAsset: 'assets/backgrounds/bio_pattern_tile.png',
-        tileOpacity: 0.1,
+      body: BackgroundScrim(
+        gradient: worldMapBackgroundGradient,
+        backgroundOpacity: 0.0,
+        scrimOpacity: 0.42,
+        vignetteOpacity: 0.52,
+        decorations: const _DailyChallengeDecorations(),
         child: SafeArea(
           child: worldState.when(
             data: (world) {
               final today = DateTime.now();
-              final seed = _seedForDate(today);
               final pool = world.stations
                   .expand((station) => station.questions)
                   .toList(growable: false);
               final totalQuestions = min(5, pool.length);
-
-              final selectionRule = QuestionSelectionRule(
-                totalQuestions: totalQuestions,
-                difficultyWeights: const {
-                  QuestionDifficulty.easy: 50,
-                  QuestionDifficulty.medium: 30,
-                  QuestionDifficulty.hard: 20,
-                },
+              final questions = _dailyQuestionsForDate(
+                pool,
+                totalQuestions,
+                today,
               );
-
-              List<Question> questions;
-              try {
-                questions = selectionRule.selectQuestions(pool, seed: seed);
-              } catch (_) {
-                final shuffled = List<Question>.from(pool)
-                  ..shuffle(Random(seed));
-                questions = shuffled
-                    .take(totalQuestions)
-                    .toList(growable: false);
-              }
 
               final session = QuizSession.dailyChallenge(
                 world: world,
@@ -90,12 +81,138 @@ class DailyChallengeScreen extends ConsumerWidget {
               final streakSummary = activeStreak > 0
                   ? 'Current streak: $activeStreak day${activeStreak == 1 ? '' : 's'}.'
                   : 'Start a streak by completing today\'s challenge.';
+              final summary = WorldMapProgressSummary.from(
+                world: world,
+                progress: progress,
+              );
+              final zones = resolveZoneDefinitions(world);
+              final currentZone = currentZoneForProgress(
+                world,
+                progress,
+                zones,
+              );
 
               return SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    BioCandyPanel(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          WorldMapProgressBar(value: summary.completionRatio),
+                          const SizedBox(height: 14),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CandyIconButton(
+                                icon: Icons.arrow_back_ios_new,
+                                tooltip: 'Back',
+                                size: 40,
+                                onPressed: () {
+                                  Navigator.of(context).maybePop();
+                                },
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Daily Challenge',
+                                      style: theme.textTheme.titleLarge
+                                          ?.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      world.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.headlineSmall
+                                          ?.copyWith(color: Colors.white),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      world.subtitle,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: Colors.white70),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 6,
+                            children: [
+                              BioBadge(
+                                label: 'Current Zone',
+                                value: currentZone.label,
+                                icon: Icons.map_outlined,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    currentZone.color.withOpacity(0.85),
+                                    currentZone.color.withOpacity(0.3),
+                                  ],
+                                ),
+                              ),
+                              BioBadge(
+                                label: 'Completion',
+                                value: '${summary.progressPercent}%',
+                                icon: Icons.auto_graph,
+                                gradient: AppTheme.worldInfoGradient,
+                              ),
+                              BioBadge(
+                                label: 'Streak',
+                                value: streakLabel,
+                                icon: Icons.local_fire_department,
+                                gradient: AppTheme.primaryCtaGradient,
+                                inverse: activeStreak == 0,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              WorldMapStatCard(
+                                size: 72,
+                                label: 'Stars',
+                                value: summary.totalStars.toString(),
+                                helper:
+                                    '${summary.totalStars}/${summary.maxStars}',
+                                accent: const Color(0xFFFFD770),
+                                asset:
+                                    'assets/sprites/unit_metabolism/atp_token_gem.png',
+                              ),
+                              const SizedBox(width: 12),
+                              WorldMapStatCard(
+                                size: 72,
+                                label: 'Stations',
+                                value: summary.completedCount.toString(),
+                                helper:
+                                    '${summary.completedCount}/${summary.totalStations}',
+                                accent: const Color(0xFF7CF3D8),
+                                asset:
+                                    'assets/sprites/unit_cells/cell_icon_generic_cross_section.png',
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     BioCandyPanel(
                       gradient: AppTheme.stationCardGradient,
                       padding: const EdgeInsets.all(18),
@@ -121,21 +238,12 @@ class DailyChallengeScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            world.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
                             'Answer $totalQuestions questions from today\'s ${world.title} pool.',
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: Colors.white70,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 14),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -145,13 +253,6 @@ class DailyChallengeScreen extends ConsumerWidget {
                                 value: '$totalQuestions',
                                 icon: Icons.quiz,
                                 gradient: AppTheme.unlockedStationGradient,
-                              ),
-                              BioBadge(
-                                label: 'Streak',
-                                value: streakLabel,
-                                icon: Icons.local_fire_department,
-                                gradient: AppTheme.worldInfoGradient,
-                                inverse: activeStreak == 0,
                               ),
                             ],
                           ),
@@ -280,11 +381,82 @@ class DailyChallengeScreen extends ConsumerWidget {
     );
   }
 
-  int _seedForDate(DateTime date) {
-    return date.year * 10000 + date.month * 100 + date.day;
-  }
-
   String _dateKey(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+}
+
+final DateTime _dailyChallengeEpoch = DateTime.utc(2024, 1, 1);
+
+List<Question> _dailyQuestionsForDate(
+  List<Question> pool,
+  int totalQuestions,
+  DateTime date,
+) {
+  if (totalQuestions <= 0 || pool.isEmpty) {
+    return const [];
+  }
+  final ordered = List<Question>.unmodifiable(pool);
+  final start = _dailyChallengeStartIndex(date, ordered.length);
+  final selected = List<Question>.generate(
+    totalQuestions,
+    (index) => ordered[(start + index) % ordered.length],
+  );
+  return List<Question>.unmodifiable(selected);
+}
+
+int _dailyChallengeStartIndex(DateTime date, int poolLength) {
+  if (poolLength <= 0) {
+    return 0;
+  }
+  final truncated = DateTime(date.year, date.month, date.day);
+  final daysSinceEpoch = truncated.difference(_dailyChallengeEpoch).inDays;
+  final normalized = daysSinceEpoch >= 0 ? daysSinceEpoch : 0;
+  return normalized % poolLength;
+}
+
+class _DailyChallengeDecorations extends StatelessWidget {
+  const _DailyChallengeDecorations();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: const [
+        PositionedGlowingOrb(
+          alignment: Alignment(-0.85, -0.35),
+          size: 140,
+          color: Color(0xFFE7B4FF),
+          blur: 28,
+        ),
+        PositionedGlowingOrb(
+          alignment: Alignment(0.8, -0.6),
+          size: 120,
+          color: Color(0xFF6BF2CC),
+          blur: 32,
+        ),
+        PositionedGlowingOrb(
+          alignment: Alignment(0.4, 0.7),
+          size: 180,
+          color: Color(0xFFFFC365),
+          blur: 38,
+        ),
+        PositionedCandySpark(
+          alignment: Alignment(-0.2, -0.1),
+          size: 34,
+          opacity: 0.4,
+        ),
+        PositionedCandySpark(
+          alignment: Alignment(0.6, 0.25),
+          size: 26,
+          opacity: 0.35,
+        ),
+        PositionedCandySpark(
+          alignment: Alignment(0.1, 0.8),
+          size: 28,
+          opacity: 0.3,
+        ),
+      ],
+    );
   }
 }

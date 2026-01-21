@@ -3,12 +3,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/data/content_validator.dart';
+import 'package:bioquest/features/content/domain/learning_material.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 
 const _worldIndexAsset = 'assets/content/worlds.json';
+const _learningMaterialsAsset = 'assets/content/learning_materials.json';
 
 final contentRepositoryProvider = Provider<ContentRepository>(
   (_) => ContentRepository(),
@@ -17,6 +19,11 @@ final contentRepositoryProvider = Provider<ContentRepository>(
 final worldIndexProvider = FutureProvider<WorldIndex>((ref) {
   final repository = ref.watch(contentRepositoryProvider);
   return repository.loadWorldIndex(_worldIndexAsset);
+});
+
+final learningMaterialsProvider = FutureProvider<List<LearningMaterial>>((ref) {
+  final repository = ref.watch(contentRepositoryProvider);
+  return repository.loadLearningMaterials(_learningMaterialsAsset);
 });
 
 final worldUnlockProvider = FutureProvider<Map<String, bool>>((ref) async {

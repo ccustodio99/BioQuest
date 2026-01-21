@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/daily_challenge/daily_challenge_screen.dart';
+import 'package:bioquest/features/map/learning_materials_screen.dart';
 import 'package:bioquest/features/map/world_map_models.dart';
 import 'package:bioquest/features/map/widgets/station_preview_sheet.dart';
 import 'package:bioquest/features/map/widgets/world_map_canvas.dart';
 import 'package:bioquest/features/map/widgets/world_map_header_hud.dart';
+import 'package:bioquest/features/map/world_map_theme.dart';
 import 'package:bioquest/features/progress/application/progress_controller.dart';
 import 'package:bioquest/features/progress/domain/progress.dart';
 import 'package:bioquest/features/quiz/domain/quiz_session.dart';
@@ -67,7 +69,7 @@ class WorldMapScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     if (world.stations.isEmpty) {
       return Container(
-        decoration: const BoxDecoration(gradient: _mapBackgroundGradient),
+        decoration: const BoxDecoration(gradient: worldMapBackgroundGradient),
         child: const Center(child: _EmptyMapState()),
       );
     }
@@ -87,11 +89,13 @@ class WorldMapScreen extends StatelessWidget {
     final safeTop = MediaQuery.paddingOf(context).top;
 
     return Container(
-      decoration: const BoxDecoration(gradient: _mapBackgroundGradient),
+      decoration: const BoxDecoration(gradient: worldMapBackgroundGradient),
       child: Stack(
         children: [
           Positioned.fill(
-            child: _FloatingOrganelleBlobs(
+            child: _ZoneSpriteBackdrop(
+              zones: zones,
+              currentZone: currentZone,
               enableIdleAnimations: enableIdleAnimations,
             ),
           ),
@@ -129,6 +133,9 @@ class WorldMapScreen extends StatelessWidget {
                   onOpenDailyChallenge: () => Navigator.of(
                     context,
                   ).pushNamed(DailyChallengeScreen.routeName),
+                  onOpenLearningMaterials: () => Navigator.of(
+                    context,
+                  ).pushNamed(LearningMaterialsScreen.routeName),
                   onOpenSettings: () =>
                       Navigator.of(context).pushNamed(SettingsScreen.routeName),
                 ),
@@ -188,7 +195,7 @@ class _MapError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(gradient: _mapBackgroundGradient),
+      decoration: const BoxDecoration(gradient: worldMapBackgroundGradient),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -271,17 +278,22 @@ class _EmptyMapState extends StatelessWidget {
   }
 }
 
-class _FloatingOrganelleBlobs extends StatefulWidget {
-  const _FloatingOrganelleBlobs({required this.enableIdleAnimations});
+class _ZoneSpriteBackdrop extends StatefulWidget {
+  const _ZoneSpriteBackdrop({
+    required this.zones,
+    required this.currentZone,
+    required this.enableIdleAnimations,
+  });
 
+  final List<ZoneDefinition> zones;
+  final ZoneDefinition currentZone;
   final bool enableIdleAnimations;
 
   @override
-  State<_FloatingOrganelleBlobs> createState() =>
-      _FloatingOrganelleBlobsState();
+  State<_ZoneSpriteBackdrop> createState() => _ZoneSpriteBackdropState();
 }
 
-class _FloatingOrganelleBlobsState extends State<_FloatingOrganelleBlobs>
+class _ZoneSpriteBackdropState extends State<_ZoneSpriteBackdrop>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -298,7 +310,7 @@ class _FloatingOrganelleBlobsState extends State<_FloatingOrganelleBlobs>
   }
 
   @override
-  void didUpdateWidget(covariant _FloatingOrganelleBlobs oldWidget) {
+  void didUpdateWidget(covariant _ZoneSpriteBackdrop oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enableIdleAnimations != oldWidget.enableIdleAnimations) {
       if (widget.enableIdleAnimations && !_isTestEnvironment()) {
@@ -319,6 +331,11 @@ class _FloatingOrganelleBlobsState extends State<_FloatingOrganelleBlobs>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.zones.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final sprites = _buildZoneSprites(widget.zones, widget.currentZone);
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _controller,
@@ -326,35 +343,53 @@ class _FloatingOrganelleBlobsState extends State<_FloatingOrganelleBlobs>
           final t = _controller.value * math.pi * 2;
           return Stack(
             fit: StackFit.expand,
-            children: [for (final blob in _blobs) _buildBlob(blob, t)],
+            children: [for (final sprite in sprites) _buildSprite(sprite, t)],
           );
         },
       ),
     );
   }
 
-  Widget _buildBlob(_FloatingBlob blob, double t) {
-    final dx = math.sin(t + blob.phase) * blob.driftX;
-    final dy = math.cos(t + blob.phase) * blob.driftY;
-    final rotation = blob.rotation + math.sin(t + blob.phase) * 0.08;
+  Widget _buildSprite(_ZoneSprite sprite, double t) {
+    final dx = math.sin(t + sprite.phase) * sprite.driftX;
+    final dy = math.cos(t + sprite.phase) * sprite.driftY;
+    final rotation = sprite.rotation + math.sin(t + sprite.phase) * 0.04;
     return Align(
-      alignment: blob.alignment,
+      alignment: sprite.alignment,
       child: Transform.translate(
         offset: Offset(dx, dy),
         child: Transform.rotate(
           angle: rotation,
           child: Opacity(
-            opacity: blob.opacity,
-            child: Image.asset(
-              blob.asset,
-              width: blob.size,
-              height: blob.size,
-              fit: BoxFit.contain,
-              color: Colors.white.withValues(alpha: 0.9),
-              colorBlendMode: BlendMode.screen,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (context, error, stackTrace) =>
-                  const SizedBox.shrink(),
+            opacity: sprite.opacity,
+            child: Container(
+              width: sprite.size,
+              height: sprite.size,
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(sprite.size * 0.12),
+                border: Border.all(
+                  color: sprite.zone.color.withValues(alpha: 0.35),
+                  width: 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: sprite.zone.color.withValues(alpha: 0.16),
+                    blurRadius: 14,
+                    spreadRadius: 0.8,
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(sprite.size * 0.12),
+                child: Image.asset(
+                  sprite.zone.spriteAsset,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const SizedBox.shrink(),
+                ),
+              ),
             ),
           ),
         ),
@@ -372,9 +407,9 @@ class _FloatingOrganelleBlobsState extends State<_FloatingOrganelleBlobs>
   }
 }
 
-class _FloatingBlob {
-  const _FloatingBlob({
-    required this.asset,
+class _ZoneSprite {
+  const _ZoneSprite({
+    required this.zone,
     required this.alignment,
     required this.size,
     required this.opacity,
@@ -384,7 +419,7 @@ class _FloatingBlob {
     required this.rotation,
   });
 
-  final String asset;
+  final ZoneDefinition zone;
   final Alignment alignment;
   final double size;
   final double opacity;
@@ -394,71 +429,42 @@ class _FloatingBlob {
   final double rotation;
 }
 
-const List<_FloatingBlob> _blobs = [
-  _FloatingBlob(
-    asset: 'assets/sprites/unit_cells/organelle_capsule_orange.png',
-    alignment: Alignment(-0.85, -0.6),
-    size: 220,
-    opacity: 0.14,
-    driftX: 14,
-    driftY: 18,
-    phase: 0.2,
-    rotation: -0.2,
-  ),
-  _FloatingBlob(
-    asset: 'assets/sprites/unit_cells/organelle_vesicle_pink.png',
-    alignment: Alignment(0.8, -0.3),
-    size: 180,
-    opacity: 0.12,
-    driftX: 12,
-    driftY: 16,
-    phase: 1.4,
-    rotation: 0.12,
-  ),
-  _FloatingBlob(
-    asset: 'assets/sprites/unit_cells/microbe_spikeball_teal.png',
-    alignment: Alignment(-0.7, 0.2),
-    size: 200,
-    opacity: 0.1,
-    driftX: 10,
-    driftY: 14,
-    phase: 2.1,
-    rotation: -0.1,
-  ),
-  _FloatingBlob(
-    asset: 'assets/sprites/unit_membranes/membrane_structure_ring.png',
-    alignment: Alignment(0.6, 0.4),
-    size: 240,
-    opacity: 0.1,
-    driftX: 16,
-    driftY: 20,
-    phase: 0.8,
-    rotation: 0.08,
-  ),
-  _FloatingBlob(
-    asset: 'assets/sprites/unit_metabolism/atp_token_gem.png',
-    alignment: Alignment(0.0, 0.85),
-    size: 160,
-    opacity: 0.08,
-    driftX: 12,
-    driftY: 14,
-    phase: 2.8,
-    rotation: 0.2,
-  ),
+const List<Alignment> _kZoneSpriteAlignments = [
+  Alignment(-0.85, -0.35),
+  Alignment(-0.4, -0.1),
+  Alignment(0.2, -0.2),
+  Alignment(0.85, 0.1),
+  Alignment(0.6, 0.55),
+  Alignment(-0.55, 0.8),
+  Alignment(-0.2, 1.05),
 ];
 
-const LinearGradient _mapBackgroundGradient = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [
-    Color(0xFF120A2B),
-    Color(0xFF1B1340),
-    Color(0xFF1D2D55),
-    Color(0xFF150A2E),
-    Color(0xFF0B081C),
-  ],
-  stops: [0.0, 0.3, 0.55, 0.78, 1.0],
-);
+List<_ZoneSprite> _buildZoneSprites(
+  List<ZoneDefinition> zones,
+  ZoneDefinition currentZone,
+) {
+  if (zones.isEmpty) {
+    return const [];
+  }
+  return List<_ZoneSprite>.generate(zones.length, (index) {
+    final zone = zones[index];
+    final isCurrent = zone.label == currentZone.label;
+    final baseSize = 120.0 + (index % 2) * 8.0;
+    final size = baseSize * (isCurrent ? 1.15 : 1.0);
+    final alignment =
+        _kZoneSpriteAlignments[index % _kZoneSpriteAlignments.length];
+    return _ZoneSprite(
+      zone: zone,
+      alignment: alignment,
+      size: size,
+      opacity: 0.65,
+      driftX: 4.0 + (index % 2) * 1.4,
+      driftY: 4.0 + (index % 3) * 1.2,
+      phase: index * 0.9,
+      rotation: index.isEven ? -0.08 : 0.08,
+    );
+  });
+}
 
 int _currentStationIndex(World world, ProgressState progress) {
   if (world.stations.isEmpty) {

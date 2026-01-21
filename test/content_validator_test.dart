@@ -29,6 +29,52 @@ Map<String, dynamic> _minimalWorld() => {
   ],
 };
 
+Map<String, dynamic> _twoStationWorld() => {
+  'worldId': 'test_world',
+  'title': 'World',
+  'subtitle': 'Sub',
+  'stations': [
+    {
+      'id': 'station_one',
+      'title': 'Station One',
+      'passPercent': 60,
+      'isCheckpoint': false,
+      'isBoss': false,
+      'microLesson': 'Intro',
+      'questions': [
+        {
+          'type': 'mcq',
+          'id': 'q_one',
+          'prompt': 'Choose one',
+          'difficulty': 'easy',
+          'options': ['A', 'B'],
+          'answerIndex': 0,
+          'explanation': 'Only A is correct',
+        },
+      ],
+    },
+    {
+      'id': 'station_two',
+      'title': 'Station Two',
+      'passPercent': 60,
+      'isCheckpoint': false,
+      'isBoss': false,
+      'microLesson': 'Intro',
+      'questions': [
+        {
+          'type': 'mcq',
+          'id': 'q_two',
+          'prompt': 'Choose two',
+          'difficulty': 'easy',
+          'options': ['A', 'B'],
+          'answerIndex': 1,
+          'explanation': 'Only B is correct',
+        },
+      ],
+    },
+  ],
+};
+
 void main() {
   test('ContentValidator accepts valid content', () {
     expect(
@@ -92,6 +138,33 @@ void main() {
     );
     question['type'] = 'invalid';
     station['questions'] = [question];
+
+    expect(
+      () => ContentValidator.validateWorld(world),
+      throwsA(isA<ContentValidationException>()),
+    );
+  });
+
+  test('ContentValidator accepts zones that cover stations', () {
+    final world = _twoStationWorld();
+    world['zones'] = [
+      {
+        'label': 'Zone One',
+        'stationIds': ['station_one', 'station_two'],
+      },
+    ];
+
+    expect(() => ContentValidator.validateWorld(world), returnsNormally);
+  });
+
+  test('ContentValidator rejects zones that miss stations', () {
+    final world = _twoStationWorld();
+    world['zones'] = [
+      {
+        'label': 'Zone One',
+        'stationIds': ['station_one'],
+      },
+    ];
 
     expect(
       () => ContentValidator.validateWorld(world),

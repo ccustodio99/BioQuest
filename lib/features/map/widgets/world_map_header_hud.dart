@@ -19,6 +19,7 @@ class WorldMapHeaderHud extends StatelessWidget {
     required this.zoneColor,
     required this.onOpenWorlds,
     required this.onOpenDailyChallenge,
+    required this.onOpenLearningMaterials,
     required this.onOpenSettings,
   });
 
@@ -33,6 +34,7 @@ class WorldMapHeaderHud extends StatelessWidget {
   final Color zoneColor;
   final VoidCallback onOpenWorlds;
   final VoidCallback onOpenDailyChallenge;
+  final VoidCallback onOpenLearningMaterials;
   final VoidCallback onOpenSettings;
 
   @override
@@ -55,6 +57,13 @@ class WorldMapHeaderHud extends StatelessWidget {
             gradient: AppTheme.worldInfoGradient,
             showBadge: true,
             onPressed: onOpenDailyChallenge,
+          ),
+          const SizedBox(width: 8),
+          CandyIconButton(
+            icon: Icons.menu_book,
+            tooltip: 'Learning materials',
+            gradient: AppTheme.primaryCtaGradient,
+            onPressed: onOpenLearningMaterials,
           ),
           const SizedBox(width: 8),
           CandyIconButton(
@@ -89,29 +98,26 @@ class WorldMapHeaderHud extends StatelessWidget {
           ],
         );
 
-        final chips = Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          alignment: WrapAlignment.start,
-          children: [
-            BioBadge(
-              label: 'Current Zone',
-              value: currentZoneLabel,
-              icon: Icons.map_outlined,
-              gradient: LinearGradient(
-                colors: [
-                  zoneColor.withValues(alpha: 0.7),
-                  zoneColor.withValues(alpha: 0.3),
-                ],
-              ),
-            ),
-            BioBadge(
-              label: 'Progress',
-              value: '${(progressRatio * 100).round()}%',
-              icon: Icons.auto_graph,
-              gradient: AppTheme.worldInfoGradient,
-            ),
-          ],
+        final zoneBadge = BioBadge(
+          label: 'Current Zone',
+          value: currentZoneLabel,
+          icon: Icons.map_outlined,
+          gradient: LinearGradient(
+            colors: [
+              zoneColor.withValues(alpha: 0.7),
+              zoneColor.withValues(alpha: 0.3),
+            ],
+          ),
+        );
+        final progressBadge = BioBadge(
+          label: 'Progress',
+          value: '${(progressRatio * 100).round()}%',
+          icon: Icons.auto_graph,
+          gradient: AppTheme.worldInfoGradient,
+        );
+        final badgeColumn = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [zoneBadge, const SizedBox(height: 6), progressBadge],
         );
 
         if (isNarrow) {
@@ -121,15 +127,15 @@ class WorldMapHeaderHud extends StatelessWidget {
               WorldMapProgressBar(value: progressRatio),
               const SizedBox(height: 12),
               _TitleBlock(title: title, subtitle: subtitle),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
+              badgeColumn,
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
                 child: Row(mainAxisSize: MainAxisSize.min, children: actions),
               ),
               const SizedBox(height: 10),
               Align(alignment: Alignment.centerRight, child: statsRow),
-              const SizedBox(height: 12),
-              chips,
             ],
           );
         }
@@ -152,14 +158,20 @@ class WorldMapHeaderHud extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _TitleBlock(title: title, subtitle: subtitle),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _TitleBlock(title: title, subtitle: subtitle),
+                      const SizedBox(height: 8),
+                      badgeColumn,
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 12),
                 statsColumn,
               ],
             ),
             const SizedBox(height: 12),
-            chips,
           ],
         );
       },

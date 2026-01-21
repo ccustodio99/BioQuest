@@ -43,7 +43,6 @@ class QuestNodeWidget extends StatelessWidget {
 
     Widget nodeIcon = StationNodeIcon(
       state: nodeState,
-      stationAsset: station.stationSpriteAsset,
       accentColor: accentColor,
       highlighted: highlighted,
       badge: badge,

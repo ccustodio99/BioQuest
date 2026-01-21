@@ -132,7 +132,7 @@ class StationPreviewSheet extends StatelessWidget {
       return 'This station is locked for now.';
     }
     final previous = world.stations[index - 1];
-    return 'Complete ${previous.title} (>= ${previous.passPercent.toStringAsFixed(0)}%) to unlock this station.';
+    return 'Conquer the ${previous.title} challenge with at least ${previous.passPercent.toStringAsFixed(0)}% to unlock this station.';
   }
 }
 

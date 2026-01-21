@@ -2,6 +2,12 @@
   "worldId": "world_2",
   "title": "Genetics Trail",
   "subtitle": "Practice inheritance patterns",
+  "zones": [
+    {
+      "label": "Genetics Trail",
+      "stationIds": ["gene_intro", "gene_checkpoint"]
+    }
+  ],
   "stations": [
     {
       "id": "gene_intro",

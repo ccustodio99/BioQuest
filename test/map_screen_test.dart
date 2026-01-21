@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
 import 'package:bioquest/features/content/data/content_validator.dart';
+import 'package:bioquest/features/content/domain/learning_material.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
@@ -107,6 +108,11 @@ class _FakeContentRepository implements ContentRepository {
       ],
     );
   }
+
+  @override
+  Future<List<LearningMaterial>> loadLearningMaterials(
+    String assetPath,
+  ) async => const <LearningMaterial>[];
 }
 
 class _FakeProgressStore implements ProgressStore {
@@ -199,7 +205,10 @@ void main() {
     await tester.tap(lockedNode, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.byType(StationPreviewSheet), findsOneWidget);
-    expect(find.textContaining('Complete Station Alpha'), findsOneWidget);
+    expect(
+      find.textContaining('Conquer the Station Alpha challenge'),
+      findsOneWidget,
+    );
 
     Navigator.of(tester.element(find.byType(StationPreviewSheet))).pop();
     await tester.pumpAndSettle();

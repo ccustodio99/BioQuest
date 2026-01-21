@@ -25,9 +25,11 @@ class ContentValidator {
     }
 
     final stationIds = <String>{};
+    final stationIndex = <String, int>{};
     final questionIds = <String>{};
 
-    for (final entry in stations) {
+    for (var i = 0; i < stations.length; i += 1) {
+      final entry = stations[i];
       if (entry is! Map<String, dynamic>) {
         throw ContentValidationException('Each station entry must be a map.');
       }
@@ -36,6 +38,7 @@ class ContentValidator {
       if (!stationIds.add(stationId)) {
         throw ContentValidationException('Duplicate station id "$stationId".');
       }
+      stationIndex[stationId] = i;
 
       _requireString(entry, 'title', parent: stationId);
       _validateMicroLesson(entry, stationId);
@@ -159,6 +162,89 @@ class ContentValidator {
           }
         }
       }
+    }
+
+    _validateZones(worldJson, stationIds, stationIndex);
+  }
+
+  static void _validateZones(
+    Map<String, dynamic> worldJson,
+    Set<String> stationIds,
+    Map<String, int> stationIndex,
+  ) {
+    if (!worldJson.containsKey('zones')) {
+      return;
+    }
+
+    final zones = worldJson['zones'];
+    if (zones == null) {
+      return;
+    }
+    if (zones is! List) {
+      throw ContentValidationException('World zones must be a list.');
+    }
+
+    final assignedStations = <String>{};
+    var lastEndIndex = -1;
+    for (final entry in zones) {
+      if (entry is! Map<String, dynamic>) {
+        throw ContentValidationException('Each zone entry must be a map.');
+      }
+      final label = _requireString(entry, 'label', parent: 'zone');
+      final stationIdsRaw = entry['stationIds'];
+      if (stationIdsRaw is! List || stationIdsRaw.isEmpty) {
+        throw ContentValidationException(
+          'Zone "$label" must include a non-empty stationIds list.',
+        );
+      }
+
+      final indices = <int>[];
+      for (final rawId in stationIdsRaw) {
+        if (rawId is! String || rawId.isEmpty) {
+          throw ContentValidationException(
+            'Zone "$label" stationIds must be non-empty strings.',
+          );
+        }
+        if (!stationIds.contains(rawId)) {
+          throw ContentValidationException(
+            'Zone "$label" references unknown station "$rawId".',
+          );
+        }
+        if (!assignedStations.add(rawId)) {
+          throw ContentValidationException(
+            'Station "$rawId" is assigned to multiple zones.',
+          );
+        }
+        indices.add(stationIndex[rawId] ?? -1);
+      }
+
+      if (indices.length > 1) {
+        indices.sort();
+        for (var i = 1; i < indices.length; i += 1) {
+          if (indices[i] != indices[i - 1] + 1) {
+            throw ContentValidationException(
+              'Zone "$label" stationIds must be contiguous in the world order.',
+            );
+          }
+        }
+      }
+
+      indices.sort();
+      final startIndex = indices.first;
+      final endIndex = indices.last;
+      if (startIndex <= lastEndIndex) {
+        throw ContentValidationException(
+          'Zone "$label" entries must be listed in station order.',
+        );
+      }
+      lastEndIndex = endIndex;
+    }
+
+    if (assignedStations.length != stationIds.length) {
+      final missing = stationIds.difference(assignedStations).toList()..sort();
+      throw ContentValidationException(
+        'Zones must cover every station. Missing: ${missing.join(', ')}.',
+      );
     }
   }
 

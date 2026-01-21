@@ -1,0 +1,44 @@
+﻿{
+  "learningMaterials": [
+    {
+      "id": "lm_cell_theory_reference",
+      "title": "Cell Theory Reference",
+      "subtitle": "One-page overview of the three pillars of cell theory.",
+      "assetPath": "assets/learning_materials/cell_theory_reference.pdf",
+      "fileType": "pdf",
+      "worldIds": ["world_1"]
+    },
+    {
+      "id": "lm_cell_theory_worksheet",
+      "title": "Cell Theory Worksheet",
+      "subtitle": "Editable document with leading questions and prompts.",
+      "assetPath": "assets/learning_materials/cell_theory_worksheet.doc",
+      "fileType": "doc",
+      "worldIds": ["world_1"]
+    },
+    {
+      "id": "lm_cell_theory_guide",
+      "title": "Cell Theory Guide",
+      "subtitle": "Word document that discusses historical experiments.",
+      "assetPath": "assets/learning_materials/cell_theory_guide.docx",
+      "fileType": "docx",
+      "worldIds": ["world_1"]
+    },
+    {
+      "id": "lm_cell_theory_slides",
+      "title": "Cell Theory Slides",
+      "subtitle": "PowerPoint deck with quick checkpoints and diagrams.",
+      "assetPath": "assets/learning_materials/cell_theory_slides.ppt",
+      "fileType": "ppt",
+      "worldIds": ["world_1"]
+    },
+    {
+      "id": "lm_cell_theory_overview",
+      "title": "Cell Theory Overview",
+      "subtitle": "Animated slides with speaker notes for revisiting concepts.",
+      "assetPath": "assets/learning_materials/cell_theory_overview.pptx",
+      "fileType": "pptx",
+      "worldIds": ["world_1"]
+    }
+  ]
+}

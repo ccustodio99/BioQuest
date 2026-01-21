@@ -99,6 +99,12 @@ High-level screens:
 - `assets/content/world_<n>.json` (world data + stations + questions)
 - Validate structure at build time (recommended)
 
+### Map zones (optional)
+World JSON can define map sections with a `zones` array:
+- `label`: zone name shown on the map
+- `stationIds`: ordered station id list for the zone
+- Zones must cover every station in order (no gaps, no overlaps)
+
 ### Micro-lesson cards
 Each station includes a `microLesson` card:
 - `title`: short heading
@@ -168,12 +174,12 @@ flutter run
 flutter test --coverage
 ```
 
-### Crop station node strip (optional)
-If you update `assets/map_nodes/station_nodes_strip.png`, run:
-```bash
-py tools/crop_station_nodes.py
-```
-This writes the 5 node icons under `assets/map_nodes/`.
+### Station node icons
+The world map now uses two dedicated sprites:
+- `assets/map_nodes/station_locked.png` for locked nodes
+- `assets/map_nodes/station_unlocked.png` for unlocked/complete nodes
+
+Keep these files square (ideally 72×72+) and same aspect ratio as the originals so the glow and badge effects stay aligned. Replace both PNGs if you need a new look instead of editing the old strip; the legacy `tools/crop_station_nodes.py` script can still generate them from a strip if you prefer, but it is no longer required for normal edits.
 
 ---
 

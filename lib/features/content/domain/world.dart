@@ -63,20 +63,65 @@ class Station {
   }
 }
 
+class WorldZone {
+  WorldZone({required this.label, required List<String> stationIds})
+    : stationIds = List<String>.unmodifiable(stationIds);
+
+  final String label;
+  final List<String> stationIds;
+
+  factory WorldZone.fromJson(Map<String, dynamic> json) {
+    final label = json['label'];
+    if (label is! String || label.isEmpty) {
+      throw const FormatException('Zone label is missing or invalid.');
+    }
+
+    final stationIds = json['stationIds'];
+    if (stationIds is! List || stationIds.isEmpty) {
+      throw const FormatException('Zone stationIds must be a non-empty list.');
+    }
+
+    final resolvedStationIds = <String>[];
+    for (final entry in stationIds) {
+      if (entry is! String || entry.isEmpty) {
+        throw const FormatException('Zone stationIds must be strings.');
+      }
+      resolvedStationIds.add(entry);
+    }
+
+    return WorldZone(label: label, stationIds: resolvedStationIds);
+  }
+}
+
 class World {
   World({
     required this.worldId,
     required this.title,
     required this.subtitle,
     required List<Station> stations,
-  }) : stations = UnmodifiableListView(stations);
+    List<WorldZone> zones = const [],
+  }) : stations = UnmodifiableListView(stations),
+       zones = UnmodifiableListView(zones);
 
   final String worldId;
   final String title;
   final String subtitle;
   final UnmodifiableListView<Station> stations;
+  final UnmodifiableListView<WorldZone> zones;
 
   factory World.fromJson(Map<String, dynamic> json) {
+    final zonesRaw = json['zones'];
+    var zoneList = <WorldZone>[];
+    if (zonesRaw != null) {
+      if (zonesRaw is! List) {
+        throw const FormatException('World zones must be a list.');
+      }
+      zoneList = zonesRaw
+          .cast<Map<String, dynamic>>()
+          .map(WorldZone.fromJson)
+          .toList(growable: false);
+    }
+
     final stationList = (json['stations'] as List<dynamic>)
         .cast<Map<String, dynamic>>()
         .map(Station.fromJson)
@@ -87,6 +132,7 @@ class World {
       title: json['title'] as String,
       subtitle: json['subtitle'] as String,
       stations: stationList,
+      zones: zoneList,
     );
   }
 }

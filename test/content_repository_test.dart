@@ -48,6 +48,8 @@ void main() {
 
     expect(world.worldId, 'world_1');
     expect(world.stations, isNotEmpty);
+    expect(world.zones, isNotEmpty);
+    expect(world.zones.first.label, 'Cell Foundations');
   });
 
   test('ContentRepository surfaces validation failures', () async {

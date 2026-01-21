@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bioquest/features/content/data/content_repository.dart';
+import 'package:bioquest/features/content/domain/learning_material.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/domain/world_index.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
@@ -36,6 +37,11 @@ class _TestContentRepository implements ContentRepository {
       ],
     );
   }
+
+  @override
+  Future<List<LearningMaterial>> loadLearningMaterials(
+    String assetPath,
+  ) async => const <LearningMaterial>[];
 }
 
 class _DummyProgressStore implements ProgressStore {
