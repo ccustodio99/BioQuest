@@ -1,21 +1,26 @@
-# AGENTS.md — BioQuest (Flutter) Agent Instructions
+# AGENTS.md - BioQuest (Flutter) Agent Instructions
 
-This file is **for coding agents** (and fast-onboarding humans). It complements `README.md` by documenting the **precise build/test/release workflow, conventions, and guardrails** an agent should follow when working in this repo. citeturn0search0turn0search7
+This file is for coding agents (and fast-onboarding humans). It complements
+`README.md` by documenting the precise build/test workflow, conventions, and
+guardrails that apply when working in this repo.
 
-> **Scope rule:** If there are multiple `AGENTS.md` files, the **closest** one to the file you are editing should take precedence (subdirectory instructions override root instructions). citeturn0search0turn0search1
+Scope rule: If there are multiple `AGENTS.md` files, the closest one to the
+file you are editing takes precedence (subdirectory instructions override
+root instructions).
 
 ---
 
-## 1) Mission & Non‑Goals
+## 1) Mission and Non-Goals
 
 ### Mission
-BioQuest is an **offline-first station-map quiz game** designed to motivate learning through:
-- progression (stations → checkpoints → boss),
-- short quiz encounters,
-- immediate feedback and explanations,
-- mastery gating (unlock rules).
+BioQuest is an offline-first station-map quiz game designed to motivate
+learning through:
+- progression (stations -> checkpoints -> boss)
+- short quiz encounters
+- immediate feedback and explanations
+- mastery gating (unlock rules)
 
-### Non‑Goals (unless explicitly requested)
+### Non-Goals (unless explicitly requested)
 - Adding account systems or cloud sync
 - Collecting personally identifiable data
 - Introducing network dependencies for core gameplay
@@ -25,16 +30,14 @@ BioQuest is an **offline-first station-map quiz game** designed to motivate lear
 
 ## 2) Agent Operating Principles
 
-1. **Keep changes minimal and reviewable.**
-   - Prefer small PRs; avoid “rewrite everything” refactors.
-2. **Always run checks before finishing:**
-   - `dart format`, `dart analyze`, `flutter test`.
-3. **Never commit secrets.**
-   - Do not add keystores, `key.properties`, `.env`, API keys, or tokens.
-4. **Maintain offline-first behavior.**
-   - Gameplay must work in airplane mode; content loads from assets.
-5. **Update docs + content schema when you change behavior.**
-   - If you change scoring, unlocking, JSON schema, or screens, update `README.md` or relevant docs.
+1. Keep changes minimal and reviewable.
+2. Always run checks before finishing:
+   - `dart format . --set-exit-if-changed`
+   - `dart analyze`
+   - `flutter test --coverage`
+3. Never commit secrets.
+4. Maintain offline-first behavior (content loads from assets).
+5. Update docs and content schema if behavior changes.
 
 ---
 
@@ -59,33 +62,42 @@ dart analyze
 flutter test --coverage
 ```
 
-> The CI workflow is designed to run these checks automatically if configured. citeturn0search7
-
 ---
 
 ## 4) Repository Orientation
 
-> If the repo structure differs, locate the equivalents by searching `lib/`, `assets/`, and `test/`.
-
-### Typical layout
-- `lib/` — app code
-  - `screens/` — UI screens
-  - `services/` — content loading, progress persistence
-  - `models/` — content + progress models
+### Actual layout
+- `lib/`
+  - `app/` - app shell and router
+  - `features/` - feature modules
+    - `content/` - JSON parsing, content providers
+    - `daily_challenge/`
+    - `map/`
+    - `progress/`
+    - `quiz/`
+    - `results/`
+    - `settings/`
+    - `splash/`
+    - `station/`
+    - `worlds/`
+  - `shared/` - theme and shared UI
+  - `widgets/` - app-wide widgets (e.g., station node icon)
 - `assets/`
-  - `content/` or `questions/` — JSON quiz content
-  - `ui/`, `backgrounds/` — UI graphics, map tiles, icons
-- `.github/workflows/` — CI + release automation
+  - `content/` - world JSON and learning materials index
+  - `learning_materials/` - PDFs, docs, slides
+  - `map_nodes/`, `sprites/`, `backgrounds/`, `branding/`
+- `test/` - unit and widget tests
 
 ### Core runtime flows
-- **Bootstrap:** load world JSON + load local progress
-- **Map:** show stations; enforce lock/unlock
-- **Quiz:** render question types; validate answers; feedback
-- **Results:** compute score/stars; persist progress; unlock next
+- Bootstrap: load `assets/content/worlds.json`, then selected world JSON
+- Map: show stations and lock/unlock gating
+- Station preview -> quiz session -> results
+- Daily challenge and learning materials from map header
+- Settings (sound toggle, reset progress)
 
 ---
 
-## 5) Build & Test Instructions
+## 5) Build and Test Instructions
 
 ### Local build sanity checks
 - Android debug:
@@ -123,8 +135,8 @@ If tests do not exist yet:
 
 ### Error handling
 - Fail gracefully on content errors:
-  - show a user-friendly error state (e.g., “Content pack invalid”)
-  - log technical details in debug only (avoid leaking content in production logs)
+  - show a user-friendly error state (e.g., "Content pack invalid")
+  - log technical details in debug only
 
 ### Performance
 - Avoid rebuilding the entire map/quiz unnecessarily.
@@ -132,75 +144,97 @@ If tests do not exist yet:
 
 ---
 
-## 7) Content & JSON Schema Rules
+## 7) Content and JSON Schema Rules
 
-BioQuest depends on stable JSON content packs. When you touch content parsing or schema:
+BioQuest depends on stable JSON content packs.
 
-### Required guarantees
-- Station IDs and question IDs must be unique within the loaded world.
-- Answer indices must be in bounds.
-- Every question must include an explanation (for formative feedback).
+### World index (`assets/content/worlds.json`)
+Required:
+- `worldId`, `title`, `subtitle`, `assetPath`
+Optional:
+- `cover_asset` or `coverAsset`
+Extra metadata is allowed but currently ignored by the app.
 
-### Suggested schema (baseline)
-**World**
-- `worldId`, `title`, `subtitle`, `stations[]`
+### World (`assets/content/world_<n>.json`)
+Top-level fields:
+- `worldId`, `title`, `subtitle`, `stations[]`, optional `zones[]`
 
-**Station**
-- `id`, `title`, `passPercent`, `isCheckpoint`, `isBoss`, `microLesson`, `questions[]`
+Station:
+- `id`, `title`, `passPercent`, `isCheckpoint`, `isBoss`, `microLesson`,
+  `questions[]`
+- Optional: `stationSpriteAsset`, `stationHeroAsset`, `questionSelection`
 
-**Question types**
+Micro-lesson:
+- String, or object with `title`, `bullets` (3-7 entries), optional
+  `imageAsset`.
+
+Question selection (optional):
+- `total` (positive int)
+- `difficulty` (weights for `easy`, `medium`, `hard`)
+
+Question types:
 - `mcq`: `options[]`, `answerIndex`
 - `tf`: `answerBool`
 - `msq`: `options[]`, `answerIndices[]` (exact match)
 
-### Schema change policy
-If you change schema:
-1. Update the parser with backwards compatibility if possible.
-2. Update sample JSON and documentation.
-3. Add tests validating schema parsing and error messages.
+All questions must include:
+- `id`, `prompt`, `explanation`, `difficulty`
+- Optional: `topic`, `subtopic`, `cognitive`, `hint`
+
+Validation guarantees:
+- Station IDs and question IDs are unique.
+- Answer indices are in bounds.
+- Every question includes an explanation.
+- Zone station lists are contiguous and cover all stations if `zones` is set.
+
+### Learning materials (`assets/content/learning_materials.json`)
+- `learningMaterials[]` with `id`, `title`, `subtitle`, `assetPath`, `fileType`
+- `worldIds` optional; empty or missing means "all worlds"
 
 ---
 
-## 8) Scoring, Stars, and Unlocking Rules (Default)
-
-> If the repo implements different thresholds, treat the code as source of truth and update this section to match.
+## 8) Scoring, Stars, and Unlocking
 
 - `scorePercent = correct / total * 100`
 - PASS if `scorePercent >= passPercent`
 
-**Stars (recommended default)**
+Stars:
 - Fail: 0
 - Pass:
-  - ≥ 90% → 3 stars
-  - ≥ 75% → 2 stars
-  - ≥ passPercent → 1 star
+  - >= 90% -> 3 stars
+  - >= 75% -> 2 stars
+  - >= passPercent -> 1 star
 
-**Unlocking**
-- Station 1 unlocked by default
-- Passing station `i` unlocks `i+1`
-- Track best percent + best stars; retries can improve bests
+Unlocking:
+- Station 1 unlocked by default.
+- Passing station `i` unlocks station `i + 1`.
+- Worlds unlock when the previous world is fully passed.
+- Best percent and stars are retained across retries.
+
+Daily Challenge uses a fixed `passPercent` of 75.
 
 ---
 
 ## 9) Data Persistence Rules (Offline)
 
-Default: local persistence via `shared_preferences` (non-critical storage).
-- Store progress as versioned JSON (e.g., `bioquest_progress_v1`)
-- Never store PII by default
+Default: local persistence via `shared_preferences`.
 
-If you add exports or analytics:
-- Require explicit consent
-- Default to anonymized identifiers
-- Document data retention and security posture
+Keys:
+- Progress: `bioquest_progress_v1` (versioned JSON)
+- Selected world: `bioquest_selected_world_id`
+- Sound setting: `bioquest_settings_sound_enabled`
+
+Progress JSON includes world records, attempt logs (max 200), booster inventory,
+and daily challenge streaks. Never store PII by default.
 
 ---
 
 ## 10) UI/UX Guardrails (Production Readiness)
 
-### Accessibility & usability
+### Accessibility and usability
 - Respect text scaling (`MediaQuery.textScaleFactor`)
 - Ensure tappable targets are reasonably sized
-- Maintain readable contrast (even if grayscale assets are used for prototypes)
+- Maintain readable contrast
 
 ### Localization readiness (recommended)
 - Avoid hard-coded strings deep in widgets if you anticipate translation.
@@ -208,27 +242,25 @@ If you add exports or analytics:
 
 ---
 
-## 11) Security & Privacy
+## 11) Security and Privacy
 
 - Do not add tracking without a clear privacy policy.
-- Do not log quiz answers or user behavior in production unless explicitly required.
-- Keep secrets out of the repo. Use environment variables/CI secrets for deployment.
-
-For vulnerability reporting, follow `SECURITY.md` (if present). GitHub supports a dedicated security policy file for private reporting flows. citeturn0search7
+- Do not log quiz answers or user behavior in production unless required.
+- Keep secrets out of the repo. Use environment variables/CI secrets.
 
 ---
 
-## 12) PR / Commit Expectations (Agent Mode)
+## 12) PR and Commit Expectations (Agent Mode)
 
 ### Before you open a PR
 - Run:
   ```bash
   dart format . --set-exit-if-changed
   dart analyze
-  flutter test
+  flutter test --coverage
   ```
-- Ensure the app launches and the main flow works:
-  - Map → Station → Quiz → Result → Map
+- Ensure the main flow works:
+  - Map -> Station -> Quiz -> Result -> Map
   - Pass unlocks next station
   - Fail keeps next locked
 
@@ -253,7 +285,7 @@ For vulnerability reporting, follow `SECURITY.md` (if present). GitHub supports 
   flutter build appbundle --release
   ```
 - Do not commit keystores or signing properties.
-- Use Play Console “App signing” and CI secrets for signing automation.
+- Use Play Console "App signing" and CI secrets for signing automation.
 
 ### iOS
 - Builds require signing for App Store distribution.
@@ -263,9 +295,11 @@ For vulnerability reporting, follow `SECURITY.md` (if present). GitHub supports 
 
 ## 14) Known Risk Areas (Be Careful)
 
-- JSON parsing: malformed content can crash boot flow—always validate inputs.
+- JSON parsing: malformed content can crash boot flow.
 - Unlock logic regressions: add tests for boundary cases.
 - Multi-select grading: enforce exact match to avoid false positives.
+- Zone visuals are defined in code (`world_map_models.dart`); update when
+  station counts or ordering change.
 - Asset paths: `pubspec.yaml` asset registration is indentation-sensitive.
 
 ---
@@ -273,12 +307,13 @@ For vulnerability reporting, follow `SECURITY.md` (if present). GitHub supports 
 ## 15) When Unsure
 
 If repo reality differs from this file:
-1. Search for existing conventions (`analysis_options.yaml`, existing tests, services).
-2. Follow the established patterns.
+1. Search for existing conventions (`analysis_options.yaml`, tests, services).
+2. Follow established patterns.
 3. Update this `AGENTS.md` so future agents have accurate guidance.
 
 ---
 
 ## Appendix: Why this file exists
 
-AGENTS.md is intended to be a predictable place where humans write **agent-focused instructions**: build steps, tests, conventions, and project rules that don’t belong in a human-facing README. citeturn0search0turn0search3turn0search7
+`AGENTS.md` is intended to be a predictable place for agent-focused instructions
+that do not belong in the human-facing README.

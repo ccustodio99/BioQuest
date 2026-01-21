@@ -26,7 +26,7 @@ flutter run
 
 ### Quality checks (required)
 ```bash
-dart format .
+dart format . --set-exit-if-changed
 dart analyze
 flutter test --coverage
 ```
@@ -54,10 +54,18 @@ A good PR:
 
 ## Adding / Editing Questions
 
-If questions are bundled as JSON in `assets/questions/`:
+Questions and stations live in `assets/content/world_<n>.json` with the world
+index in `assets/content/worlds.json`.
+
+When editing content:
 - Validate JSON formatting
-- Keep difficulty tags consistent
-- Provide explanations for correct answers where possible
+- Keep difficulty tags consistent (`easy`, `medium`, `hard`)
+- Ensure every question includes an `explanation`
+- Keep station and question IDs unique across the world
+- If you add `questionSelection`, make sure the pool can satisfy the weights
+
+Learning materials are listed in `assets/content/learning_materials.json` and
+refer to files in `assets/learning_materials/`.
 
 ## Reporting Bugs
 
@@ -70,4 +78,3 @@ Maintainers may request:
 - Refactoring for readability
 - Accessibility improvements (font scaling, contrast, tap targets)
 - Localization readiness (string extraction)
-

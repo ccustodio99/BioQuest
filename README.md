@@ -1,167 +1,213 @@
-# BioQuest — Station-Based Quiz Mobile Learning App (Offline-first, Flutter)
+# BioQuest - Station-Based Quiz Learning Game (Flutter, Offline-first)
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-blue)](#tech-stack)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-lightgrey)](#build--release)
-[![CI](https://github.com/<OWNER>/<REPO>/actions/workflows/flutter.yml/badge.svg)](#ci--quality-gates)
 [![License](https://img.shields.io/badge/License-MIT-green)](#license)
 
-BioQuest is a Candy-Crush-inspired **map + stations + checkpoints** quiz game: learners “hop” across a path of **stations**, answering questions to unlock the next checkpoint. Difficulty scales per station and per world, encouraging *mastery through progression*.
-
-> Replace `<OWNER>/<REPO>` in the CI badge once you create the repository.
-
----
+BioQuest is an offline-first station-map quiz game that turns learning content
+into a guided journey of stations, checkpoints, and boss encounters. Players
+progress by passing short quizzes, earning stars, and unlocking the next stop.
 
 ## Table of Contents
 
 - [Project Status](#project-status)
 - [Key Features](#key-features)
-- [Game Loop](#game-loop)
 - [App Flow](#app-flow)
 - [Tech Stack](#tech-stack)
-- [Local Data & Offline-first Design](#local-data--offline-first-design)
+- [Content and Data](#content-and-data)
+- [Scoring and Unlocking](#scoring-and-unlocking)
+- [Offline Persistence](#offline-persistence)
 - [Project Structure](#project-structure)
 - [Setup](#setup)
-- [CI & Quality Gates](#ci--quality-gates)
-- [Build & Release](#build--release)
+- [CI and Quality Gates](#ci-and-quality-gates)
+- [Build and Release](#build-and-release)
+- [Assets](#assets)
 - [Security](#security)
 - [Contributing](#contributing)
-- [Funding](#funding)
 - [License](#license)
-
----
 
 ## Project Status
 
-- **MVP-ready**: Station map, quizzes (MCQ/True-False), scoring, checkpoint gating.
-- **Offline-first**: Questions ship as bundled JSON. Player progress is stored locally.
-- **CI enabled**: Lint/analyze/test + build artifacts via GitHub Actions.
-
----
+- MVP-ready: station map, quizzes (MCQ/TF/MSQ), scoring, checkpoints, daily
+  challenge, learning materials.
+- Offline-first: content and progress are stored locally.
+- CI workflows are included for format/analyze/test and release builds.
 
 ## Key Features
 
-### Learning + game mechanics
-- **Stations / checkpoints / worlds**: A level-select map where each station is a quiz encounter.
-- **Progress gates**: Must reach a threshold (e.g., 70%) to unlock the next station/checkpoint.
-- **Increasing difficulty**: Question banks are tagged by difficulty and unlocked per station.
-- **Hearts / stamina (optional)**: Prevent spam retries; regain over time or via achievements.
-- **Stars / mastery**: Earn 1–3 stars per station based on accuracy and streak.
-- **Daily challenge + boosters**: A short per-world daily set rewards hint/50–50 boosters with streak bonuses.
-
-### Quiz formats
-- Multiple Choice (single correct)
-- True/False
-- (Optional) Multi-select / Fill-in-the-blank / Ordering
-
-### Feedback and motivation
-- Instant feedback per question (explain why)
-- End-of-station summary (accuracy, time, streak, weakest topics)
-- Badges/achievements (e.g., “3-station streak”)
-
----
-
-## Game Loop
-
-1. **Choose World** → 2. **Select Station** → 3. **Answer N questions**  
-4. **Compute score/stars** → 5. **Unlock next station/checkpoint** → 6. Repeat
-
----
+- Station map progression with checkpoints and boss badges.
+- MCQ, True/False, and Multi-select quizzes with explanations and hints.
+- Micro-lesson card per station; hints fall back to the first micro-lesson bullet.
+- Boosters: Hint and 50/50 (hides two incorrect options on MCQ).
+- Daily Challenge: 5 rotating questions per day with streak rewards.
+- Learning materials library that opens PDFs/Docs/PPTs from assets.
+- Local progress tracking (best percent, stars, attempt logs, boosters).
 
 ## App Flow
 
-High-level screens:
+Core navigation:
 
-1. Splash / Onboarding
-2. Login (optional) or Guest Mode
-3. Home Dashboard
-4. World Map (path view with stations)
-5. Station Intro (rules, difficulty, #questions)
-6. Quiz Session
-7. Results + Rewards
-8. Review Mistakes (optional)
-9. Settings / About
+1. Splash
+2. World select
+3. Map
+4. Station preview
+5. Quiz
+6. Results
+7. Map
 
----
+Optional branches from the map header:
+
+- Daily Challenge
+- Learning Materials
+- Settings
 
 ## Tech Stack
 
-- **Flutter** (UI)
-- **Dart** (logic)
-- **Local persistence**: SharedPreferences / Hive / SQLite (choose one)
-- **State management**: Provider / Riverpod / Bloc (choose one)
+- Flutter + Dart
+- State management: Riverpod (`flutter_riverpod`)
+- Local persistence: `shared_preferences`
+- Learning material viewer: `open_filex` + `path_provider`
 
----
+## Content and Data
 
-## Local Data & Offline-first Design
+### World index
 
-### Bundled questions
-- `assets/content/worlds.json` (world index)
-- `assets/content/world_<n>.json` (world data + stations + questions)
-- Validate structure at build time (recommended)
+`assets/content/worlds.json`
 
-### Map zones (optional)
-World JSON can define map sections with a `zones` array:
-- `label`: zone name shown on the map
-- `stationIds`: ordered station id list for the zone
-- Zones must cover every station in order (no gaps, no overlaps)
+Required fields per world:
+- `worldId`
+- `title`
+- `subtitle`
+- `assetPath`
 
-### Micro-lesson cards
-Each station includes a `microLesson` card:
-- `title`: short heading
-- `bullets`: 3-7 bullet strings
-- `imageAsset` (optional asset path)
+Optional fields:
+- `cover_asset` or `coverAsset` (shown on the world select screen)
+- Extra metadata (e.g., `language`, `audience`) is currently ignored by the app.
 
-### Question tags + selection rules
-- Questions include `difficulty` (`easy`/`medium`/`hard`) and optional `topic`, `subtopic`, `cognitive`, `hint`.
-- Stations can use `questionSelection` to sample from a question bank:
-  - `total`: number of questions to draw
-  - `difficulty`: weight map, e.g. `{ "easy": 50, "medium": 30, "hard": 20 }`
+### World data
 
-### Local progress
-Suggested fields:
-- `unlockedWorlds`, `unlockedStations`
-- `stationStars`, `bestScores`, `attemptHistory`
-- `lastPlayed`, `totalCorrect`, `streakBest`
+`assets/content/world_<n>.json`
 
-### Offline logs (research-ready)
-- Attempts per station/session with time-on-task
-- Wrong answers grouped by topic/subtopic/difficulty
+Top-level fields:
+- `worldId`, `title`, `subtitle`
+- `stations[]`
+- `zones[]` (optional; validated but map visuals are currently defined in code)
 
----
+Station fields:
+- `id`, `title`, `passPercent`, `isCheckpoint`, `isBoss`, `microLesson`,
+  `questions[]`
+- Optional: `stationSpriteAsset`, `stationHeroAsset`, `questionSelection`
+
+Micro-lesson:
+- String (single bullet), or
+- Object with `title`, `bullets` (3-7 entries), and optional `imageAsset`
+
+Question selection rule (optional):
+```
+"questionSelection": {
+  "total": 8,
+  "difficulty": { "easy": 50, "medium": 30, "hard": 20 }
+}
+```
+
+Question types:
+- `mcq`: `options[]`, `answerIndex`
+- `tf`: `answerBool`
+- `msq`: `options[]`, `answerIndices[]` (exact match)
+
+All questions must include `explanation` and `difficulty` (`easy`, `medium`,
+`hard`). Optional fields: `topic`, `subtopic`, `cognitive`, `hint`.
+
+### Learning materials
+
+`assets/content/learning_materials.json`
+
+```
+{
+  "learningMaterials": [
+    {
+      "id": "lm_cell_theory_reference",
+      "title": "Cell Theory Reference",
+      "subtitle": "One-page overview",
+      "assetPath": "assets/learning_materials/cell_theory_reference.pdf",
+      "fileType": "pdf",
+      "worldIds": ["world_1"]
+    }
+  ]
+}
+```
+
+If `worldIds` is omitted or empty, the material is shown for all worlds.
+
+### Zone visuals
+
+Map zone colors and sprites are defined in
+`lib/features/map/world_map_models.dart`. If you reorder or add stations,
+update the zone definitions there (or rely on the fallback zone generator).
+
+## Scoring and Unlocking
+
+- `scorePercent = correct / total * 100`
+- Pass if `scorePercent >= passPercent`
+- Stars:
+  - `>= 90%` -> 3 stars
+  - `>= 75%` -> 2 stars
+  - `>= passPercent` -> 1 star
+  - below pass -> 0 stars
+
+Unlocking:
+- Station 1 is unlocked by default.
+- Passing station `i` unlocks station `i + 1`.
+- Worlds unlock when the previous world is fully passed.
+- Best percent and best stars are retained across retries.
+
+Daily Challenge uses a fixed `passPercent` of 75.
+
+## Offline Persistence
+
+Stored with `shared_preferences`:
+- Progress key: `bioquest_progress_v1` (versioned JSON)
+- Selected world: `bioquest_selected_world_id`
+- Settings: `bioquest_settings_sound_enabled`
+
+Progress JSON tracks per-world station results, attempt logs (capped at 200),
+booster inventory, and daily challenge streaks.
 
 ## Project Structure
 
-Example:
-
 ```
 lib/
-  core/
-    routing/
-    theme/
-    utils/
+  app/
   features/
+    content/
+    daily_challenge/
     map/
-    quiz/
     progress/
-  data/
-    models/
-    repositories/
+    quiz/
+    results/
+    settings/
+    splash/
+    station/
+    worlds/
+  shared/
+  widgets/
 assets/
-  images/
-  icons/
-  questions/
+  branding/
+  backgrounds/
+  content/
+  learning_materials/
+  map_nodes/
+  sprites/
 test/
-.github/
-  workflows/
+tools/
+scripts/
 ```
-
----
 
 ## Setup
 
 ### Prerequisites
-- Flutter SDK installed
-- Android Studio / Xcode (for device builds)
+- Flutter SDK (stable)
+- Android Studio or Xcode for device builds
 
 ### Run locally
 ```bash
@@ -169,82 +215,52 @@ flutter pub get
 flutter run
 ```
 
-### Run tests
+### Quality checks
 ```bash
+dart format . --set-exit-if-changed
+dart analyze
 flutter test --coverage
 ```
 
-### Station node icons
-The world map now uses two dedicated sprites:
-- `assets/map_nodes/station_locked.png` for locked nodes
-- `assets/map_nodes/station_unlocked.png` for unlocked/complete nodes
+## CI and Quality Gates
 
-Keep these files square (ideally 72×72+) and same aspect ratio as the originals so the glow and badge effects stay aligned. Replace both PNGs if you need a new look instead of editing the old strip; the legacy `tools/crop_station_nodes.py` script can still generate them from a strip if you prefer, but it is no longer required for normal edits.
+Workflows live in `.github/workflows/`:
+- `flutter.yml` runs format/analyze/test and builds an Android AAB.
+- `release.yml` builds Android AAB + iOS IPA for tags `v*`.
 
----
-
-## CI & Quality Gates
-
-This repo includes:
-- `.github/workflows/flutter.yml` — runs format/analyze/tests on PRs and pushes
-- `.github/workflows/release.yml` — builds release artifacts on version tags (`v*`)
-
-GitHub Actions uses standard community patterns for Flutter setup and builds.
-
----
-
-## Build & Release
+## Build and Release
 
 ### Android (AAB)
 ```bash
 flutter build appbundle --release
 ```
 
-Output:
-- `build/app/outputs/bundle/release/app-release.aab`
-
-### iOS (IPA, unsigned in CI)
+### iOS (IPA, unsigned)
 ```bash
 flutter build ipa --release --no-codesign
 ```
 
-> For App Store distribution you must configure Apple signing (certs, profiles).
+Release workflow builds artifacts on tag pushes (`v*`) and attaches them to a
+GitHub release.
 
-### Automated releases (tags)
-Create a release tag:
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+## Assets
 
-The release workflow will:
-- build Android AAB
-- build iOS IPA (unsigned)
-- attach artifacts to a GitHub Release
+Map node sprites used by `StationNodeIcon`:
+- `assets/map_nodes/station_locked.png`
+- `assets/map_nodes/station_unlocked.png`
 
----
+Keep these square and consistent in size to preserve glow and badge alignment.
+The `tools/crop_station_nodes.py` script can still generate these assets from a
+strip if needed.
 
 ## Security
 
-Please do **not** open public issues for security reports. See `SECURITY.md` for reporting instructions and disclosure expectations.
-
----
+Do not open public issues for security reports. See `SECURITY.md`.
 
 ## Contributing
 
-We welcome contributions that improve learning outcomes and code quality.
-
-- Read `CONTRIBUTING.md` for development workflow and PR rules
-- Follow the Code of Conduct in `CODE_OF_CONDUCT.md`
-
----
-
-## Funding
-
-If you want to support development, configure `.github/FUNDING.yml`.
-
----
+See `CONTRIBUTING.md` for development workflow and PR expectations.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT - see `LICENSE`.

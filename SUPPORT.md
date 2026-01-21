@@ -7,8 +7,9 @@
 
 ## Bugs and Feature Requests
 
-- Use the repository’s issue templates to report bugs or request features.
-- If you believe you found a security vulnerability, do **not** open a public issue. Follow `SECURITY.md`.
+- Use the repository's issue templates to report bugs or request features.
+- If you believe you found a security vulnerability, do not open a public
+  issue. Follow `SECURITY.md`.
 
 ## Contact
 
