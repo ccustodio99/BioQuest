@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:bioquest/shared/theme/app_theme.dart';
 import 'package:bioquest/shared/ui/bio_badge.dart';
+import 'package:bioquest/shared/ui/bio_candy_panel.dart';
 import 'package:bioquest/shared/ui/candy_icon_button.dart';
 import 'package:bioquest/shared/ui/glossy_overlay.dart';
 
@@ -43,36 +44,69 @@ class WorldMapHeaderHud extends StatelessWidget {
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 360;
         final statSize = isNarrow ? 72.0 : 82.0;
+        final actionSize = isNarrow ? 40.0 : 44.0;
+        final actionIconSize = isNarrow ? 20.0 : 22.0;
+        Widget wrapPanel(Widget content) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              IgnorePointer(
+                child: BioCandyPanel(
+                  padding: EdgeInsets.zero,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                child: content,
+              ),
+            ],
+          );
+        }
+
         final actions = [
           CandyIconButton(
             icon: Icons.public,
             tooltip: 'Select world',
             gradient: AppTheme.unlockedStationGradient,
             onPressed: onOpenWorlds,
+            size: actionSize,
+            iconSize: actionIconSize,
           ),
-          const SizedBox(width: 8),
           CandyIconButton(
             icon: Icons.local_fire_department,
             tooltip: 'Daily challenge',
             gradient: AppTheme.worldInfoGradient,
             showBadge: true,
             onPressed: onOpenDailyChallenge,
+            size: actionSize,
+            iconSize: actionIconSize,
           ),
-          const SizedBox(width: 8),
           CandyIconButton(
             icon: Icons.menu_book,
             tooltip: 'Learning materials',
             gradient: AppTheme.primaryCtaGradient,
             onPressed: onOpenLearningMaterials,
+            size: actionSize,
+            iconSize: actionIconSize,
           ),
-          const SizedBox(width: 8),
           CandyIconButton(
             icon: Icons.settings,
             tooltip: 'Settings',
             gradient: AppTheme.stationCardGradient,
             onPressed: onOpenSettings,
+            size: actionSize,
+            iconSize: actionIconSize,
           ),
         ];
+        final actionsRow = Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.end,
+          runAlignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: actions,
+        );
 
         final statsRow = Row(
           mainAxisSize: MainAxisSize.min,
@@ -88,7 +122,7 @@ class WorldMapHeaderHud extends StatelessWidget {
             const SizedBox(width: 10),
             WorldMapStatCard(
               size: statSize,
-              label: 'Complete',
+              label: 'Stations',
               value: completedCount.toString(),
               helper: '$completedCount/$totalStations',
               accent: const Color(0xFF7CF3D8),
@@ -121,58 +155,54 @@ class WorldMapHeaderHud extends StatelessWidget {
         );
 
         if (isNarrow) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              WorldMapProgressBar(value: progressRatio),
-              const SizedBox(height: 12),
-              _TitleBlock(title: title, subtitle: subtitle),
-              const SizedBox(height: 8),
-              badgeColumn,
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-              ),
-              const SizedBox(height: 10),
-              Align(alignment: Alignment.centerRight, child: statsRow),
-            ],
+          return wrapPanel(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                WorldMapProgressBar(value: progressRatio),
+                const SizedBox(height: 12),
+                _TitleBlock(title: title, subtitle: subtitle),
+                const SizedBox(height: 8),
+                badgeColumn,
+                const SizedBox(height: 12),
+                Align(alignment: Alignment.centerRight, child: actionsRow),
+                const SizedBox(height: 10),
+                Align(alignment: Alignment.centerRight, child: statsRow),
+              ],
+            ),
           );
         }
 
         final statsColumn = Column(
           crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Row(mainAxisSize: MainAxisSize.min, children: actions),
-            const SizedBox(height: 10),
-            statsRow,
-          ],
+          children: [actionsRow, const SizedBox(height: 10), statsRow],
         );
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            WorldMapProgressBar(value: progressRatio),
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _TitleBlock(title: title, subtitle: subtitle),
-                      const SizedBox(height: 8),
-                      badgeColumn,
-                    ],
+        return wrapPanel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              WorldMapProgressBar(value: progressRatio),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _TitleBlock(title: title, subtitle: subtitle),
+                        const SizedBox(height: 8),
+                        badgeColumn,
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                statsColumn,
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
+                  const SizedBox(width: 12),
+                  statsColumn,
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
@@ -299,6 +329,15 @@ class WorldMapStatCard extends StatelessWidget {
     final tokens =
         Theme.of(context).extension<BioCandyTokens>() ??
         AppTheme.bioCandyTokens;
+    final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: Colors.white70,
+      letterSpacing: 0.3,
+      fontWeight: FontWeight.w600,
+    );
+    final helperStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: Colors.white70,
+      fontWeight: FontWeight.w600,
+    );
 
     return Container(
       width: resolvedSize,
@@ -363,21 +402,26 @@ class WorldMapStatCard extends StatelessWidget {
                 ),
                 if (helper != null) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    helper!,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w600,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      helper!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: helperStyle,
                     ),
                   ),
                 ],
                 const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Colors.white70,
-                    letterSpacing: 0.3,
-                    fontWeight: FontWeight.w600,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    style: labelStyle,
                   ),
                 ),
               ],

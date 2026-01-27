@@ -40,6 +40,7 @@ dependencies:
   sensors_plus: ^7.0.0
   riverpod: ^3.1.0
   shared_preferences: ^2.2.0
+  pdfx: ^2.9.2
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +75,7 @@ flutter:
     - assets/sprites/unit_cells/
     - assets/sprites/unit_membranes/
     - assets/sprites/unit_metabolism/
+    - assets/learning_materials/world_1/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

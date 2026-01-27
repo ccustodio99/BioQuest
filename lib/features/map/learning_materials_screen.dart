@@ -5,6 +5,7 @@ import 'package:bioquest/features/content/domain/learning_material.dart';
 import 'package:bioquest/features/content/domain/world.dart';
 import 'package:bioquest/features/content/presentation/content_providers.dart';
 import 'package:bioquest/features/map/learning_materials/learning_material_opener.dart';
+import 'package:bioquest/features/map/learning_material_viewer_screen.dart';
 import 'package:bioquest/features/map/world_map_models.dart';
 import 'package:bioquest/features/map/world_map_theme.dart';
 import 'package:bioquest/features/map/widgets/world_map_header_hud.dart'
@@ -418,6 +419,14 @@ class _LearningMaterialCard extends StatelessWidget {
   }
 
   Future<void> _handleOpen(BuildContext context) async {
+    if (_isPdf(material.fileType)) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => LearningMaterialViewerScreen(material: material),
+        ),
+      );
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     try {
       await openLearningMaterial(material);
@@ -427,13 +436,27 @@ class _LearningMaterialCard extends StatelessWidget {
         error.message ??
             'Opening learning materials is not supported on this platform.',
       );
-    } catch (_) {
-      _showMessage(messenger, 'Unable to open "${material.title}".');
+    } catch (error) {
+      _showMessage(messenger, _formatOpenError(error));
     }
   }
 
   void _showMessage(ScaffoldMessengerState messenger, String message) {
     messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String _formatOpenError(Object error) {
+    final raw = error.toString();
+    const prefix = 'Exception: ';
+    final message = raw.startsWith(prefix) ? raw.substring(prefix.length) : raw;
+    final normalized = message.toLowerCase();
+    if (normalized.contains('no app found')) {
+      return 'No app installed to open this file.';
+    }
+    if (normalized.contains('opened incorrectly')) {
+      return 'Unable to open this file with installed apps.';
+    }
+    return message.isEmpty ? 'Unable to open "${material.title}".' : message;
   }
 }
 
@@ -451,3 +474,5 @@ IconData _iconForExtension(String type) {
       return Icons.insert_drive_file;
   }
 }
+
+bool _isPdf(String type) => type.toLowerCase() == 'pdf';

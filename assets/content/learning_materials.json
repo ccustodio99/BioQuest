@@ -1,43 +1,59 @@
 ﻿{
   "learningMaterials": [
     {
-      "id": "lm_cell_theory_reference",
-      "title": "Cell Theory Reference",
-      "subtitle": "One-page overview of the three pillars of cell theory.",
-      "assetPath": "assets/learning_materials/cell_theory_reference.pdf",
+      "id": "lm_world1_intro_biology",
+      "title": "Module 1: Introduction to Biology",
+      "subtitle": "Scope of biology, levels of organization, and unifying themes.",
+      "assetPath": "assets/learning_materials/world_1/1-Introduction-to-Biology.pdf",
       "fileType": "pdf",
       "worldIds": ["world_1"]
     },
     {
-      "id": "lm_cell_theory_worksheet",
-      "title": "Cell Theory Worksheet",
-      "subtitle": "Editable document with leading questions and prompts.",
-      "assetPath": "assets/learning_materials/cell_theory_worksheet.doc",
-      "fileType": "doc",
+      "id": "lm_world1_life_beginnings",
+      "title": "Module 2: Life and Its Beginnings",
+      "subtitle": "Origin-of-life ideas, early Earth, and milestones in life's history.",
+      "assetPath": "assets/learning_materials/world_1/2-Life-and-its-Beginnings.pdf",
+      "fileType": "pdf",
       "worldIds": ["world_1"]
     },
     {
-      "id": "lm_cell_theory_guide",
-      "title": "Cell Theory Guide",
-      "subtitle": "Word document that discusses historical experiments.",
-      "assetPath": "assets/learning_materials/cell_theory_guide.docx",
-      "fileType": "docx",
+      "id": "lm_world1_cell_unit_life",
+      "title": "Module 3: Cell as the Basic Unit of Life",
+      "subtitle": "Cell structure, functions, and the cell theory foundations.",
+      "assetPath": "assets/learning_materials/world_1/3-Cell-as-the-Basic-Unit-of-Life.pdf",
+      "fileType": "pdf",
       "worldIds": ["world_1"]
     },
     {
-      "id": "lm_cell_theory_slides",
-      "title": "Cell Theory Slides",
-      "subtitle": "PowerPoint deck with quick checkpoints and diagrams.",
-      "assetPath": "assets/learning_materials/cell_theory_slides.ppt",
-      "fileType": "ppt",
+      "id": "lm_world1_cell_modifications",
+      "title": "Module 4: Cell Modifications",
+      "subtitle": "Structural adaptations that support specialized cell roles.",
+      "assetPath": "assets/learning_materials/world_1/4-Cell-Modifications.pdf",
+      "fileType": "pdf",
       "worldIds": ["world_1"]
     },
     {
-      "id": "lm_cell_theory_overview",
-      "title": "Cell Theory Overview",
-      "subtitle": "Animated slides with speaker notes for revisiting concepts.",
-      "assetPath": "assets/learning_materials/cell_theory_overview.pptx",
-      "fileType": "pptx",
+      "id": "lm_world1_cell_cycle",
+      "title": "Module 5: The Cell Cycle",
+      "subtitle": "Phases of cell growth and division with key checkpoints.",
+      "assetPath": "assets/learning_materials/world_1/5-The-Cell-Cycle.pdf",
+      "fileType": "pdf",
+      "worldIds": ["world_1"]
+    },
+    {
+      "id": "lm_world1_cell_division_diseases",
+      "title": "Module 6: Diseases Associated with Cell Division",
+      "subtitle": "How cell cycle errors lead to disorders like cancer.",
+      "assetPath": "assets/learning_materials/world_1/6-Diseases-Associated-with-Cell-Division.pdf",
+      "fileType": "pdf",
+      "worldIds": ["world_1"]
+    },
+    {
+      "id": "lm_world1_cell_membrane",
+      "title": "Module 7: The Cell Membrane",
+      "subtitle": "Membrane structure, transport, and homeostasis.",
+      "assetPath": "assets/learning_materials/world_1/7-The-Cell-Membrane.pdf",
+      "fileType": "pdf",
       "worldIds": ["world_1"]
     }
   ]
