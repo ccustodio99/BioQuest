@@ -108,6 +108,17 @@ class _SettingsBody extends ConsumerWidget {
     spriteAsset: 'assets/sprites/unit_cells/cell_theory_icon.png',
   );
 
+  static const _researchMembers = <String>[
+    'Bardon, Bjorn B.',
+    'Gumabao, Kazzandra M.',
+    'Lua, Kurby Klint D.',
+    'Valera, Christine Angela N.',
+    'Vasquez, Samantha Kate G.',
+    'Velasco, Mary Celine H.',
+  ];
+  static const _researchLeader = 'San Juan, Anica R.';
+  static const _developerName = 'Custodio, Christian R.';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final world = worldAsync.maybeWhen(
@@ -289,6 +300,19 @@ class _SettingsBody extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
+          Text(
+            'Credits',
+            style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: 10),
+          const BioCandyPanel(
+            child: _CreditsSection(
+              researchLeader: _researchLeader,
+              researchMembers: _researchMembers,
+              developerName: _developerName,
+            ),
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );
@@ -329,6 +353,173 @@ class _SettingsBody extends ConsumerWidget {
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(MapScreen.routeName, (route) => false);
+  }
+}
+
+class _CreditsSection extends StatelessWidget {
+  const _CreditsSection({
+    required this.researchLeader,
+    required this.researchMembers,
+    required this.developerName,
+  });
+
+  final String researchLeader;
+  final List<String> researchMembers;
+  final String developerName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.auto_awesome_rounded,
+              size: 18,
+              color: AppTheme.colorScheme.secondary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'People behind BioQuest',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        _CreditsRoleCard(
+          title: 'Researcher',
+          icon: Icons.science_rounded,
+          accentColor: const Color(0xFF6BF2CC),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CreditsPill(name: 'Leader: $researchLeader', highlighted: true),
+              const SizedBox(height: 10),
+              Text(
+                'Members',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final member in researchMembers)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: _CreditsPill(name: member),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _CreditsRoleCard(
+          title: 'Developer',
+          icon: Icons.code_rounded,
+          accentColor: const Color(0xFFFFD770),
+          child: _CreditsPill(name: developerName, highlighted: true),
+        ),
+      ],
+    );
+  }
+}
+
+class _CreditsRoleCard extends StatelessWidget {
+  const _CreditsRoleCard({
+    required this.title,
+    required this.icon,
+    required this.accentColor,
+    required this.child,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color accentColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accentColor.withOpacity(0.45)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accentColor.withOpacity(0.24),
+            accentColor.withOpacity(0.08),
+          ],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: accentColor),
+                const SizedBox(width: 8),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreditsPill extends StatelessWidget {
+  const _CreditsPill({required this.name, this.highlighted = false});
+
+  final String name;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 40),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: highlighted
+            ? Colors.white.withOpacity(0.18)
+            : Colors.black.withOpacity(0.18),
+        border: Border.all(
+          color: highlighted
+              ? Colors.white.withOpacity(0.28)
+              : Colors.white.withOpacity(0.15),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Text(
+          name,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Colors.white,
+            fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
   }
 }
 

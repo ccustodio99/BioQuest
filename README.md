@@ -13,7 +13,6 @@ progress by passing short quizzes, earning stars, and unlocking the next stop.
 - [Project Status](#project-status)
 - [Key Features](#key-features)
 - [App Flow](#app-flow)
-- [Architecture and DFD](#architecture-and-dfd)
 - [Tech Stack](#tech-stack)
 - [Content and Data](#content-and-data)
 - [Scoring and Unlocking](#scoring-and-unlocking)
@@ -61,11 +60,6 @@ Optional branches from the map header:
 - Daily Challenge
 - Learning Materials
 - Settings
-
-## Architecture and DFD
-
-- Data Flow Diagram blueprint (L0 + L1, formal numbered Mermaid):
-  [DFD_BLUEPRINT.md](DFD_BLUEPRINT.md)
 
 ## Tech Stack
 
@@ -239,6 +233,7 @@ Workflows live in `.github/workflows/`:
 ### Android (AAB)
 ```bash
 flutter build appbundle --release
+flutter build apk --release
 ```
 
 ### iOS (IPA, unsigned)

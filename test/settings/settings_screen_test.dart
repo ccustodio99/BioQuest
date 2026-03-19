@@ -49,6 +49,20 @@ void main() {
     expect(prefs.getBool(SettingsStore.soundPreferenceKey), isFalse);
   });
 
+  testWidgets('credits are shown in settings', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: const MaterialApp(home: SettingsScreen())),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Credits'), findsOneWidget);
+    expect(find.text('Researcher'), findsOneWidget);
+    expect(find.text('Leader: San Juan, Anica R.'), findsOneWidget);
+    expect(find.text('Bardon, Bjorn B.'), findsOneWidget);
+    expect(find.text('Custodio, Christian R.'), findsOneWidget);
+  });
+
   testWidgets('reset progress clears store and returns to map', (
     WidgetTester tester,
   ) async {
