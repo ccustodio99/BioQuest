@@ -32,7 +32,7 @@ jobs:
         run: flutter build appbundle --release
 
       - name: Upload AAB artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: android-aab
           path: build/app/outputs/bundle/release/*.aab
@@ -59,7 +59,7 @@ jobs:
         run: flutter build ipa --release --no-codesign
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-ipa
           path: build/ios/ipa/*.ipa
